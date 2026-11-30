@@ -183,7 +183,7 @@ func _columns() -> Node3D:
 func shingle(s: Sculpt, painter: int, base: Vector3, along: Vector3, out: Vector3, length: float, width: float, lift := 0.03) -> void:
 	var a := along.normalized(); var o := out.normalized()
 	var tip := base + a * length + o * lift
-	s.tube([base - a * length * 0.05, base.lerp(tip, 0.45) + o * lift * 0.5, tip], [width * 0.65, width, width * 0.2], painter, {"sides": 6, "per": 1, "flat": 0.16, "side": o, "ridges": 3, "ridge": 0.08, "cap_len": 0.5, "cap_rings": 1})
+	s.tube([base - a * length * 0.05, base.lerp(tip, 0.45) + o * lift * 0.5, tip], [width * 0.65, width, width * 0.2], painter, {"sides": 6, "per": 1, "flat": 0.16, "side": o, "ridges": 3, "ridge": 0.08, "cap_len": 0.5, "cap_rings": 1, "cap0": false})
 
 
 ## Pangolin scales in basalt: near-black, finely grooved, worn pale at the free edge.
@@ -229,18 +229,19 @@ func _pangolin() -> Node3D:
 	var spine := [Vector3(0, 0.5, -0.58), Vector3(0, 0.64, -0.32), Vector3(0, 0.78, 0.0), Vector3(0, 0.84, 0.3), Vector3(0, 0.74, 0.6)]
 	var rads := [0.19, 0.29, 0.35, 0.35, 0.26]
 	body.tube(spine, rads.map(func (x): return float(x) * 0.95), bp, {"sides": 18, "per": 3})
-	var rows := 18
+	# Thirteen rows of bigger scales read the same as a real pangolin's eighteen at game size.
+	var rows := 13
 	for i in range(-2, rows):
 		var t := (i + 0.3) / float(rows)
 		var sp_at: Array = along_spine(spine, rads, t)
 		var ctr: Vector3 = sp_at[0]; var rad: float = sp_at[1]; var along: Vector3 = sp_at[2]
-		var k2 := 0.78 + 0.4 * sin(PI * t)
-		var count := 11 + int(round(5.0 * sin(PI * t)))
+		var k2 := (0.78 + 0.4 * sin(PI * t)) * 1.3
+		var count := 8 + int(round(4.0 * sin(PI * t)))
 		var reach := 2.55 if t < 0.85 else 2.2
 		# Lava under the lifted edges of the row in front.
 		var arc: Array = []; var ar: Array = []
-		for j in range(9):
-			var a := lerpf(-reach - 0.05, reach + 0.05, j / 8.0)
+		for j in range(7):
+			var a := lerpf(-reach - 0.05, reach + 0.05, j / 6.0)
 			arc.append(ctr + Vector3(sin(a), cos(a), 0) * rad * 1.035); ar.append(0.026)
 		if i >= 1: lava.tube(arc, ar, lw, {"sides": 4, "per": 1, "cap_rings": 1})
 		for j in range(count):

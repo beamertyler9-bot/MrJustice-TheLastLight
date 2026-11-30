@@ -219,7 +219,7 @@ func _beast() -> Node3D:
 			plate(bs, sp, lava, lp, spine[0] + Vector3(sin(a) * 0.3, 0.22, 0.05), Vector3(sin(a), 1, 0), 0.1, 50 + k, 0.1)
 	else:
 		# A forest of spines over the flat back, longest along the sides, each with lava at its root.
-		for k in range(90):
+		for k in range(56):
 			var t := rng.randf_range(0.08, 0.95)
 			var a := rng.randf_range(-1.35, 1.35)
 			var at := along_line(spine, t)

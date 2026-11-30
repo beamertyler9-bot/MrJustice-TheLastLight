@@ -852,16 +852,16 @@ func _knight() -> Node3D:
 		return (depth[-1] as Vector2).y
 	var panel := func (painter: int, f: float, top_y: float, half: float, length: float, ragged: float, seed: float, split: bool) -> void:
 		var tops: Array = []; var outs: Array = []; var lens: Array = []
-		var n := 30
+		var n := 22
 		for k in range(n + 1):
 			var x := lerpf(-half, half, k / float(n))
 			tops.append(Vector3(x, top_y, 0)); outs.append(Vector3(0, 0, f))
-			var l := length * (1.0 - ragged * fposmod(int(k / 2.5) * 0.618 + seed, 1.0))
+			var l := length * (1.0 - ragged * fposmod(int(k / 1.8) * 0.618 + seed, 1.0))
 			if split and absf(x) < half * 0.12: l = minf(l, length * 0.55)
 			lens.append(l)
 		cloth_sheet(cs, painter, tops, outs, lens, func (i: int, t: float, yy: float) -> float:
 			var x: float = (tops[i] as Vector3).x
-			return float(depth_at.call(yy)) + 0.025 - pow(absf(x) / half, 2.0) * 0.05, 40)
+			return float(depth_at.call(yy)) + 0.025 - pow(absf(x) / half, 2.0) * 0.05, 24)
 	if crusader:
 		# A long sleeveless surcoat to below the knee, split at the front, torn at the hem.
 		panel.call(surcoat, -1.0, 1.44, 0.19, 1.0, 0.2, 1.0, true)
@@ -881,8 +881,8 @@ func _knight() -> Node3D:
 			cloak(cs, cs.add_painter(royal_purple), 0.3, 1.5, 1.65, 1.5, 0.12)
 			if kind == "royal":
 				var tops: Array = []; var outs: Array = []; var lens: Array = []
-				for k in range(41):
-					var a := lerpf(-PI, PI, k / 40.0)
+				for k in range(25):
+					var a := lerpf(-PI, PI, k / 24.0)
 					tops.append(Vector3(sin(a) * 0.16, 1.56, cos(a) * 0.14)); outs.append(Vector3(sin(a), 0, cos(a))); lens.append(0.16)
 				cloth_sheet(cs, cs.add_painter(ermine), tops, outs, lens, func (i: int, t: float, yy: float) -> float: return 0.02 + 0.12 * sqrt(t), 8)
 		else:

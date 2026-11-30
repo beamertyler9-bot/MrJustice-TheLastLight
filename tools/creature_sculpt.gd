@@ -16,6 +16,111 @@ var _ridge := PackedFloat32Array()
 var _painter := PackedInt32Array()
 var _painters: Array = []
 var _facets: Array = []
+# Which solid each vertex belongs to (-1: none), and the solids themselves, so commit() can
+# drop surfaces buried inside other parts of the same mesh.
+var _owner := PackedInt32Array()
+var _solids: Array = []
+var _cur := -1
+
+## Clean-topology switches. `adaptive` sizes each part's resolution to how big it is (a 3 mm
+## whisker does not need ten sides) and drops rings along straight, even stretches; `cull`
+## removes triangles hidden inside other parts. Both only ever remove geometry nobody sees
+## or detail too small to read.
+static var adaptive := true
+static var cull := true
+## How much the finished creature is scaled up in the game (parts are sculpted at one size
+## and some creatures are shown many times bigger), so sizes are judged as seen.
+static var scale_hint := 1.0
+
+
+## How big the creature finally appears: the largest scale any of its meshes is shown at,
+## including the rest scale the game gives it.
+static func shown_scale(model: Node3D) -> float:
+	var rest := 1.0
+	if model.has_meta("actor_properties"):
+		var props: Dictionary = model.get_meta("actor_properties")
+		var rs = props.get("rest_scale", Vector3.ONE)
+		if rs is Vector3: rest = (rs as Vector3).x
+		elif rs is float: rest = rs
+	var best := 0.0
+	for m in model.find_children("*", "MeshInstance3D", true, false):
+		var k := 1.0; var n: Node = m
+		while n != null and n != model:
+			if n is Node3D: k *= (n as Node3D).scale.x
+			n = n.get_parent()
+		best = maxf(best, k)
+	return maxf(best, 0.01) * model.scale.x * rest
+
+
+## Builds a creature twice: once plainly to see how big it ends up, then cleanly for that size.
+static func build_clean(script_path: String, variant: String) -> Node3D:
+	adaptive = false; cull = false; scale_hint = 1.0
+	var probe: Node3D = load(script_path).new().build(variant)
+	var k := shown_scale(probe)
+	probe.free()
+	adaptive = true; cull = true; scale_hint = k
+	var model: Node3D = load(script_path).new().build(variant)
+	scale_hint = 1.0
+	return model
+
+
+## The most sides worth giving a round part of this radius (metres).
+static func sides_for(radius: float, wanted: int) -> int:
+	if not adaptive: return wanted
+	radius *= scale_hint
+	var cap := 14
+	if radius < 0.01: cap = 4
+	elif radius < 0.02: cap = 5
+	elif radius < 0.04: cap = 6
+	elif radius < 0.08: cap = 8
+	elif radius < 0.16: cap = 10
+	elif radius < 0.35: cap = 12
+	return maxi(3, mini(wanted, cap))
+
+
+static func cap_rings_for(radius: float, wanted: int) -> int:
+	if not adaptive: return wanted
+	radius *= scale_hint
+	if radius < 0.04: return mini(wanted, 1)
+	if radius < 0.15: return mini(wanted, 2)
+	return wanted
+
+
+## Indices of the frames worth keeping along a smoothed path. A frame goes only if the part
+## would look the same without it: the path and the thickness both stay within `tol` (a
+## fraction of the part's thickness) of a straight run between the frames either side, and no
+## gap grows longer than `spacing` thicknesses (painted detail needs some rings to sit on).
+static func keep_frames(path: Array, sizes: Array, tol := 0.06, spacing := 3.0, painted := Callable()) -> Array:
+	var n := path.size()
+	if not adaptive or n <= 2: return range(n)
+	var big := 0.0
+	for r in sizes: big = maxf(big, float(r))
+	var limit := tol * maxf(big, 0.00001)
+	var keep := PackedByteArray(); keep.resize(n); keep.fill(0); keep[0] = 1; keep[n - 1] = 1
+	var stack := [[0, n - 1]]
+	while not stack.is_empty():
+		var span: Array = stack.pop_back()
+		var a: int = span[0]; var b: int = span[1]
+		if b - a < 2: continue
+		var pa: Vector3 = path[a]; var pb: Vector3 = path[b]
+		var ab := pb - pa; var l2 := maxf(ab.length_squared(), 1e-12)
+		var worst := -1.0; var at := -1
+		for k in range(a + 1, b):
+			var p: Vector3 = path[k]
+			var t := clampf((p - pa).dot(ab) / l2, 0.0, 1.0)
+			var err := maxf((pa + ab * t).distance_to(p), absf(float(sizes[k]) - lerpf(float(sizes[a]), float(sizes[b]), t)))
+			if err > worst: worst = err; at = k
+		var smears := false
+		if worst <= limit and painted.is_valid():
+			for k in range(a + 1, b):
+				var t := float(k - a) / float(b - a)
+				if painted.call(a, k, b, t): smears = true; at = k; break
+		if worst > limit or smears or pa.distance_to(pb) > spacing * maxf(big, 0.00001):
+			keep[at] = 1
+			stack.append([a, at]); stack.append([at, b])
+	var out: Array = []
+	for k in range(n): if keep[k] == 1: out.append(k)
+	return out
 
 
 static func _hash(x: int, y: int, z: int) -> float:
@@ -77,6 +182,9 @@ func _skin(rings: Array, tip_start, tip_end, painter: int, alongs: Array, ridges
 	var end_index := -1
 	if tip_end != null:
 		end_index = _v.size(); _v.append(tip_end); _along.append(1.0); _ridge.append(0.0); _painter.append(painter)
+	while _owner.size() < _v.size(): _owner.append(-1)
+	for k in range(start_index if start_index >= 0 else first, _v.size()): _owner[k] = _cur
+	_cur = -1
 	for k in range(rings.size() - 1):
 		for j in range(sides):
 			var j2 := (j + 1) % sides
@@ -94,7 +202,6 @@ func _skin(rings: Array, tip_start, tip_end, painter: int, alongs: Array, ridges
 ## across), side (which way the squash faces), ridges/ridge (bark grooves), twist, lump
 ## (noise bulges), cap0/cap1 (round the ends).
 func tube(points: Array, radii: Array, painter: int, opts: Dictionary = {}) -> void:
-	var sides: int = opts.get("sides", 10)
 	var smooth := _smooth_path(points, radii, int(opts.get("per", 3)))
 	var path: Array = smooth[0]; var rad: Array = smooth[1]
 	var flat: float = opts.get("flat", 1.0)
@@ -102,6 +209,16 @@ func tube(points: Array, radii: Array, painter: int, opts: Dictionary = {}) -> v
 	var twist: float = opts.get("twist", 0.0); var lump: float = opts.get("lump", 0.0)
 	var square: float = opts.get("square", 0.0); var cap_len: float = opts.get("cap_len", 0.9)
 	var bands: int = opts.get("bands", 0); var band_depth: float = opts.get("band", 0.0)
+	var r_max := 0.0
+	for r in rad: r_max = maxf(r_max, float(r))
+	var sides: int = opts.get("sides", 10)
+	if ridges == 0 and square == 0.0:
+		sides = sides_for(r_max * maxf(flat, 1.0), sides)
+		# A flattened strand (a lock of fur, a ribbon) reads fine as a four-sided blade.
+		if adaptive and flat <= 0.6 and r_max * scale_hint < 0.1: sides = mini(sides, 4)
+	elif ridges > 0:
+		# Ridged bark and folds need about three sides per ridge, never more.
+		sides = mini(sides, maxi(ridges * 3, sides_for(r_max * maxf(flat, 1.0), sides)))
 	var count := path.size()
 	var tangents: Array = []
 	for k in range(count):
@@ -111,12 +228,25 @@ func tube(points: Array, radii: Array, painter: int, opts: Dictionary = {}) -> v
 	if absf(hint.normalized().dot(tangents[0])) > 0.95: hint = Vector3.FORWARD
 	var normal: Vector3 = (hint - tangents[0] * hint.dot(tangents[0])).normalized()
 	var rings: Array = []; var alongs: Array = []; var ridge_values: Array = []
-	var cap_rings: int = opts.get("cap_rings", 3)
+	var cap_rings: int = cap_rings_for(r_max, opts.get("cap_rings", 3))
 	var frames: Array = []
 	for k in range(count):
 		var t: Vector3 = tangents[k]
 		normal = (normal - t * normal.dot(t)).normalized()
 		frames.append([path[k], rad[k], normal, t.cross(normal), t, float(k) / (count - 1)])
+	var ring_at := func (f: Array, ang: float) -> Array:
+		var dir: Vector3 = (f[2] as Vector3) * cos(ang) * flat + (f[3] as Vector3) * sin(ang)
+		return [(f[0] as Vector3) + dir * float(f[1]), dir.normalized()]
+	sides = _paint_sides(frames, ring_at, painter, sides, int(opts.get("sides", 10)))
+	if ridges == 0 and bands == 0 and twist == 0.0:
+		# Small parts only need rings where they bend hard; their gentle curves can't be seen.
+		# Rings carrying painted detail (stripes, bands, spots) always stay.
+		var seen := r_max * scale_hint
+		var keep := keep_frames(path, rad, 0.18 if seen < 0.02 else (0.1 if seen < 0.05 else 0.06), 3.0, _paint_error(frames, ring_at, painter, sides))
+		var f2: Array = []; var p2: Array = []; var r2: Array = []
+		for k in keep: f2.append(frames[k]); p2.append(path[k]); r2.append(rad[k])
+		frames = f2; path = p2; rad = r2
+	_add_tube_solid(path, rad, minf(flat, 1.0) * (0.9 - lump - depth - band_depth), opts.get("cap0", true), opts.get("cap1", true))
 	var expanded: Array = []
 	if opts.get("cap0", true):
 		var f0: Array = frames[0]
@@ -169,6 +299,15 @@ func loft(points: Array, sections: Array, painter: int, opts: Dictionary = {}) -
 	for s: Vector3 in sections: ws.append(s.x); us.append(s.y); ds.append(s.z)
 	var sw := _smooth_path(points, ws, per); var su := _smooth_path(points, us, per); var sd := _smooth_path(points, ds, per)
 	var path: Array = sw[0]
+	var big := 0.0; var sizes: Array = []
+	for k in range(path.size()):
+		var m := maxf(float(sw[1][k]), maxf(float(su[1][k]), float(sd[1][k])))
+		sizes.append(m); big = maxf(big, m)
+	var wanted := sides
+	# Boxy sections keep a few more sides so their corners stay crisp.
+	sides = sides_for(big * (1.3 if shape > 2.4 else 1.0), sides)
+	if sides % 2 == 1: sides += 1
+	cap_rings = cap_rings_for(big, cap_rings)
 	var count := path.size()
 	var hint: Vector3 = opts.get("up", Vector3.UP)
 	var frames: Array = []
@@ -178,6 +317,20 @@ func loft(points: Array, sections: Array, painter: int, opts: Dictionary = {}) -
 		var u := (hint - t * hint.dot(t)).normalized()
 		var s := t.cross(u)
 		frames.append([path[k], Vector3(sw[1][k], su[1][k], sd[1][k]), s, t.cross(s), t, float(k) / (count - 1)])
+	var ring_at := func (f: Array, ang: float) -> Array:
+		var sec: Vector3 = f[1]
+		var cs := cos(ang); var sn := sin(ang); var e := 2.0 / shape
+		var cx := signf(cs) * pow(absf(cs), e); var cy := signf(sn) * pow(absf(sn), e)
+		var p: Vector3 = (f[0] as Vector3) + (f[2] as Vector3) * cx * sec.x + (f[3] as Vector3) * cy * (sec.z if cy > 0.0 else sec.y)
+		return [p, (p - (f[0] as Vector3)).normalized()]
+	sides = _paint_sides(frames, ring_at, painter, sides, wanted)
+	if sides % 2 == 1: sides += 1
+	if lump == 0.0:
+		var keep := keep_frames(path, sizes, 0.05, 2.2, _paint_error(frames, ring_at, painter, sides))
+		var f2: Array = []
+		for k in keep: f2.append(frames[k])
+		frames = f2
+	_add_loft_solid(frames, shape, 0.9 - lump, opts.get("cap0", true), opts.get("cap1", true))
 	var expanded: Array = []
 	if opts.get("cap0", true):
 		var f0: Array = frames[0]
@@ -219,6 +372,11 @@ func blob(center: Vector3, radii: Vector3, painter: int, opts: Dictionary = {}) 
 	var lat: int = opts.get("lat", 7); var lon: int = opts.get("lon", 10)
 	var basis: Basis = opts.get("basis", Basis.IDENTITY)
 	var lump: float = opts.get("lump", 0.0)
+	var big := maxf(radii.x, maxf(radii.y, radii.z))
+	lon = sides_for(big, lon); lat = mini(lat, maxi(3, lon / 2 + 1))
+	if basis.determinant() != 0.0:
+		_solids.append({"kind": 0, "c": center, "inv": basis.inverse(), "r": radii * (0.92 - lump * 0.6), "box": _box_around(center, Vector3.ONE * big)})
+		_cur = _solids.size() - 1
 	var rings: Array = []; var alongs: Array = []; var ridge_values: Array = []
 	for k in range(1, lat):
 		var phi := PI * float(k) / lat
@@ -236,7 +394,9 @@ func blob(center: Vector3, radii: Vector3, painter: int, opts: Dictionary = {}) 
 ## A shape spun round an axis: profile points are (radius, height), from top to bottom.
 ## Ends with radius 0 are closed.
 func lathe(center: Vector3, profile: Array, painter: int, opts: Dictionary = {}) -> void:
-	var sides: int = opts.get("sides", 14)
+	var widest := 0.0
+	for pr: Vector2 in profile: widest = maxf(widest, pr.x)
+	var sides: int = sides_for(widest, opts.get("sides", 14))
 	var basis: Basis = opts.get("basis", Basis.IDENTITY)
 	var wobble: float = opts.get("wobble", 0.0)
 	var rings: Array = []; var alongs: Array = []; var ridge_values: Array = []
@@ -289,9 +449,199 @@ func triangles() -> int:
 	return _i.size() / 3
 
 
+## Colours are judged as different when any channel differs by more than this.
+const PAINT_TOL := 0.16
+
+
+static func _cdiff(a: Color, b: Color) -> float:
+	return maxf(absf(a.r - b.r), maxf(absf(a.g - b.g), absf(a.b - b.b)))
+
+
+## The fewest sides (from `sides` up to `wanted`) whose painted colours still match the full
+## resolution round every ring: thin stripes and spots keep the sides they need.
+func _paint_sides(frames: Array, ring_at: Callable, painter: int, sides: int, wanted: int) -> int:
+	if not adaptive or sides >= wanted: return wanted if not adaptive else sides
+	var paint: Callable = _painters[painter]
+	var step := maxi(1, frames.size() / 8)
+	var full: Array = []
+	for k in range(0, frames.size(), step):
+		var f: Array = frames[k]; var row: Array = []
+		for j in range(wanted):
+			var q: Array = ring_at.call(f, TAU * j / wanted)
+			row.append(paint.call(q[0], q[1], f[5], 0.0))
+		full.append([f, row])
+	var n := sides
+	while n < wanted:
+		var worst := 0.0
+		for fr in full:
+			var f: Array = fr[0]; var row: Array = fr[1]
+			var mine: Array = []
+			for j in range(n):
+				var q: Array = ring_at.call(f, TAU * j / n)
+				mine.append(paint.call(q[0], q[1], f[5], 0.0))
+			for j in range(wanted):
+				var x := float(j) / wanted * n
+				var i0 := int(floor(x)) % n
+				var c: Color = (mine[i0] as Color).lerp(mine[(i0 + 1) % n], x - floor(x))
+				worst = maxf(worst, _cdiff(c, row[j]))
+			if worst > PAINT_TOL: break
+		if worst <= PAINT_TOL: return n
+		n = mini(wanted, n + maxi(2, n / 3))
+	return wanted
+
+
+## How badly painted colours would smear if frame k were dropped between frames a and b.
+func _paint_error(frames: Array, ring_at: Callable, painter: int, sides: int) -> Callable:
+	if not adaptive: return Callable()
+	var paint: Callable = _painters[painter]
+	var cols: Array = []
+	for f: Array in frames:
+		var row: Array = []
+		for j in range(sides):
+			var q: Array = ring_at.call(f, TAU * j / sides)
+			row.append(paint.call(q[0], q[1], f[5], 0.0))
+		cols.append(row)
+	return func (a: int, k: int, b: int, t: float) -> bool:
+		for j in range(sides):
+			if _cdiff((cols[a][j] as Color).lerp(cols[b][j], t), cols[k][j]) > PAINT_TOL: return true
+		return false
+
+
+static func _box_around(c: Vector3, half: Vector3) -> AABB:
+	return AABB(c - half, half * 2.0)
+
+
+## A tube's inside, as capsule segments shrunk a little, leaving out the last stretch of an
+## open end (you can see into it).
+func _add_tube_solid(path: Array, rad: Array, shrink: float, cap0: bool, cap1: bool) -> void:
+	if shrink <= 0.2 or path.size() < 2: return
+	var a0 := 0; var a1 := path.size() - 1
+	if not cap0:
+		while a0 < a1 and (path[a0] as Vector3).distance_to(path[0]) < float(rad[0]) * 1.5: a0 += 1
+	if not cap1:
+		while a1 > a0 and (path[a1] as Vector3).distance_to(path[-1]) < float(rad[-1]) * 1.5: a1 -= 1
+	if a1 - a0 < 1: return
+	var pts := PackedVector3Array(); var rr := PackedFloat32Array()
+	var box := AABB(path[a0], Vector3.ZERO)
+	for k in range(a0, a1 + 1):
+		pts.append(path[k]); rr.append(float(rad[k]) * shrink)
+		box = box.merge(_box_around(path[k], Vector3.ONE * float(rad[k])))
+	_solids.append({"kind": 1, "p": pts, "r": rr, "box": box})
+	_cur = _solids.size() - 1
+
+
+## A loft's inside: each stretch between frames as a shrunk super-ellipse prism.
+func _add_loft_solid(frames: Array, shape: float, shrink: float, cap0: bool, cap1: bool) -> void:
+	if shrink <= 0.2 or frames.size() < 2: return
+	var a0 := 0 if cap0 else 1
+	var a1 := frames.size() - 1 if cap1 else frames.size() - 2
+	if a1 - a0 < 1: return
+	var fs: Array = []
+	var box := AABB((frames[a0] as Array)[0], Vector3.ZERO)
+	for k in range(a0, a1 + 1):
+		var f: Array = frames[k]
+		var sec: Vector3 = f[1]
+		fs.append([f[0], f[2], f[3], f[4], sec * shrink])
+		box = box.merge(_box_around(f[0], Vector3.ONE * maxf(sec.x, maxf(sec.y, sec.z))))
+	_solids.append({"kind": 2, "f": fs, "e": shape, "box": box})
+	_cur = _solids.size() - 1
+
+
+static func _inside(sol: Dictionary, p: Vector3) -> bool:
+	if not (sol.box as AABB).grow(0.0001).has_point(p): return false
+	match int(sol.kind):
+		0:
+			var q: Vector3 = (sol.inv as Basis) * (p - (sol.c as Vector3))
+			var r: Vector3 = sol.r
+			return (q / r).length_squared() < 1.0
+		1:
+			var pts: PackedVector3Array = sol.p; var rr: PackedFloat32Array = sol.r
+			for k in range(pts.size() - 1):
+				var a := pts[k]; var ab := pts[k + 1] - a
+				var l2 := ab.length_squared()
+				var t := clampf((p - a).dot(ab) / l2, 0.0, 1.0) if l2 > 0.0 else 0.0
+				var r := lerpf(rr[k], rr[k + 1], t)
+				if (a + ab * t).distance_squared_to(p) < r * r: return true
+			return false
+		2:
+			var fs: Array = sol.f; var e: float = sol.e
+			for k in range(fs.size() - 1):
+				var f0: Array = fs[k]; var f1: Array = fs[k + 1]
+				var ab: Vector3 = (f1[0] as Vector3) - (f0[0] as Vector3)
+				var l2 := ab.length_squared()
+				if l2 <= 0.0: continue
+				var t := (p - (f0[0] as Vector3)).dot(ab) / l2
+				if t < 0.0 or t > 1.0: continue
+				var o: Vector3 = (f0[0] as Vector3) + ab * t
+				var sec: Vector3 = (f0[4] as Vector3).lerp(f1[4], t)
+				var d := p - o
+				var x := absf(d.dot(f0[1])) / maxf(sec.x, 0.00001)
+				var yv := d.dot(f0[2])
+				var y := absf(yv) / maxf(sec.z if yv > 0.0 else sec.y, 0.00001)
+				if pow(x, e) + pow(y, e) < 1.0: return true
+			return false
+	return false
+
+
+## Triangles to keep: everything except triangles whose three corners all sit inside one
+## other solid part of this mesh (so the triangle is hidden there too).
+func _visible_triangles() -> PackedByteArray:
+	var keep := PackedByteArray(); keep.resize(_i.size() / 3); keep.fill(1)
+	if not cull or _solids.is_empty(): return keep
+	while _owner.size() < _v.size(): _owner.append(-1)
+	var buried: Array = []; buried.resize(_v.size())
+	for k in range(_v.size()):
+		var hits: Array = []
+		for s in range(_solids.size()):
+			if s == _owner[k]: continue
+			if _inside(_solids[s], _v[k]): hits.append(s)
+		buried[k] = hits
+	for t in range(0, _i.size(), 3):
+		var ha: Array = buried[_i[t]]
+		if ha.is_empty(): continue
+		var hb: Array = buried[_i[t + 1]]; var hc: Array = buried[_i[t + 2]]
+		for s in ha:
+			if s in hb and s in hc:
+				keep[t / 3] = 0
+				break
+	return keep
+
+
+## Removes buried triangles and the vertices only they used, keeping facet ranges right.
+func _drop_hidden() -> void:
+	var keep := _visible_triangles()
+	if keep.count(0) == 0: return
+	var new_index := PackedInt32Array(); new_index.resize(_i.size() / 3)
+	var ni := PackedInt32Array(); var count := 0
+	for t in range(keep.size()):
+		new_index[t] = count
+		if keep[t] == 1:
+			ni.append_array(PackedInt32Array([_i[t * 3], _i[t * 3 + 1], _i[t * 3 + 2]])); count += 1
+	var nf: Array = []
+	for r: Vector2i in _facets:
+		var a := new_index[r.x / 3] if r.x / 3 < new_index.size() else count
+		var b := new_index[r.y / 3] if r.y / 3 < new_index.size() else count
+		if b > a: nf.append(Vector2i(a * 3, b * 3))
+	_facets = nf
+	# Compact the vertices so nothing unused is stored.
+	var remap := PackedInt32Array(); remap.resize(_v.size()); remap.fill(-1)
+	var nv := PackedVector3Array(); var na := PackedFloat32Array(); var nr := PackedFloat32Array(); var np := PackedInt32Array(); var no := PackedInt32Array()
+	while _owner.size() < _v.size(): _owner.append(-1)
+	for k in range(ni.size()):
+		var old := ni[k]
+		if remap[old] < 0:
+			remap[old] = nv.size()
+			nv.append(_v[old]); na.append(_along[old]); nr.append(_ridge[old]); np.append(_painter[old]); no.append(_owner[old])
+		ni[k] = remap[old]
+	_v = nv; _along = na; _ridge = nr; _painter = np; _owner = no; _i = ni
+
+
 ## Bakes everything added so far into one mesh, moved so `origin` (in the same space the
 ## parts were placed in) becomes the mesh's origin.
 func commit(material: Material, origin := Vector3.ZERO) -> ArrayMesh:
+	# Glass shows what is inside it, so only opaque meshes lose their buried triangles.
+	var see_through: bool = material is BaseMaterial3D and (material as BaseMaterial3D).transparency != BaseMaterial3D.TRANSPARENCY_DISABLED
+	if not see_through: _drop_hidden()
 	var normals := PackedVector3Array(); normals.resize(_v.size())
 	for t in range(0, _i.size(), 3):
 		var a := _v[_i[t]]; var b := _v[_i[t + 1]]; var c := _v[_i[t + 2]]

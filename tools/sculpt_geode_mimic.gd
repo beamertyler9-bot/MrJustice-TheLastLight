@@ -144,17 +144,17 @@ func half(rs: Sculpt, gs: Sculpt, c: Vector3, rr: float, h: float, up: bool, tee
 	for k in range(7): ring.append(Vector2(lerpf(rr, rr - t, k / 6.0), 0.0))
 	rs.lathe(c, ring, ap, {"sides": 28, "wobble": WOB})
 	# Botryoidal knobs: the bumpy "cauliflower" skin of a real geode.
-	for k in range(46):
+	for k in range(30):
 		var th := rng.randf() * TAU; var el := rng.randf_range(0.12, 1.0)
 		var q := Vector3(cos(th) * sqrt(1.0 - el * el) * rr, el * h * sg, sin(th) * sqrt(1.0 - el * el) * rr)
-		rs.blob(c + q * 0.97, Vector3.ONE * rng.randf_range(0.035, 0.08), rp, {"lat": 4, "lon": 6, "lump": 0.35})
+		rs.blob(c + q * 0.97, Vector3.ONE * rng.randf_range(0.045, 0.09), rp, {"lat": 4, "lon": 6, "lump": 0.35})
 	# Crystals lining the cave, every one pointing towards the middle.
-	for k in range(64):
+	for k in range(40):
 		var th := rng.randf() * TAU; var el := rng.randf_range(0.05, 0.95)
 		var dir := Vector3(cos(th) * sqrt(1.0 - el * el), el * sg, sin(th) * sqrt(1.0 - el * el))
 		var at := c + Vector3(dir.x * (rr - t), dir.y * (h - t), dir.z * (rr - t)) * 0.99
 		var aim := (c - at).normalized() + Vector3(rng.randf_range(-0.3, 0.3), rng.randf_range(-0.3, 0.3), rng.randf_range(-0.3, 0.3))
-		gs.crystal(at, aim, rng.randf_range(0.06, 0.14), rng.randf_range(0.018, 0.034), gp, 6, rng.randf() * PI)
+		gs.crystal(at, aim, rng.randf_range(0.07, 0.16), rng.randf_range(0.022, 0.04), gp, 6, rng.randf() * PI)
 	# The teeth: longer crystals round the lip, biggest at the front.
 	var n := 22
 	for k in range(n):

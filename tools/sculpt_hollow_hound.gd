@@ -125,18 +125,18 @@ func _shuck() -> Node3D:
 	saucer_eyes(parts, 0.034)
 	# A shaggy, wiry coat all over: long ragged locks hanging off the back, flanks and belly.
 	var cs := Sculpt.new(); var cp := cs.add_painter(shuck_fur)
-	for k in range(170):
+	for k in range(105):
 		var z := lerpf(-0.46, 0.44, fposmod(k * 0.7548777, 1.0))
 		var a := lerpf(-2.6, 2.6, fposmod(k * 0.5698403, 1.0))
 		var pt: Array = hide_point(z, a, 0.96)
 		var n: Vector3 = pt[1]
-		shag(cs, cp, pt[0], (n * 0.45 + Vector3(0, -0.5, 0.55)).normalized(), 0.13 + 0.06 * absf(sin(a)), 0.03, 0.4)
+		shag(cs, cp, pt[0], (n * 0.45 + Vector3(0, -0.5, 0.55)).normalized(), 0.14 + 0.06 * absf(sin(a)), 0.038, 0.4)
 	# A ragged ruff down the neck and throat.
-	for k in range(40):
+	for k in range(26):
 		var t := fposmod(k * 0.618, 1.0); var a := lerpf(-2.4, 2.4, fposmod(k * 0.37, 1.0))
 		var c := Vector3(0, lerpf(sh - 0.06, sh + 0.12, t), lerpf(-0.38, -0.58, t))
 		var at := c + Vector3(sin(a) * 0.13, cos(a) * 0.12, 0)
-		shag(cs, cp, at, Vector3(sin(a) * 0.6, cos(a) * 0.4 - 0.3, 0.6), 0.14, 0.03, 0.4)
+		shag(cs, cp, at, Vector3(sin(a) * 0.6, cos(a) * 0.4 - 0.3, 0.6), 0.15, 0.038, 0.4)
 	part(root, "Shag", cs)
 	# The wolfhound's wiry beard and eyebrows.
 	var hs: Sculpt = parts.head_sculpt; var hpn: int = parts.head_painter

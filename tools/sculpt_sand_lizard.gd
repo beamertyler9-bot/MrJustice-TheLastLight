@@ -136,8 +136,8 @@ func _devil() -> Node3D:
 	var radii := [0.23, 0.33, 0.33, 0.22]
 	body.tube(spine, radii, bp, {"sides": 20, "per": 3, "flat": 1.45, "lump": 0.05})
 	# Conical spines everywhere on top, bigger along the back and sides.
-	for k in range(90):
-		var t := float(k) / 90.0
+	for k in range(56):
+		var t := float(k) / 56.0
 		var z := lerpf(-0.08, 0.5, t)
 		var ang := lerpf(-1.4, 1.4, fposmod(k * 0.618034, 1.0))
 		var c := Vector3.ZERO; var r := 0.0

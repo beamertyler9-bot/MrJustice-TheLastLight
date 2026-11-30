@@ -432,11 +432,11 @@ func _hill(big := false) -> Node3D:
 		# Barrowback stands about twelve times taller, so the grass and flowers on its back
 		# are sculpted small: knee-high tufts and little flowers all over the hilltop.
 		var spots: Array = []
-		for k in range(34):
+		for k in range(24):
 			var ang := k * 2.399
-			var r := sqrt((k + 0.5) / 34.0) * 0.82
+			var r := sqrt((k + 0.5) / 24.0) * 0.82
 			var x := cos(ang) * r * 1.0; var z := 0.25 + sin(ang) * r * 0.9
-			grass_clump(top, tg, Vector3(x, hill_top_y(x, z) - 0.004, z), 0.03, 6, 0.06, Vector3.ZERO, 0.004)
+			grass_clump(top, tg, Vector3(x, hill_top_y(x, z) - 0.004, z), 0.035, 5, 0.065, Vector3.ZERO, 0.005)
 			if k % 3 == 1: spots.append(Vector3(x + 0.03, hill_top_y(x + 0.03, z + 0.02) + 0.002, z + 0.02))
 		flowers(top, spots, 0.009)
 	_frond(fronds, root, "HillGrass", Vector3(0, 2.85, 0.25), top)

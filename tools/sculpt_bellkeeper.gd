@@ -970,11 +970,11 @@ func _gilded() -> Node3D:
 	var front := joint(root, "EmbroideredMidnightTabard", Vector3(0, 1.3, -0.26))
 	var fcs := Sculpt.new(); var fcp := fcs.add_painter(sunbell)
 	var tops: Array = []; var outs: Array = []; var lens: Array = []
-	for k in range(41):
-		var t := k / 40.0
+	for k in range(25):
+		var t := k / 24.0
 		tops.append(Vector3(lerpf(-0.17, 0.17, t), 1.36, -0.33 - 0.02 * sin(PI * t))); outs.append(Vector3(0, 0, -1))
-		lens.append(1.02 - (0.05 if (k / 4) % 2 == 1 else 0.0))
-	cloth_sheet(fcs, fcp, tops, outs, lens, func (i: int, t: float, yy: float) -> float: return 0.02 + 0.03 * t - 0.06 * sin(PI * minf(t * 2.2, 1.0)) * (1.0 - t), 60)
+		lens.append(1.02 - (0.05 if (k / 3) % 2 == 1 else 0.0))
+	cloth_sheet(fcs, fcp, tops, outs, lens, func (i: int, t: float, yy: float) -> float: return 0.02 + 0.03 * t - 0.06 * sin(PI * minf(t * 2.2, 1.0)) * (1.0 - t), 30)
 	part(front, "Tabard", fcs, cloth_mat)
 	cloths.append(front)
 	for side in [-1.0, 1.0]:
@@ -986,12 +986,12 @@ func _gilded() -> Node3D:
 	var back := joint(root, "WovenFuneralMantle", Vector3(0, 1.44, 0.26))
 	var bcs := Sculpt.new(); var bcp := bcs.add_painter(sunbell)
 	var mt: Array = []; var mo: Array = []; var ml: Array = []
-	for k in range(41):
-		var t := k / 40.0
+	for k in range(25):
+		var t := k / 24.0
 		var a := lerpf(-1.0, 1.0, t)
 		mt.append(Vector3(sin(a) * 0.36, 1.44, 0.2 + cos(a) * 0.1)); mo.append(Vector3(sin(a) * 0.5, 0, 1).normalized())
-		ml.append(1.34 - (0.06 if (k / 4) % 2 == 1 else 0.0))
-	cloth_sheet(bcs, bcp, mt, mo, ml, func (i: int, t: float, yy: float) -> float: return 0.02 + 0.12 * t * t, 60)
+		ml.append(1.34 - (0.06 if (k / 3) % 2 == 1 else 0.0))
+	cloth_sheet(bcs, bcp, mt, mo, ml, func (i: int, t: float, yy: float) -> float: return 0.02 + 0.12 * t * t, 26)
 	part(back, "Mantle", bcs, cloth_mat)
 	cloths.append(back)
 	for k in range(4):

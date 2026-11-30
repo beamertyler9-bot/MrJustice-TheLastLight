@@ -180,11 +180,11 @@ func _hart() -> Node3D:
 			body.blob(Vector3(0.07 * side, 1.29, 0.5), Vector3(0.05, 0.03, 0.06), bn, {"lat": 4, "lon": 7})
 			body.blob(Vector3(0.23 * side, 1.2, -0.3), Vector3(0.012, 0.09, 0.055), bn, {"lat": 5, "lon": 8, "basis": Basis(Vector3.RIGHT, -0.35)})
 	# A shaggy mane down the throat and along the neck.
-	for j in range(14):
-		var t := j / 13.0
+	for j in range(10):
+		var t := j / 9.0
 		var at := Vector3(0, lerpf(1.52, 1.1, t), lerpf(-0.72, -0.5, t))
 		for side: float in [-1.0, 1.0]:
-			lock(body, mp, at + Vector3(0.04 * side, -0.05, -0.07), Vector3(side * 0.15, -1.0, -0.2), 0.2 + 0.1 * sin(t * PI), 0.03, Vector3(side, 0, 0), 0.05, 5, 1)
+			lock(body, mp, at + Vector3(0.04 * side, -0.05, -0.07), Vector3(side * 0.15, -1.0, -0.2), 0.2 + 0.1 * sin(t * PI), 0.038, Vector3(side, 0, 0), 0.05, 5, 1)
 		if kind == "stag" and j % 2 == 0:
 			lock(body, mp, Vector3(0, lerpf(1.7, 1.32, t), lerpf(-0.66, -0.4, t)), Vector3(0, 0.6, 1.0), 0.13, 0.03, Vector3.RIGHT, -0.05, 5, 1)
 

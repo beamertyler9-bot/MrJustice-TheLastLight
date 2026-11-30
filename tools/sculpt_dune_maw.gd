@@ -73,13 +73,13 @@ func _antlion() -> Node3D:
 	var ab := Sculpt.new(); var ap := ab.add_painter(skin); var abr := ab.add_painter(bristle)
 	# The huge round abdomen, ringed with segments and bristling with stiff hairs.
 	ab.tube([Vector3(0, 0.34, 0.0), Vector3(0, 0.42, 0.25), Vector3(0, 0.41, 0.55), Vector3(0, 0.34, 0.85), Vector3(0, 0.27, 1.02)], [0.25, 0.4, 0.42, 0.32, 0.1], ap, {"sides": 18, "per": 3, "flat": 1.2, "bands": 7, "band": 0.06})
-	for k in range(120):
-		var t := float(k) / 120.0
+	for k in range(60):
+		var t := float(k) / 60.0
 		var z := lerpf(0.05, 0.95, t)
 		var ang := lerpf(-1.9, 1.9, fposmod(k * 0.618034 + Sculpt.noise(Vector3(k, 1, 3)) * 0.2, 1.0))
 		var r := 0.44 * sin(clampf(z / 1.0, 0.05, 0.95) * PI) * 0.98 + 0.03
 		var at := Vector3(sin(ang) * r * 1.2, 0.38 + cos(ang) * r, z)
-		thorn(ab, abr, at, Vector3(sin(ang) * 1.2, cos(ang), 0.7), 0.13 + 0.07 * absf(Sculpt.noise(at * 9.0)), 0.013)
+		thorn(ab, abr, at, Vector3(sin(ang) * 1.2, cos(ang), 0.7), 0.15 + 0.07 * absf(Sculpt.noise(at * 9.0)), 0.016)
 	# Rows of warty tubercles along the flanks, each sprouting a tuft of bristles.
 	for k in range(6):
 		var z := 0.14 + k * 0.14
@@ -87,8 +87,8 @@ func _antlion() -> Node3D:
 		for side in [-1.0, 1.0]:
 			var at := Vector3(side * r * 1.18, 0.33, z)
 			ab.blob(at, Vector3(0.05, 0.045, 0.05), ap, {"lat": 4, "lon": 7})
-			for b in range(4):
-				var a := b * 1.57 + k
+			for b in range(2):
+				var a := b * 3.14 + k
 				thorn(ab, abr, at + Vector3(side * 0.03, 0, 0), Vector3(side, cos(a) * 0.6, sin(a) * 0.6 + 0.3), 0.12, 0.01)
 	var head := joint(root, "Head", Vector3(0, 0.29, -0.42))
 	var hs := Sculpt.new(); var hp := hs.add_painter(skin); var hb := hs.add_painter(bristle)

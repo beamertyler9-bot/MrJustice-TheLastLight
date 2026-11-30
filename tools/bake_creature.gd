@@ -1,6 +1,7 @@
 extends SceneTree
 ## Bakes a hand-sculpted creature into assets/creatures. Run with:
 ## godot --headless --path . --script res://tools/bake_creature.gd -- <species id>
+const Sculpt = preload("res://tools/creature_sculpt.gd")
 const DESIGNS := {
 	"rootling_sentinel": ["res://tools/sculpt_rootling.gd", "mossback"],
 	"moss_guardian": ["res://tools/sculpt_moss_guardian.gd", "rockmound"],
@@ -130,7 +131,7 @@ func _initialize() -> void:
 		if design.size() > 2 and design[2] in ["lurker", "plain"]: path = "res://assets/creatures/%s.scn" % id
 		if design.size() > 2 and design[2] == "boss": path = "res://assets/creatures/boss_%s.scn" % id
 		if design.size() > 2 and design[2] == "wildlife": path = "res://assets/creatures/wild_%s.scn" % design[1]
-		var model: Node3D = load(design[0]).new().build(design[1])
+		var model: Node3D = Sculpt.build_clean(design[0], design[1])
 		if ResourceLoader.exists(path):
 			var old: Node = load(path).instantiate()
 			for key in ["cast_revision", "folklore_identity", "replacement_asset"]:

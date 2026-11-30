@@ -193,8 +193,8 @@ func _bison() -> Node3D:
 		body.blob(Vector3(0.17 * side, 0.84, 0.55), Vector3(0.16, 0.22, 0.22), bp, {"lat": 7, "lon": 10})
 		body.blob(Vector3(0.2 * side, 0.88, -0.36), Vector3(0.16, 0.24, 0.2), bp, {"lat": 7, "lon": 10, "lump": 0.1})
 	# A woolly cape over the hump, shoulders and chest: locks hanging down and back.
-	for k in range(40):
-		var t := float(k) / 39.0
+	for k in range(26):
+		var t := float(k) / 25.0
 		var ang := lerpf(-2.5, 2.5, t) + Sculpt.noise(Vector3(k, 1, 1)) * 0.15
 		for ring in range(3):
 			var z := -0.52 + ring * 0.14 + Sculpt.noise(Vector3(k, ring, 3)) * 0.04
@@ -204,7 +204,7 @@ func _bison() -> Node3D:
 			var base := center + radial * reach
 			if base.y < 0.62: continue
 			var dir := radial * 0.4 + Vector3(0, -1.0, 0.35 + ring * 0.2)
-			lock(body, hp, base, dir, 0.22 + 0.08 * absf(Sculpt.noise(Vector3(k, ring, 5) * 1.7)), 0.058, Vector3(radial.x, radial.y, 0), 0.15, 5, 2)
+			lock(body, hp, base, dir, 0.22 + 0.08 * absf(Sculpt.noise(Vector3(k, ring, 5) * 1.7)), 0.078, Vector3(radial.x, radial.y, 0), 0.15, 5, 2)
 	# Slate plates down the hump and back, overlapping like roof tiles, and two rows on the flanks.
 	var spine := func (z: float) -> float:
 		if z < -0.1: return 1.36 - absf(z + 0.28) * 0.75
@@ -367,7 +367,7 @@ func _muskox() -> Node3D:
 	# The skirt: long locks hanging from the flanks, rump and chest almost to the ground.
 	var skirt := body.add_painter(wool)
 	for layer in range(2):
-		var count := 40 if layer == 0 else 30
+		var count := 28 if layer == 0 else 20
 		for k in range(count):
 			var ang := TAU * (k + layer * 0.5) / count
 			var radial := Vector3(sin(ang), 0, -cos(ang))
@@ -381,7 +381,7 @@ func _muskox() -> Node3D:
 			var sway := tangent * 0.04 * sin(k * 2.3 + layer)
 			var out := radial * (0.11 + layer * 0.04)
 			var pts := [base, base + out + sway * 0.5 + Vector3(0, -length * 0.35, 0), base + out * 1.3 - sway + Vector3(0, -length * 0.7, 0), base + out * 1.25 + sway + Vector3(0, -length, 0)]
-			var wd := 0.1 - layer * 0.015
+			var wd := 0.13 - layer * 0.02
 			body.tube(pts, [wd, wd * 1.05, wd * 0.9, wd * 0.5], skirt, {"sides": 6, "per": 2, "lump": 0.25, "cap_rings": 1, "cap1": true, "cap_len": 0.4, "flat": 0.35, "side": radial})
 	# Lightning flickering in the skirt.
 	for s in [[0.42, -0.25, 0.1], [-0.42, 0.25, -0.15], [0.41, 0.45, 0.0], [-0.4, -0.45, 0.2]]:

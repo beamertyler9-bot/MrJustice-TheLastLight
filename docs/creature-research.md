@@ -496,3 +496,45 @@ weakest designs around the real animals' defining features:
 - **Quartz Hare.** A faint frost-blue cast over the back of the winter coat.
 
 The finished animals range from about 2,600 triangles (fish) to about 7,900 (tortoise).
+
+## Topology pass: clean, simple geometry for every creature
+
+All 125 creature scenes (every enemy, boss and animal) were rebuilt to carry less geometry
+with the same look: 1,517,407 triangles in total became 989,779 (−35%). The biggest cuts were
+the Bellkeeper (51.9k → 30.0k), the Riftback (38.1k → 19.6k), the Hollow Hound
+(30.7k → 14.4k) and the Prismstalker. Most of the work is in the shared sculpt kit
+(`tools/creature_sculpt.gd`), so every creature benefits and new ones get it for free:
+
+- **Buried geometry is removed.** Each tube, loft and blob registers its solid inside; at
+  commit, a triangle whose three corners all sit inside another solid part of the same rigid
+  mesh is dropped, along with any vertices only it used. Overlapping parts no longer stack
+  hidden skins inside each other. Glass (see-through) meshes and the open ends of tubes and
+  lofts are left alone, so nothing that can be seen is removed.
+- **Resolution follows size as seen.** The number of sides round a tube, loft, blob or lathe
+  is capped by how big the part appears in the game: four sides for a whisker, about 8 for a
+  10 cm limb, up to 14 for a big body. Flattened strands (fur locks, feathers, grass) become
+  four-sided blades, and ridged bark keeps three sides per ridge. Each creature is built
+  twice when baked (`Sculpt.build_clean`): once to measure the final scale it is shown at
+  (including its `rest_scale`), then cleanly at that scale. That way a giant like Barrowback
+  keeps the detail its size needs.
+- **Rings only where the shape changes.** Along each tube and loft, rings are thinned with a
+  Douglas–Peucker pass over path and thickness: a ring is dropped when the path and radius stay
+  within a few percent of a straight run, and it stays wherever the part bends or swells. Caps
+  use one or two rings on small parts.
+- **Painted detail is protected.** Colours are vertex colours, so stripes, bands and spots
+  need vertices. Before dropping sides or rings, the kit samples each part's painter and keeps
+  any side or ring whose colour would smear by more than 0.16 in any channel. The
+  chipmunk's stripes, the croc's wrapper bands, the pharaoh's striped nemes and the
+  prismstalker's spots all keep their resolution; plain surfaces lose theirs. Rings keep their
+  original "along" value, so painters see exactly the same coordinates.
+- **Detail spam trimmed by hand** on the worst offenders. There are fewer, slightly larger
+  elements: pangolin scale rows (18 → 13), fur locks on the Hollow Hound, bison cape and musk-ox
+  skirt, antlion bristles, Barrowback hill grass, thorn-devil and Embermaw spines, geode knobs
+  and crystals, moth fur tufts, jackal shag and burrs, and wraithhart mane. The Bellkeeper's
+  tabard and mantle and the knights' cloth panels use coarser grids.
+- **The six Dissonant machines and three Scrappers** are not sculpted, so their rigid meshes were
+  reduced in place with the engine's mesh optimizer (`tools/simplify_cast_meshes.gd`, about
+  65% of the triangles kept). Skinned bodies are left for the NPC pass.
+
+Every scene's rig bindings were checked to still resolve (125/125). The Bellkeeper fight and
+the wildlife probe were run in game with no errors.

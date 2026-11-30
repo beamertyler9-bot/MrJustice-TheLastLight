@@ -183,11 +183,11 @@ func _moth(eye: Color) -> Node3D:
 		ab.append(Vector3(0, y - 0.02 - 0.12 * t * t, 0.16 + t * 0.62)); ar.append(0.15 * (1.0 - t * 0.75) + 0.01)
 	bs.tube(ab, ar, ap, {"sides": 14, "per": 3, "bands": 7, "band": 0.1, "cap1": true})
 	var fur_spots: Array = []; var fur_dirs: Array = []
-	for k in range(60):
+	for k in range(36):
 		var a := TAU * fposmod(k * 0.618, 1.0); var z := lerpf(-0.18, 0.12, fposmod(k * 0.37, 1.0))
 		var at := Vector3(sin(a) * 0.16, y + cos(a) * 0.15, z)
 		fur_spots.append(at); fur_dirs.append((Vector3(sin(a), cos(a), 0) * 0.6 + Vector3(0, 0, 0.5)).normalized())
-	tufts(bs, tp, fur_spots, fur_dirs, 0.08, 0.025)
+	tufts(bs, tp, fur_spots, fur_dirs, 0.09, 0.032)
 	if kind == "deathshead" or kind == "veil":
 		# The skull on its back: a pale skull with dark sockets on the top of the thorax.
 		var bone := bs.add_painter(func (p, n, v, w): return Color("#e0d4b0").lerp(Color("#a89870"), clampf(Sculpt.fbm(p * 20.0) * 0.6, 0.0, 1.0)))

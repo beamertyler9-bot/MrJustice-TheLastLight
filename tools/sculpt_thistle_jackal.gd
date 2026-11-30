@@ -94,7 +94,7 @@ func thistle_leaf(s: Sculpt, painter: int, base: Vector3, dir: Vector3, length: 
 ## A spiky burr: a round seed ball with hooked spines.
 func burr(s: Sculpt, painter: int, at: Vector3, size: float) -> void:
 	s.blob(at, Vector3.ONE * size, painter, {"lat": 4, "lon": 6})
-	for k in range(7):
+	for k in range(5):
 		var a := k * 2.4; var b := k * 1.3
 		var out := Vector3(cos(a) * sin(b + 0.6), cos(b + 0.6), sin(a) * sin(b + 0.6)).normalized()
 		s.crystal(at + out * size * 0.7, out, size * 0.9, size * 0.12, painter, 3)
@@ -291,20 +291,20 @@ func _burrcoat() -> Node3D:
 		return fur_saddle.lerp(fur_base.lightened(0.1), clampf(v * 0.9 + Sculpt.noise(p * 14.0) * 0.35 + 0.1, 0.0, 1.0)))
 	# A shaggy, unkempt coat: a thick ruff of locks round the neck, and a ragged crest down the
 	# back.
-	for ring in range(3):
-		for k in range(15):
+	for ring in range(2):
+		for k in range(11):
 			var jitter := Sculpt.noise(Vector3(k, ring, 11) * 2.7)
-			var ang := PI * (-0.2 + 1.4 * (k + ring * 0.5 + jitter * 0.6) / 14.0)
+			var ang := PI * (-0.2 + 1.4 * (k + ring * 0.5 + jitter * 0.6) / 10.0)
 			var radial := Vector3(cos(ang), sin(ang), 0)
 			var base := Vector3(0, 0.9 + lift - ring * 0.02, -0.5 + ring * 0.08 + jitter * 0.03) + radial * (0.1 + ring * 0.015)
 			var dir := radial * (0.45 + jitter * 0.2) + Vector3(jitter * 0.3, -0.2, 0.8)
-			shag(body, shag_paint, base, dir, 0.15 + ring * 0.03 + 0.05 * absf(Sculpt.noise(Vector3(k, ring, 9) * 2.0)), 0.022, 0.55)
-	for k in range(14):
-		var t := k / 13.0
+			shag(body, shag_paint, base, dir, 0.16 + ring * 0.04 + 0.05 * absf(Sculpt.noise(Vector3(k, ring, 9) * 2.0)), 0.028, 0.55)
+	for k in range(9):
+		var t := k / 8.0
 		var z := lerpf(-0.42, 0.42, t)
 		var y := lerpf(1.0, 0.92, t) + lift - absf(t - 0.6) * 0.05
 		for side in [-1.0, 1.0]:
-			shag(body, shag_paint, Vector3(0.03 * side, y, z), Vector3(side * 0.6, 0.55, 0.8), 0.09 + 0.03 * absf(Sculpt.noise(Vector3(k, side, 4) * 2.3)), 0.026, 0.5)
+			shag(body, shag_paint, Vector3(0.03 * side, y, z), Vector3(side * 0.6, 0.55, 0.8), 0.1 + 0.03 * absf(Sculpt.noise(Vector3(k, side, 4) * 2.3)), 0.032, 0.5)
 	# Spiky burrs caught all through its coat, alone and in little clusters, and a few
 	# foxtail seed heads.
 	var bur := body.add_painter(func (p, n, v, w): return Color("#4a2f18").lerp(Color("#8a5a2a"), clampf(Sculpt.noise(p * 30.0) + 0.4, 0.0, 1.0)))

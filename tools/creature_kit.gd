@@ -304,7 +304,7 @@ func hanging_vines(s: Sculpt, spots: Array, length: float, outward: Array = []) 
 ## A curved thorn from base towards dir.
 func thorn(s: Sculpt, painter: int, base: Vector3, dir: Vector3, length: float, radius: float, bend := Vector3.ZERO) -> void:
 	var d := dir.normalized()
-	s.tube([base - d * radius, base + d * length * 0.5 + bend * 0.5, base + d * length + bend], [radius, radius * 0.5, 0.002], painter, {"sides": 5, "per": 2, "cap_rings": 1, "cap1": false})
+	s.tube([base - d * radius, base + d * length * 0.5 + bend * 0.5, base + d * length + bend], [radius, radius * 0.5, 0.002], painter, {"sides": 5, "per": 2 if bend != Vector3.ZERO else 1, "cap_rings": 1, "cap1": false})
 
 
 ## Pointed tufts of fur: each spot gets a cone leaning along dir.
