@@ -336,3 +336,25 @@ Each animal has a realistic body; the fantasy layer follows its region.
 - **Sugarwing Bee, from the honeybee.** Compound eyes, elbowed antennae, fuzzy thorax, banded abdomen,
   two pairs of veined wings and six legs. Touch: spun-sugar wings, sugar-crystal loads in place of
   pollen and a candy-striped sting.
+
+### Anatomical rebuild of the four-legged wildlife
+
+The first passes used tubes and blobs: even body tubes, straight leg tubes, blob heads. Next to
+the real animals they looked toy-like. The four-legged wildlife is now built with `Sculpt.loft`
+and `quad()` (in `sculpt_wildlife.gd`):
+- **Torso and neck:** one smooth loft. The back line and belly line each follow their own curve,
+  giving a deep chest, a tucked waist, a high withers and a rounded rump.
+- **Head:** a loft from skull to nose, so the brow, cheeks and taper of the muzzle come out right.
+- **Legs:** muscled lofts. Each starts deep in the body (shoulder blade, haunch), with broad flat
+  thighs, knobby knees and hocks, and slim cannons ending in hooves or paws.
+Measurements follow each species' proportions:
+- **Red deer:** chest depth about half the withers height, and the neck rising at about 45°.
+- **Ibex:** stocky, short-necked, with a sloping face.
+- **Wild boar:** a wedge body with almost no neck.
+- **Brown hare:** crouched, with an arched back.
+- **Fox:** slim, with fine legs.
+- **Sheep:** a fleece barrel over slim legs.
+- **Rodents:** low, round bodies with the legs tucked under.
+- **Frog:** sitting, tilted up at the front, with the hind legs folded in a Z.
+A soft, low-contrast fur grain (`assets/cast/fur_detail_soft.png`) replaces the striped detail
+texture.

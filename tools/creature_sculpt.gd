@@ -155,6 +155,63 @@ func tube(points: Array, radii: Array, painter: int, opts: Dictionary = {}) -> v
 	if opts.get("facet", false): _facets.append(Vector2i(first, _i.size()))
 
 
+## A loft of shaped cross-sections along a path, for bodies, necks, heads and muscled limbs.
+## Each section is Vector3(half_width, up, down): how far it reaches to either side, and how far
+## up and down (along the `up` hint, made square to the path) from the path. Sections are
+## smoothed along the path like tube radii, so a few sections give a smooth body whose top line
+## and belly line follow their own curves. Options: sides, per, up (hint), shape (2 = ellipse,
+## higher is boxier), cap0, cap1, cap_rings, cap_len, lump.
+func loft(points: Array, sections: Array, painter: int, opts: Dictionary = {}) -> void:
+	var sides: int = opts.get("sides", 14); var per: int = opts.get("per", 3)
+	var shape: float = opts.get("shape", 2.0); var lump: float = opts.get("lump", 0.0); var lump_freq: float = opts.get("lump_freq", 3.1)
+	var cap_len: float = opts.get("cap_len", 0.9); var cap_rings: int = opts.get("cap_rings", 3)
+	var ws: Array = []; var us: Array = []; var ds: Array = []
+	for s: Vector3 in sections: ws.append(s.x); us.append(s.y); ds.append(s.z)
+	var sw := _smooth_path(points, ws, per); var su := _smooth_path(points, us, per); var sd := _smooth_path(points, ds, per)
+	var path: Array = sw[0]
+	var count := path.size()
+	var hint: Vector3 = opts.get("up", Vector3.UP)
+	var frames: Array = []
+	for k in range(count):
+		var a: Vector3 = path[maxi(k - 1, 0)]; var b: Vector3 = path[mini(k + 1, count - 1)]
+		var t := (b - a).normalized()
+		var u := (hint - t * hint.dot(t)).normalized()
+		var s := t.cross(u)
+		frames.append([path[k], Vector3(sw[1][k], su[1][k], sd[1][k]), s, t.cross(s), t, float(k) / (count - 1)])
+	var expanded: Array = []
+	if opts.get("cap0", true):
+		var f0: Array = frames[0]
+		var depth0: float = minf(f0[1].x, (f0[1].y + f0[1].z) * 0.5)
+		for c in range(cap_rings, 0, -1):
+			var ang := float(c) / (cap_rings + 1) * PI * 0.5
+			expanded.append([f0[0] - f0[4] * depth0 * sin(ang) * cap_len, f0[1] * cos(ang), f0[2], f0[3], f0[4], 0.0])
+	expanded.append_array(frames)
+	if opts.get("cap1", true):
+		var f1: Array = frames[-1]
+		var depth1: float = minf(f1[1].x, (f1[1].y + f1[1].z) * 0.5)
+		for c in range(1, cap_rings + 1):
+			var ang := float(c) / (cap_rings + 1) * PI * 0.5
+			expanded.append([f1[0] + f1[4] * depth1 * sin(ang) * cap_len, f1[1] * cos(ang), f1[2], f1[3], f1[4], 1.0])
+	var rings: Array = []; var alongs: Array = []; var ridge_values: Array = []
+	for f in expanded:
+		var ring := PackedVector3Array(); var w: Array = []
+		var sec: Vector3 = f[1]
+		for j in range(sides):
+			var ang := TAU * j / sides
+			var cs := cos(ang); var sn := sin(ang)
+			var e := 2.0 / shape
+			var cx := signf(cs) * pow(absf(cs), e); var cy := signf(sn) * pow(absf(sn), e)
+			# The second axis (t x s) points down, so a positive cy reaches down.
+			var p: Vector3 = f[0] + f[2] * cx * sec.x + f[3] * cy * (sec.z if cy > 0.0 else sec.y)
+			if lump > 0.0: p += (p - f[0]).normalized() * sec.x * lump * fbm(p * lump_freq)
+			ring.append(p); w.append(0.0)
+		rings.append(ring); alongs.append(f[5]); ridge_values.append(w)
+	var tip0 = null; var tip1 = null
+	if opts.get("cap0", true): tip0 = frames[0][0] - frames[0][4] * minf(frames[0][1].x, (frames[0][1].y + frames[0][1].z) * 0.5) * cap_len
+	if opts.get("cap1", true): tip1 = frames[-1][0] + frames[-1][4] * minf(frames[-1][1].x, (frames[-1][1].y + frames[-1][1].z) * 0.5) * cap_len
+	_skin(rings, tip0, tip1, painter, alongs, ridge_values)
+
+
 ## A squashed sphere. Options: basis (turn it), lat/lon (detail), lump.
 func blob(center: Vector3, radii: Vector3, painter: int, opts: Dictionary = {}) -> void:
 	var lat: int = opts.get("lat", 7); var lon: int = opts.get("lon", 10)
