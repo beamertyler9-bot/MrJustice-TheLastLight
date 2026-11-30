@@ -92,10 +92,15 @@ func tail_chain(at: Array, radii: Array, skin: Callable, segments: Array, opts :
 		var a: int = segments[i][0]; var b: int = segments[i][1]
 		var j := joint(parent, "Tail" if i == 0 else "TailSegment", at[a])
 		var s := Sculpt.new(); var tp := s.add_painter(skin)
-		var o := {"sides": 10, "per": 3, "cap0": i == 0, "cap1": i == segments.size() - 1}
+		var o := {"sides": 10, "per": 3, "cap_len": 0.5}
 		o.merge(opts, true)
-		s.tube(at.slice(a, b + 1), radii.slice(a, b + 1), tp, o)
-		if i < segments.size() - 1: s.blob(at[b], Vector3.ONE * float(radii[b]) * 0.98, tp, {"lat": 6, "lon": o.sides})
+		var pts: Array = at.slice(a, b + 1); var rr: Array = radii.slice(a, b + 1)
+		# Each later segment starts a little inside the one before, so the joint shows no seam
+		# as the tail bends.
+		if i > 0:
+			var back: Vector3 = ((at[a - 1] as Vector3) - (at[a] as Vector3)).normalized()
+			pts.push_front((at[a] as Vector3) + back * float(radii[a]) * 0.8); rr.push_front(float(radii[a]) * 0.98)
+		s.tube(pts, rr, tp, o)
 		part(j, "Fur", s)
 		tails.append(j); parent = j
 	return tails

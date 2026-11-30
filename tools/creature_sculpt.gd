@@ -209,7 +209,9 @@ func loft(points: Array, sections: Array, painter: int, opts: Dictionary = {}) -
 	var tip0 = null; var tip1 = null
 	if opts.get("cap0", true): tip0 = frames[0][0] - frames[0][4] * minf(frames[0][1].x, (frames[0][1].y + frames[0][1].z) * 0.5) * cap_len
 	if opts.get("cap1", true): tip1 = frames[-1][0] + frames[-1][4] * minf(frames[-1][1].x, (frames[-1][1].y + frames[-1][1].z) * 0.5) * cap_len
+	var first_index := _i.size()
 	_skin(rings, tip0, tip1, painter, alongs, ridge_values)
+	if opts.get("facet", false): _facets.append(Vector2i(first_index, _i.size()))
 
 
 ## A squashed sphere. Options: basis (turn it), lat/lon (detail), lump.

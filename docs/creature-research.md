@@ -437,3 +437,62 @@ size and scaled up with `rescale()`. New builders: `moth()`, `flier()` with `bir
   palmate antlers. The touch is antlers of clear prism crystal shading through the rainbow.
 - **Quartz Hare, from the mountain hare in winter white.** Black-tipped ears and broad snow feet. The
   touch is quartz clusters growing from its shoulders and ear tips.
+
+### Batch 3 second pass: design quality
+
+A close-up review of the first batch 3 sculpts found plastic-looking materials, visible seams
+where tails and heads joined, and too many simple sausage shapes. The second pass rebuilt the
+weakest designs around the real animals' defining features:
+
+- **Shared fixes.** `tail_chain` now caps each tail segment and overlaps it into the previous
+  one instead of hiding the join under a ball, so tails taper smoothly (this also rebakes every
+  tailed animal from batches 1 and 2 and the base fox, hare, deer and boar). `loft` gained a
+  `facet` option for flat-shaded stone. A `membrane` helper builds two-sided fin and dorsal
+  sheets.
+- **Bird wings** (`bird_wing2`). The primaries now fan the way a real wing's do: the
+  innermost, at the wrist, point back along the secondaries and each one further out swings
+  forward, so the outermost forms the leading edge of the tip. (Before, the fan ran the other
+  way and the feathers crossed into a broom shape.) The coverts lie as one smooth shingled
+  sheet with a scalloped edge. A `sweep` setting bends the hand back into a swift's scythe;
+  `fingers` splits a raven's tips.
+- **Gravemoss Snail.** The shell is now a true helicospiral (logarithmic growth, about 3.2
+  whorls) seen side-on, with its mouth opening downward onto the foot. Its lip is pale and its
+  whorls carry growth lines and two spiral bands, as on a Roman snail.
+- **Cinderfin Fish.** A side-flattened grayling body with a tall, spotted dorsal sail, an
+  adipose fin, anal, pelvic and pectoral fins, and a forked caudal fin, all built as membranes.
+  It now has a charcoal back, bronze flanks and an ember blush on the belly.
+- **Copperback Gecko.** This is a leopard gecko: a broad triangular head, bulging lidded eyes
+  with slit pupils, raised tubercles in rows down the back, and crisp dark spots. Its fat tail
+  is ringed, and its copper is metallic with verdigris freckles.
+- **Ember Salamander.** Stouter, with costal grooves down the flanks, raised parotoid glands
+  behind the eyes, and glowing ember blotches and tail tip.
+- **Opaline Otter.** A low, muscular body with a thick neck and a broad flat head, whisker
+  pads, small low ears and webbed feet. Its dark brown coat has a cream throat and only a faint
+  teal-and-blue opal sheen.
+- **Basalt Beetle** (Carabus). A heart-shaped pronotum with a raised rim; separate wing cases
+  meeting in a glowing seam, each with basalt ridges and lava-lit grooves between them; curved
+  obsidian jaws; 11-segment beaded antennae; thicker femurs; five-segment tarsi.
+- **Moths.** A thicker furry thorax with a scale collar, a ringed abdomen with a tail tuft,
+  fine wing veins, and a chequered scale fringe. The hindwing edges are gently scalloped.
+  The Ash Moth's forewing has Catocala zig-zag lines and a ringed kidney spot. The Pallid
+  Moth has ermine-style rows of black dots.
+- **Ventwing Swift.** Long scythe wings with the primaries held tight together, a torpedo
+  body, deep-set eyes under a brow, a wide gape line, a pale throat and a narrow, deeply forked
+  tail. Only the outer primaries glow.
+- **Ashen Raven.** A bigger head, a heavy arched bill under bristly nasal feathers, pointed
+  throat hackles, a 12-feather wedge tail, fingered wingtips, and glossy blue-purple plumage.
+- **Chimewing Manta.** A thick centre thinning into swept, pointed wings with a curved
+  leading edge; rolled cephalic fins either side of a wide mouth; a dorsal fin; pale shoulder
+  chevrons; a spotted white belly. Larger crystal chimes hang on threads from the trailing
+  edge.
+- **Geode Tortoise** (leopard tortoise). A steep dome with a flat underside, built from
+  raised, pyramid-like plates: five down the spine, four down each side and a ring around the
+  rim. The plate seams are painted from a nearest-plate (Voronoi) pattern on the dome, with
+  growth rings around a pale centre on each plate. The geode crack along the spine has more
+  violet crystal points.
+- **Prismhart.** The antlers are now faceted crystal: a six-sided beam with a brow tine,
+  opening into a palm-like fan of square-cut crystal blades that shade through the rainbow
+  from root to tip. The coat is a deeper fallow rufous.
+- **Quartz Hare.** A faint frost-blue cast over the back of the winter coat.
+
+The finished animals range from about 2,600 triangles (fish) to about 7,900 (tortoise).
