@@ -394,3 +394,46 @@ insects.
 - **Shadeback Camel, from the dromedary.** A single hump, a neck that dips forward and rises, a level
   head with split lips, callused knees and padded two-toed feet. The touch is palm fronds and
   dates growing from its hump to shade its back.
+
+## Regional wildlife, batch 3: Ashfall Caldera, Hollowmourn and Prismere
+
+These are built in `tools/sculpt_regional_wildlife_3.gd`. Small animals are sculpted at their natural
+size and scaled up with `rescale()`. New builders: `moth()`, `flier()` with `bird_wing2()`
+(primary length and finger spread vary by species) and `lizard()`.
+
+**Ashfall Caldera:**
+- **Ash Moth, from an underwing moth.** Bark-grey forewings with zig-zag lines over flame-and-black
+  banded hindwings. The touch is hindwings that glow like embers, and spark-tipped antennae.
+- **Basalt Beetle, from a ground beetle.** Long legs, a narrow pronotum and ridged oval wing cases.
+  The touch is glowing lava running in the grooves between the basalt ridges.
+- **Cinderfin Fish, from the grayling.** A streamlined body, a sail-like dorsal fin and a forked
+  tail. The touch is fins that burn at the edges and a glowing lateral line.
+- **Copperback Gecko, from the leopard gecko.** A big lidded-eye head, spotted tubercled skin and a
+  fat tail. The touch is a polished copper back with verdigris spots.
+- **Ember Salamander, from the fire salamander.** Glossy black, with parotoid glands and bright
+  blotches. The touch is blotches that glow like embers, and an ember tail tip.
+- **Ventwing Swift, from the common swift.** A sooty cigar-shaped body, long sickle wings and a
+  forked tail. The touch is wing tips that glow with heat.
+
+**Hollowmourn:**
+- **Ashen Raven, from the common raven.** A heavy bill, throat hackles, fingered wings and a wedge
+  tail. The touch is ash-grey feather edges, ghostly pale-blue eyes and smoky wing fingers.
+- **Gravemoss Snail, from the Roman snail.** A coiled shell on a long wrinkled foot, with eye stalks
+  and feelers. The touch is graveyard moss with glowing ghost-light mushrooms.
+- **Pallid Moth, from the white ermine moth.** White wings with black dots and a yellow spotted body.
+  The touch is a faint ghostly blue glow at the wing edges.
+
+**Prismere:**
+- **Chimewing Manta, from the manta ray.** A diamond body with cephalic fins, gill slits, a dark back
+  with pale shoulder marks and a whip tail. The touch is crystal chimes along each wing's
+  trailing edge.
+- **Faceted Finch, from the European goldfinch.** A red face, a black-and-white head and gold wing
+  bars. The touch is clear faceted crystal tips on the flight feathers.
+- **Geode Tortoise, from the leopard tortoise.** A tall stone-grey dome. The touch is a geode crack
+  along the top, lined with violet crystal points.
+- **Opaline Otter, from the Eurasian otter.** Long, low and sleek, with webbed feet and a tapering
+  tail. The touch is opal-shimmer fur and a polished opal carried in its mouth.
+- **Prismhart, from the fallow deer.** A spotted rufous coat, a white rump outlined in black and
+  palmate antlers. The touch is antlers of clear prism crystal shading through the rainbow.
+- **Quartz Hare, from the mountain hare in winter white.** Black-tipped ears and broad snow feet. The
+  touch is quartz clusters growing from its shoulders and ear tips.
