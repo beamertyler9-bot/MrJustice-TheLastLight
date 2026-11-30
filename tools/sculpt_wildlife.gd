@@ -8,10 +8,16 @@ const NOSE := Color("#16110f")
 const EYE_DARK := Color("#0b0807")
 
 
+func _init() -> void:
+	super()
+	# A soft, low-contrast fur grain instead of the striped detail.
+	material.albedo_texture = load("res://assets/cast/fur_detail_soft.png")
+
+
 func build(variant: String) -> Node3D:
 	root = Node3D.new()
 	# Fine fur grain: the detail texture repeats small on these small animals.
-	material.uv1_scale = Vector3.ONE * (7.0 if variant in ["deer", "boar"] else 12.0)
+	material.uv1_scale = Vector3.ONE * (4.0 if variant in ["deer", "boar"] else 7.0)
 	match variant:
 		"fox": return _fox()
 		"hare": return _hare()

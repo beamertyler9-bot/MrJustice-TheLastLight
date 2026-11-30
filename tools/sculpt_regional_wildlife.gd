@@ -6,7 +6,7 @@ extends "res://tools/sculpt_wildlife.gd"
 
 func build(variant: String) -> Node3D:
 	root = Node3D.new()
-	material.uv1_scale = Vector3.ONE * (7.0 if variant in ["craghorn_goat", "mallow_sheep"] else 12.0)
+	material.uv1_scale = Vector3.ONE * (4.0 if variant in ["craghorn_goat", "mallow_sheep"] else 7.0)
 	match variant:
 		"craghorn_goat": return _craghorn_goat()
 		"riverglass_kingfisher": return _riverglass_kingfisher()
@@ -75,7 +75,7 @@ static func ibex_coat(p: Vector3, n: Vector3, _v: float, _w: float) -> Color:
 	var c := Color("#8c7b64").lerp(Color("#6a5a48"), clampf(n.y * 0.5 + Sculpt.fbm(Vector3(p.x * 9.0, p.y * 9.0, p.z * 3.0)) * 0.5, 0.0, 1.0))
 	c = c.lerp(Color("#ddd2bc"), smoothstep(-0.35, -0.8, n.y) * smoothstep(0.75, 0.6, p.y))
 	# Dark stripe down the front of each leg and along the flank line.
-	c = c.lerp(Color("#3e3226"), smoothstep(0.55, 0.4, p.y) * smoothstep(0.1, -0.5, n.z) * 0.8)
+	c = c.lerp(Color("#3e3226"), smoothstep(0.5, 0.35, p.y) * smoothstep(0.1, -0.5, n.z) * 0.8)
 	c = c.lerp(Color("#4a3c2e"), smoothstep(0.04, 0.0, absf(p.y - 0.66 + p.z * 0.05)) * smoothstep(0.1, 0.5, absf(n.x)) * 0.6)
 	return c
 
@@ -89,21 +89,18 @@ static func horn_paint(p: Vector3, n: Vector3, v: float, _w: float) -> Color:
 func _craghorn_goat() -> Node3D:
 	var coat := Callable(self, "ibex_coat")
 	var body := Sculpt.new(); var bp := body.add_painter(coat)
-	body.tube([Vector3(0, 0.8, -0.5), Vector3(0, 0.88, -0.34), Vector3(0, 0.86, -0.05), Vector3(0, 0.86, 0.2), Vector3(0, 0.87, 0.36), Vector3(0, 0.82, 0.46)],
-		[0.19, 0.24, 0.24, 0.22, 0.19, 0.09], bp, {"sides": 14, "per": 3, "flat": 0.8, "lump": 0.04})
-	body.tube([Vector3(0, 0.86, -0.38), Vector3(0, 0.98, -0.5), Vector3(0, 1.1, -0.6)], [0.19, 0.16, 0.12], bp, {"sides": 11, "per": 3, "cap0": false})
-	body.blob(Vector3(0, 0.8, -0.48), Vector3(0.15, 0.17, 0.12), bp, {"lat": 6, "lon": 10})
-	for side: float in [-1.0, 1.0]:
-		body.blob(Vector3(0.1 * side, 0.82, 0.3), Vector3(0.09, 0.17, 0.15), bp, {"lat": 6, "lon": 9})
-		body.blob(Vector3(0.11 * side, 0.82, -0.33), Vector3(0.08, 0.14, 0.12), bp, {"lat": 6, "lon": 9})
+	body.tube([Vector3(0, 0.76, -0.5), Vector3(0, 0.84, -0.34), Vector3(0, 0.82, -0.05), Vector3(0, 0.81, 0.2), Vector3(0, 0.82, 0.36), Vector3(0, 0.78, 0.46)],
+		[0.22, 0.28, 0.27, 0.25, 0.22, 0.1], bp, {"sides": 14, "per": 3, "flat": 0.82, "lump": 0.04})
+	body.tube([Vector3(0, 0.84, -0.38), Vector3(0, 0.96, -0.5), Vector3(0, 1.07, -0.6)], [0.22, 0.19, 0.15], bp, {"sides": 12, "per": 3, "cap0": false})
+	body.blob(Vector3(0, 0.74, -0.5), Vector3(0.17, 0.2, 0.13), bp, {"lat": 6, "lon": 10})
 	part(root, "Body", body)
 
 	var head := joint(root, "Head", Vector3(0, 1.12, -0.62))
 	var hs := Sculpt.new(); var hp := hs.add_painter(coat)
 	var np := hs.add_painter(func (p, n, v, w): return Color("#2a221c"))
 	var beard := hs.add_painter(func (p, n, v, w): return Color("#3a2e24").lerp(Color("#5a4a38"), Sculpt.noise(p * 40.0) * 0.5 + 0.3))
-	hs.blob(Vector3(0, 1.15, -0.68), Vector3(0.075, 0.085, 0.1), hp, {"lat": 8, "lon": 12})
-	hs.tube([Vector3(0, 1.13, -0.74), Vector3(0, 1.08, -0.83), Vector3(0, 1.03, -0.9)], [0.06, 0.05, 0.04], hp, {"sides": 10, "per": 3, "flat": 0.85, "cap_rings": 2, "cap_len": 0.6})
+	hs.blob(Vector3(0, 1.15, -0.68), Vector3(0.088, 0.095, 0.11), hp, {"lat": 8, "lon": 12})
+	hs.tube([Vector3(0, 1.13, -0.74), Vector3(0, 1.08, -0.83), Vector3(0, 1.03, -0.9)], [0.07, 0.06, 0.048], hp, {"sides": 10, "per": 3, "flat": 0.85, "cap_rings": 2, "cap_len": 0.6})
 	hs.blob(Vector3(0, 1.02, -0.925), Vector3(0.03, 0.022, 0.016), np, {"lat": 4, "lon": 7})
 	hs.tube([Vector3(0, 1.02, -0.82), Vector3(0, 0.95, -0.8), Vector3(0, 0.87, -0.77)], [0.03, 0.028, 0.006], beard, {"sides": 7, "per": 2, "lump": 0.3, "flat": 0.7})
 	var hornp := hs.add_painter(Callable(self, "horn_paint"))
@@ -126,12 +123,12 @@ func _craghorn_goat() -> Node3D:
 	var legs: Array = []; var knees: Array = []
 	var hoof := hoof_foot(0.045)
 	for side: float in [-1.0, 1.0]:
-		var f := leg("FrontLeftLeg" if side < 0 else "FrontRightLeg", [Vector3(0.12 * side, 0.85, -0.34), Vector3(0.13 * side, 0.62, -0.32), Vector3(0.11 * side, 0.33, -0.34), Vector3(0.105 * side, 0.12, -0.35), Vector3(0.105 * side, 0.055, -0.38)], [0.09, 0.065, 0.042, 0.036, 0.034], 2, coat, hoof)
+		var f := leg("FrontLeftLeg" if side < 0 else "FrontRightLeg", [Vector3(0.13 * side, 0.82, -0.34), Vector3(0.14 * side, 0.58, -0.31), Vector3(0.12 * side, 0.32, -0.34), Vector3(0.115 * side, 0.12, -0.35), Vector3(0.115 * side, 0.055, -0.38)], [0.12, 0.085, 0.05, 0.042, 0.04], 2, coat, hoof)
 		legs.append(f[0]); knees.append(f[1])
 	for side: float in [-1.0, 1.0]:
-		var h := leg("HindLeftLeg" if side < 0 else "HindRightLeg", [Vector3(0.11 * side, 0.86, 0.32), Vector3(0.13 * side, 0.62, 0.24), Vector3(0.11 * side, 0.42, 0.4), Vector3(0.105 * side, 0.12, 0.38), Vector3(0.105 * side, 0.055, 0.35)], [0.1, 0.075, 0.042, 0.036, 0.034], 2, coat, hoof)
+		var h := leg("HindLeftLeg" if side < 0 else "HindRightLeg", [Vector3(0.12 * side, 0.82, 0.3), Vector3(0.14 * side, 0.58, 0.22), Vector3(0.12 * side, 0.4, 0.38), Vector3(0.115 * side, 0.12, 0.37), Vector3(0.115 * side, 0.055, 0.34)], [0.14, 0.1, 0.05, 0.042, 0.04], 2, coat, hoof)
 		legs.append(h[0]); knees.append(h[1])
-	var tails := tail_chain([Vector3(0, 0.9, 0.44), Vector3(0, 0.93, 0.5), Vector3(0, 0.9, 0.54)], [0.035, 0.035, 0.012], func (p, n, v, w): return Color("#3a2e24"), [[0, 2]], {"sides": 7})
+	var tails := tail_chain([Vector3(0, 0.86, 0.44), Vector3(0, 0.89, 0.5), Vector3(0, 0.86, 0.54)], [0.035, 0.035, 0.012], func (p, n, v, w): return Color("#3a2e24"), [[0, 2]], {"sides": 7})
 	return wild_finish("Craghorn Goat", {"head": head, "legs": legs, "knees": knees, "tails": tails}, "craghorn_goat", "goat")
 
 
@@ -199,9 +196,9 @@ func rodent(coat: Callable, face: Callable, ear: Callable, tail_paint: Callable,
 	var body := Sculpt.new(); var bp := body.add_painter(coat)
 	var stretch := 1.15 if long_body else 1.0
 	var body_sides := 22 if long_body else 12
-	body.tube([Vector3(0, 0.2, -0.22 * stretch), Vector3(0, 0.245, -0.07 * stretch), Vector3(0, 0.245, 0.1 * stretch), Vector3(0, 0.19, 0.2 * stretch)], [0.1, 0.15 if not long_body else 0.13, 0.15 if not long_body else 0.135, 0.07], bp, {"sides": body_sides, "per": 4 if long_body else 3, "flat": 0.9})
+	body.tube([Vector3(0, 0.19, -0.22 * stretch), Vector3(0, 0.215, -0.07 * stretch), Vector3(0, 0.215, 0.1 * stretch), Vector3(0, 0.17, 0.2 * stretch)], [0.11, 0.16 if not long_body else 0.14, 0.16 if not long_body else 0.145, 0.08], bp, {"sides": body_sides, "per": 4 if long_body else 3, "flat": 0.9})
 	for side: float in [-1.0, 1.0]:
-		body.blob(Vector3(0.07 * side, 0.18, 0.1 * stretch), Vector3(0.06, 0.08, 0.09), bp, {"lat": 5, "lon": 8})
+		body.blob(Vector3(0.075 * side, 0.15, 0.1 * stretch), Vector3(0.07, 0.09, 0.1), bp, {"lat": 6, "lon": 9})
 	part(root, "Body", body)
 	var head := joint(root, "Head", Vector3(0, 0.32, -0.3))
 	var hs := Sculpt.new(); var hp := hs.add_painter(face)
@@ -214,7 +211,7 @@ func rodent(coat: Callable, face: Callable, ear: Callable, tail_paint: Callable,
 			var at := Vector3(0.03 * side, 0.29 - i * 0.006, -0.405)
 			hs.tube([at, at + Vector3(0.09 * side, 0.015 - i * 0.015, 0.02)], [0.0018, 0.0006], wp, {"sides": 3, "per": 1})
 	part(head, "Head", hs)
-	eyes(head, [Vector3(0.06, 0.33, -0.355), Vector3(-0.06, 0.33, -0.355)], 0.026, Color("#120c0a"), false, Vector3(1, 0.1, -0.6))
+	eyes(head, [Vector3(0.066, 0.33, -0.345), Vector3(-0.066, 0.33, -0.345)], 0.02, Color("#120c0a"), false, Vector3(1, 0.1, -0.5))
 	var ears: Array = []
 	for side: float in [-1.0, 1.0]:
 		var e := joint(head, "LeftEar" if side < 0 else "RightEar", Vector3(0.055 * side, 0.385, -0.27))
@@ -226,12 +223,12 @@ func rodent(coat: Callable, face: Callable, ear: Callable, tail_paint: Callable,
 	var paw := func (s: Sculpt, at: Vector3) -> void:
 		s.blob(at + Vector3(0, 0, -0.012), Vector3(0.022, 0.012, 0.03), s.add_painter(func (p, n, v, w): return Color("#e4c8b4")), {"lat": 4, "lon": 6})
 	for side: float in [-1.0, 1.0]:
-		var f := leg("FrontLeftLeg" if side < 0 else "FrontRightLeg", [Vector3(0.06 * side, 0.2, -0.2), Vector3(0.065 * side, 0.12, -0.22), Vector3(0.06 * side, 0.05, -0.23), Vector3(0.06 * side, 0.014, -0.25)], [0.038, 0.026, 0.018, 0.016], 2, coat, paw, 7)
+		var f := leg("FrontLeftLeg" if side < 0 else "FrontRightLeg", [Vector3(0.065 * side, 0.16, -0.2), Vector3(0.07 * side, 0.1, -0.22), Vector3(0.065 * side, 0.045, -0.23), Vector3(0.065 * side, 0.014, -0.25)], [0.045, 0.03, 0.02, 0.018], 2, coat, paw, 7)
 		legs.append(f[0]); knees.append(f[1])
 	for side: float in [-1.0, 1.0]:
-		var h := leg("HindLeftLeg" if side < 0 else "HindRightLeg", [Vector3(0.08 * side, 0.2, 0.1 * stretch), Vector3(0.095 * side, 0.12, 0.04 * stretch), Vector3(0.085 * side, 0.05, 0.15 * stretch), Vector3(0.08 * side, 0.014, 0.08 * stretch)], [0.05, 0.035, 0.02, 0.018], 2, coat, paw, 7)
+		var h := leg("HindLeftLeg" if side < 0 else "HindRightLeg", [Vector3(0.085 * side, 0.15, 0.1 * stretch), Vector3(0.1 * side, 0.09, 0.03 * stretch), Vector3(0.09 * side, 0.04, 0.13 * stretch), Vector3(0.085 * side, 0.014, 0.06 * stretch)], [0.06, 0.04, 0.022, 0.02], 2, coat, paw, 7)
 		legs.append(h[0]); knees.append(h[1])
-	var tails := tail_chain(tail_pts, tail_r, tail_paint, [[0, 2], [2, 3], [3, tail_pts.size() - 1]], {"lump": tail_lump, "sides": 9})
+	var tails := tail_chain(tail_pts, tail_r, tail_paint, [[0, 2], [2, 3], [3, tail_pts.size() - 1]], {"lump": tail_lump * 0.5, "sides": 10})
 	return {"head": head, "head_sculpt": hs, "legs": legs, "knees": knees, "ears": ears, "tails": tails}
 
 
@@ -328,14 +325,17 @@ func _cocoa_chipmunk() -> Node3D:
 ## throat sac, and bubbles rising off its back.
 func _fizz_frog() -> Node3D:
 	var skin := func (p: Vector3, n: Vector3, v: float, w: float) -> Color:
-		var c := Color("#7ed44a").lerp(Color("#3e9a34"), clampf(n.y * 0.4 + Sculpt.fbm(p * 10.0) * 0.5, 0.0, 1.0))
-		c = c.lerp(Color("#f2f6c8"), smoothstep(-0.3, -0.75, n.y))
-		c = c.lerp(Color("#d8ffb0"), smoothstep(0.82, 0.9, Sculpt.noise(p * 45.0)) * smoothstep(0.0, 0.5, n.y))
+		var c := Color("#3c7424").lerp(Color("#1f4a1a"), clampf(n.y * 0.4 + Sculpt.fbm(p * 10.0) * 0.5, 0.0, 1.0))
+		c = c.lerp(Color("#16301a"), smoothstep(0.6, 0.7, Sculpt.fbm(p * 9.0 + Vector3(3, 1, 2))) * smoothstep(0.1, 0.5, n.y) * 0.7)
+		c = c.lerp(Color("#ece8c4"), smoothstep(-0.3, -0.75, n.y))
+		c = c.lerp(Color("#cfeea0"), smoothstep(0.84, 0.9, Sculpt.noise(p * 45.0)) * smoothstep(0.0, 0.5, n.y))
 		# A pale line along the side, from the lip to the hip.
 		return c.lerp(Color("#f6f8d8"), smoothstep(0.01, 0.0, absf(p.y - 0.24 - p.z * 0.05)) * smoothstep(0.4, 0.8, absf(n.x)))
 	var body := Sculpt.new(); var bp := body.add_painter(skin)
 	body.tube([Vector3(0, 0.2, 0.14), Vector3(0, 0.24, 0.0), Vector3(0, 0.25, -0.18)], [0.12, 0.155, 0.13], bp, {"sides": 12, "per": 3, "flat": 1.15})
-	part(root, "Body", body, gloss)
+	# Wet, glossy skin without the glow the shared gloss material adds.
+	var wet := StandardMaterial3D.new(); wet.vertex_color_use_as_albedo = true; wet.roughness = 0.22; wet.metallic_specular = 0.7
+	part(root, "Body", body, wet)
 	var head := joint(root, "Head", Vector3(0, 0.28, -0.25))
 	var hs := Sculpt.new(); var hp := hs.add_painter(skin)
 	hs.blob(Vector3(0, 0.26, -0.29), Vector3(0.14, 0.075, 0.12), hp, {"lat": 7, "lon": 12})
@@ -343,8 +343,8 @@ func _fizz_frog() -> Node3D:
 	hs.tube([Vector3(-0.12, 0.235, -0.26), Vector3(-0.07, 0.225, -0.36), Vector3(0, 0.222, -0.395), Vector3(0.07, 0.225, -0.36), Vector3(0.12, 0.235, -0.26)], [0.004, 0.004, 0.004, 0.004, 0.004], lp, {"sides": 4, "per": 2})
 	for side: float in [-1.0, 1.0]:
 		hs.blob(Vector3(0.085 * side, 0.315, -0.29), Vector3(0.045, 0.04, 0.045), hp, {"lat": 6, "lon": 9})
-	part(head, "Head", hs, gloss)
-	eyes(head, [Vector3(0.095, 0.335, -0.3), Vector3(-0.095, 0.335, -0.3)], 0.034, Color("#e8b030"), false, Vector3(1, 0.4, -0.35), true)
+	part(head, "Head", hs, wet)
+	eyes(head, [Vector3(0.092, 0.332, -0.3), Vector3(-0.092, 0.332, -0.3)], 0.03, Color("#c8902a"), false, Vector3(1, 0.4, -0.35), true)
 	var sac := joint(head, "FizzThroat", Vector3(0, 0.205, -0.3))
 	var ss := Sculpt.new(); var sp := ss.add_painter(func (p, n, v, w): return Color("#e8ffd0"))
 	ss.blob(Vector3(0, 0.2, -0.31), Vector3(0.07, 0.04, 0.06), sp, {"lat": 6, "lon": 10})
@@ -352,17 +352,17 @@ func _fizz_frog() -> Node3D:
 	part(sac, "ThroatSac", ss, bubbles)
 	var legs: Array = []; var knees: Array = []
 	var pad := func (s: Sculpt, at: Vector3) -> void:
-		var tp := s.add_painter(func (p, n, v, w): return Color("#a8e870"))
+		var tp := s.add_painter(func (p, n, v, w): return Color("#8ac860"))
 		for t in range(4):
 			var a := (t - 1.5) * 0.45
 			var dir := Vector3(sin(a), 0, -cos(a))
 			s.tube([at, at + dir * 0.05], [0.007, 0.005], tp, {"sides": 4, "per": 1})
 			s.blob(at + dir * 0.055, Vector3.ONE * 0.011, tp, {"lat": 3, "lon": 5})
 	for side: float in [-1.0, 1.0]:
-		var f := leg("FrontLeftLeg" if side < 0 else "FrontRightLeg", [Vector3(0.1 * side, 0.22, -0.2), Vector3(0.13 * side, 0.12, -0.25), Vector3(0.14 * side, 0.03, -0.3)], [0.035, 0.025, 0.02], 1, skin, pad, 7)
+		var f := leg("FrontLeftLeg" if side < 0 else "FrontRightLeg", [Vector3(0.1 * side, 0.22, -0.2), Vector3(0.13 * side, 0.12, -0.25), Vector3(0.14 * side, 0.03, -0.3)], [0.045, 0.034, 0.024], 1, skin, pad, 7)
 		legs.append(f[0]); knees.append(f[1])
 	var webbed := func (s: Sculpt, at: Vector3) -> void:
-		var tp := s.add_painter(func (p, n, v, w): return Color("#7ed44a"))
+		var tp := s.add_painter(func (p, n, v, w): return Color("#5a9a38"))
 		s.tube([at + Vector3(0, 0, 0.0), at + Vector3(0, -0.01, -0.09)], [0.02, 0.026], tp, {"sides": 6, "per": 2, "flat": 0.35, "side": Vector3.UP})
 		for t in range(4):
 			var a := (t - 1.5) * 0.3
@@ -371,7 +371,7 @@ func _fizz_frog() -> Node3D:
 			s.tube([b, b + dir * 0.06], [0.007, 0.004], tp, {"sides": 4, "per": 1})
 			s.blob(b + dir * 0.064, Vector3.ONE * 0.01, tp, {"lat": 3, "lon": 5})
 	for side: float in [-1.0, 1.0]:
-		var h := leg("HindLeftLeg" if side < 0 else "HindRightLeg", [Vector3(0.1 * side, 0.2, 0.12), Vector3(0.24 * side, 0.13, -0.02), Vector3(0.2 * side, 0.06, 0.18), Vector3(0.22 * side, 0.03, 0.12)], [0.06, 0.042, 0.03, 0.022], 2, skin, webbed, 8)
+		var h := leg("HindLeftLeg" if side < 0 else "HindRightLeg", [Vector3(0.1 * side, 0.2, 0.12), Vector3(0.24 * side, 0.13, -0.02), Vector3(0.2 * side, 0.06, 0.18), Vector3(0.22 * side, 0.03, 0.12)], [0.075, 0.055, 0.036, 0.026], 2, skin, webbed, 8)
 		legs.append(h[0]); knees.append(h[1])
 	# Bubbles rising off its back.
 	var bub := joint(root, "Fizz", Vector3(0, 0.36, 0.0))
@@ -430,11 +430,11 @@ func _graham_tortoise() -> Node3D:
 	part(root, "Shell", body)
 	# Marshmallows and chocolate drips.
 	var treats := Sculpt.new()
-	var mm := treats.add_painter(func (p, n, v, w): return Color("#fbf6ee").lerp(Color("#d89a4a"), smoothstep(0.3, 0.9, n.y) * smoothstep(0.4, 0.8, Sculpt.fbm(p * 30.0) + 0.3)))
+	var mm := treats.add_painter(func (p, n, v, w): return Color("#f8f0e2").lerp(Color("#c8803a"), smoothstep(0.2, 0.8, n.y) * clampf(0.55 + Sculpt.fbm(p * 30.0) * 0.6, 0.0, 1.0)))
 	for m in [[Vector3(0.09, 0.455, -0.08), 0.3], [Vector3(-0.11, 0.45, 0.06), -0.4], [Vector3(0.03, 0.46, 0.14), 0.5]]:
 		var at: Vector3 = m[0]; var tilt: float = m[1]
 		var up := Vector3(sin(tilt) * 0.3, 1, 0).normalized()
-		treats.tube([at - up * 0.04, at + up * 0.05], [0.06, 0.06], mm, {"sides": 10, "per": 1, "cap_rings": 2, "cap_len": 0.25})
+		treats.tube([at - up * 0.03, at + up * 0.035], [0.048, 0.048], mm, {"sides": 10, "per": 1, "cap_rings": 3, "cap_len": 0.45})
 	var choc := treats.add_painter(func (p, n, v, w): return Color("#4a2414").lerp(Color("#7a4024"), clampf(n.y, 0.0, 1.0) * 0.5))
 	for i in range(10):
 		var a := TAU * i / 10.0 + 0.2
@@ -470,50 +470,60 @@ func _graham_tortoise() -> Node3D:
 ## golden on top.
 func _mallow_sheep() -> Node3D:
 	var face_skin := func (p: Vector3, n: Vector3, v: float, w: float) -> Color:
-		return Color("#e8c4b4").lerp(Color("#c89a8a"), clampf(Sculpt.fbm(p * 12.0) * 0.5 + n.y * 0.2, 0.0, 1.0)).lerp(Color("#3a2a26"), smoothstep(0.25, 0.08, p.y) * 0.8)
+		var c := Color("#f2e6da").lerp(Color("#d8c0b0"), clampf(Sculpt.fbm(p * 12.0) * 0.5 + n.y * 0.2, 0.0, 1.0))
+		return c.lerp(Color("#5a4a44"), smoothstep(0.37, 0.22, p.y) * 0.85)
 	var wool := func (p: Vector3, n: Vector3, v: float, w: float) -> Color:
 		var c := Color("#fbf6ee").lerp(Color("#e8dccc"), clampf(-n.y * 0.6 + Sculpt.noise(p * 20.0) * 0.15, 0.0, 1.0))
 		return c.lerp(Color("#d89a4a"), smoothstep(0.55, 0.95, n.y) * smoothstep(0.55, 0.75, Sculpt.fbm(p * 6.0) + 0.25) * 0.85)
 	var body := Sculpt.new(); var wp := body.add_painter(wool)
-	body.tube([Vector3(0, 0.62, -0.42), Vector3(0, 0.68, -0.25), Vector3(0, 0.68, 0.05), Vector3(0, 0.67, 0.3), Vector3(0, 0.62, 0.42)], [0.2, 0.27, 0.28, 0.26, 0.17], wp, {"sides": 12, "per": 2, "flat": 0.85, "lump": 0.1})
+	body.tube([Vector3(0, 0.54, -0.42), Vector3(0, 0.6, -0.25), Vector3(0, 0.6, 0.05), Vector3(0, 0.59, 0.3), Vector3(0, 0.54, 0.42)], [0.2, 0.27, 0.28, 0.26, 0.17], wp, {"sides": 12, "per": 2, "flat": 0.85, "lump": 0.1})
 	# Marshmallow puffs over the fleece: short soft cylinders standing out from the body.
-	for i in range(34):
-		var u := float(i) / 34.0
+	for i in range(36):
+		var u := float(i) / 36.0
 		var z := lerpf(-0.36, 0.38, fposmod(u * 5.3, 1.0))
 		var a := lerpf(-2.1, 2.1, fposmod(u * 7.7 + 0.13, 1.0))
 		var rr := 0.27 - 0.08 * smoothstep(0.25, 0.42, absf(z - 0.02))
-		var at := Vector3(sin(a) * rr * 0.85, 0.66 + cos(a) * rr, z)
+		var at := Vector3(sin(a) * rr * 0.85, 0.58 + cos(a) * rr, z)
 		var out := Vector3(sin(a) * 0.85, cos(a), 0).normalized()
-		body.tube([at - out * 0.03, at + out * 0.035], [0.058, 0.058], wp, {"sides": 8, "per": 1, "cap_rings": 2, "cap_len": 0.35})
+		body.tube([at - out * 0.02, at + out * 0.025], [0.07, 0.07], wp, {"sides": 8, "per": 1, "cap_rings": 2, "cap_len": 0.55})
 	part(root, "Fleece", body)
 	var neck := Sculpt.new(); var np := neck.add_painter(wool)
-	neck.tube([Vector3(0, 0.7, -0.38), Vector3(0, 0.74, -0.52), Vector3(0, 0.74, -0.58)], [0.17, 0.14, 0.11], np, {"sides": 10, "per": 2, "lump": 0.25})
+	neck.tube([Vector3(0, 0.62, -0.38), Vector3(0, 0.66, -0.52), Vector3(0, 0.66, -0.58)], [0.17, 0.14, 0.11], np, {"sides": 10, "per": 2, "lump": 0.25})
 	part(root, "NeckWool", neck)
-	var head := joint(root, "Head", Vector3(0, 0.71, -0.62))
+	var head := joint(root, "Head", Vector3(0, 0.63, -0.62))
 	var hs := Sculpt.new(); var hp := hs.add_painter(face_skin)
-	hs.blob(Vector3(0, 0.74, -0.64), Vector3(0.075, 0.08, 0.09), hp, {"lat": 7, "lon": 11})
-	hs.tube([Vector3(0, 0.72, -0.68), Vector3(0, 0.66, -0.77), Vector3(0, 0.61, -0.82)], [0.065, 0.055, 0.045], hp, {"sides": 10, "per": 3, "flat": 0.85, "cap_rings": 2, "cap_len": 0.6})
-	hs.blob(Vector3(0, 0.6, -0.84), Vector3(0.03, 0.02, 0.016), hs.add_painter(func (p, n, v, w): return Color("#b07070")), {"lat": 4, "lon": 7})
+	hs.blob(Vector3(0, 0.66, -0.65), Vector3(0.085, 0.085, 0.09), hp, {"lat": 7, "lon": 11})
+	hs.tube([Vector3(0, 0.64, -0.69), Vector3(0, 0.59, -0.77), Vector3(0, 0.555, -0.8)], [0.072, 0.062, 0.052], hp, {"sides": 10, "per": 3, "flat": 0.9, "cap_rings": 2, "cap_len": 0.6})
+	hs.blob(Vector3(0, 0.552, -0.832), Vector3(0.03, 0.02, 0.014), hs.add_painter(func (p, n, v, w): return Color("#d89a9a")), {"lat": 4, "lon": 7})
 	var tuft := hs.add_painter(wool)
-	hs.blob(Vector3(0, 0.81, -0.62), Vector3(0.07, 0.04, 0.06), tuft, {"lat": 5, "lon": 8, "lump": 0.4})
+	for t in [Vector3(0, 0.735, -0.63), Vector3(0.04, 0.72, -0.6), Vector3(-0.04, 0.72, -0.6), Vector3(0, 0.72, -0.58)]:
+		hs.blob(t, Vector3(0.045, 0.035, 0.04), tuft, {"lat": 5, "lon": 8})
 	part(head, "Head", hs)
-	eyes(head, [Vector3(0.06, 0.755, -0.67), Vector3(-0.06, 0.755, -0.67)], 0.016, Color("#c89a3a"), false, Vector3(1, 0.1, -0.3), true)
+	eyes(head, [Vector3(0.06, 0.675, -0.67), Vector3(-0.06, 0.675, -0.67)], 0.016, Color("#c89a3a"), false, Vector3(1, 0.1, -0.3), true)
 	var ears: Array = []
 	for side: float in [-1.0, 1.0]:
-		var e := joint(head, "LeftEar" if side < 0 else "RightEar", Vector3(0.07 * side, 0.77, -0.6))
+		var e := joint(head, "LeftEar" if side < 0 else "RightEar", Vector3(0.07 * side, 0.69, -0.6))
 		var es := Sculpt.new(); var ep := es.add_painter(face_skin)
-		es.tube([Vector3(0.07 * side, 0.77, -0.6), Vector3(0.14 * side, 0.75, -0.6), Vector3(0.2 * side, 0.72, -0.61)], [0.022, 0.032, 0.004], ep, {"sides": 7, "per": 2, "cap1": false, "flat": 0.35, "side": Vector3.UP})
+		es.tube([Vector3(0.075 * side, 0.69, -0.62), Vector3(0.14 * side, 0.665, -0.62), Vector3(0.19 * side, 0.63, -0.63)], [0.022, 0.032, 0.004], ep, {"sides": 7, "per": 2, "cap1": false, "flat": 0.35, "side": Vector3.UP})
 		part(e, "Ear", es)
 		ears.append(e)
 	var legs: Array = []; var knees: Array = []
-	var hoof := hoof_foot(0.035, false)
+	var hoof := hoof_foot(0.038, false)
+	var leg_skin := func (p: Vector3, n: Vector3, v: float, w: float) -> Color:
+		return Color("#6a5a52").lerp(Color("#4a3c36"), clampf(Sculpt.fbm(p * 14.0) * 0.6, 0.0, 1.0))
 	for side: float in [-1.0, 1.0]:
-		var f := leg("FrontLeftLeg" if side < 0 else "FrontRightLeg", [Vector3(0.12 * side, 0.55, -0.3), Vector3(0.12 * side, 0.38, -0.3), Vector3(0.11 * side, 0.2, -0.31), Vector3(0.11 * side, 0.04, -0.33)], [0.05, 0.035, 0.028, 0.026], 2, face_skin, hoof)
+		var f := leg("FrontLeftLeg" if side < 0 else "FrontRightLeg", [Vector3(0.12 * side, 0.47, -0.3), Vector3(0.12 * side, 0.3, -0.3), Vector3(0.11 * side, 0.2, -0.31), Vector3(0.11 * side, 0.04, -0.33)], [0.06, 0.045, 0.034, 0.03], 2, leg_skin, hoof)
 		legs.append(f[0]); knees.append(f[1])
 	for side: float in [-1.0, 1.0]:
-		var h := leg("HindLeftLeg" if side < 0 else "HindRightLeg", [Vector3(0.12 * side, 0.55, 0.3), Vector3(0.12 * side, 0.38, 0.26), Vector3(0.11 * side, 0.24, 0.36), Vector3(0.11 * side, 0.04, 0.33)], [0.055, 0.04, 0.028, 0.026], 2, face_skin, hoof)
+		var h := leg("HindLeftLeg" if side < 0 else "HindRightLeg", [Vector3(0.12 * side, 0.47, 0.3), Vector3(0.12 * side, 0.3, 0.26), Vector3(0.11 * side, 0.24, 0.36), Vector3(0.11 * side, 0.04, 0.33)], [0.065, 0.05, 0.034, 0.03], 2, leg_skin, hoof)
 		legs.append(h[0]); knees.append(h[1])
-	var tails := tail_chain([Vector3(0, 0.66, 0.44), Vector3(0, 0.6, 0.5), Vector3(0, 0.5, 0.52)], [0.05, 0.05, 0.03], wool, [[0, 2]], {"sides": 8, "lump": 0.3})
+	# Woolly "trousers" over the tops of the legs.
+	for i in range(4):
+		var ts := Sculpt.new(); var tw := ts.add_painter(wool)
+		var top: Vector3 = Vector3(0.12 * (-1.0 if i % 2 == 0 else 1.0), 0.47, -0.3 if i < 2 else 0.29)
+		ts.blob(top, Vector3(0.062, 0.085, 0.068), tw, {"lat": 6, "lon": 9, "lump": 0.3})
+		part(legs[i], "Wool", ts)
+	var tails := tail_chain([Vector3(0, 0.58, 0.44), Vector3(0, 0.52, 0.5), Vector3(0, 0.42, 0.52)], [0.05, 0.05, 0.03], wool, [[0, 2]], {"sides": 8, "lump": 0.3})
 	return wild_finish("Mallow Sheep", {"head": head, "legs": legs, "knees": knees, "ears": ears, "tails": tails}, "mallow_sheep", "sheep")
 
 
