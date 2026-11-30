@@ -307,3 +307,32 @@ Built in `tools/sculpt_wildlife.gd` on the wildlife rig and baked to `assets/cre
   and hindwings with long tails, and eyespots. Fantasy: glowing constellations on the wings and
   star-tipped antennae. The wings keep the per-region tint: `moth_wing_material` now multiplies the
   painted pattern by the region colour.
+
+## Regional wildlife, batch 1: Mosswake Valley and S'morewood
+
+Built in `tools/sculpt_regional_wildlife.gd` (extends `sculpt_wildlife.gd`) and baked as `regional_wild_<id>`.
+Each animal has a realistic body; the fantasy layer follows its region.
+
+- **Craghorn Goat, from the Alpine ibex.** Stocky, with a dark beard, a dark stripe down the legs and
+  ridged scimitar horns. Mosswake touch: moss grows in the horn ridges, a few spore-lights glow
+  there, and a lichen beard hangs below.
+- **Riverglass Kingfisher, from the common kingfisher.** Big head, dagger bill, cobalt back with a
+  turquoise stripe, orange underparts, white throat and neck flash. Touch: river-glass tips on the
+  flight and tail feathers, and a water drop on the bill.
+- **Caramel Dormouse, from the hazel dormouse.** Golden fur, huge black eyes, small round ears and a
+  long fluffy tail. Touch: caramel drizzled over its back, a caramel swirl at the tail tip and a
+  sugared hazelnut in its mouth.
+- **Cocoa Chipmunk, from the eastern chipmunk.** Five back stripes, striped face, rusty rump, stuffed
+  cheek pouches and a bushy tail. Touch: chocolate and cream stripes, a square of chocolate in its
+  mouth and a cocoa-dusted tail tip.
+- **Fizz Frog, from a tree frog.** Bulging horizontal-pupil eyes, a pale lateral line, toe pads and
+  webbed hind feet. Touch: glossy lime skin with bubble spots, a clear bubbling throat sac
+  (`glowing_throat`) and bubbles rising off its back.
+- **Graham Tortoise, from Hermann's tortoise.** High dome of raised scutes (5 vertebral, 4 costal
+  per side), a pale plastron and clawed column legs. Touch: graham-cracker scutes with docking
+  holes, toasted marshmallows on top and chocolate drips round the rim.
+- **Mallow Sheep, from a woolly hill sheep.** Deep fleece, long face, sideways ears, slim legs.
+  Touch: the fleece is made of marshmallow puffs, a few of them toasted.
+- **Sugarwing Bee, from the honeybee.** Compound eyes, elbowed antennae, fuzzy thorax, banded abdomen,
+  two pairs of veined wings and six legs. Touch: spun-sugar wings, sugar-crystal loads in place of
+  pollen and a candy-striped sting.

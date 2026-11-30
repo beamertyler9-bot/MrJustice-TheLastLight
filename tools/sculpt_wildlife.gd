@@ -61,7 +61,7 @@ func paw_foot(size: float, fur: Callable) -> Callable:
 
 
 ## Eyes on their own glossy mesh: a coloured iris, a pupil and a white catch-light.
-func eyes(head: Node3D, spots: Array, r: float, iris: Color, slit := false, look := Vector3(1, 0, -0.4)) -> void:
+func eyes(head: Node3D, spots: Array, r: float, iris: Color, slit := false, look := Vector3(1, 0, -0.4), wide := false) -> void:
 	var es := Sculpt.new()
 	var ip := es.add_painter(func (p, n, v, w): return iris.darkened(clampf(n.y, 0.0, 1.0) * 0.3))
 	var pp := es.add_painter(func (p, n, v, w): return EYE_DARK)
@@ -72,6 +72,7 @@ func eyes(head: Node3D, spots: Array, r: float, iris: Color, slit := false, look
 		var b := Basis.looking_at(out, Vector3.UP)
 		es.blob(e, Vector3.ONE * r, ip, {"lat": 6, "lon": 9})
 		var ps := Vector3(r * 0.2, r * 0.75, r * 0.2) if slit else Vector3(r * 0.66, r * 0.66, r * 0.22)
+		if wide: ps = Vector3(r * 0.72, r * 0.26, r * 0.22)
 		es.blob(e + out * r * 0.86, ps, pp, {"lat": 4, "lon": 7, "basis": b})
 		es.blob(e + out * r * 0.92 + Vector3(0, r * 0.35, 0) + b.x * r * 0.25, Vector3.ONE * r * 0.2, lp, {"lat": 3, "lon": 5})
 	part(head, "Eyes", es, gloss)
@@ -145,8 +146,9 @@ func tiny_bell(s: Sculpt, painter: int, at: Vector3, size: float) -> void:
 
 
 ## Saves the wildlife rig (paths from the root) and the meta the game reads.
-func wild_finish(name: String, rig: Dictionary) -> Node3D:
+func wild_finish(name: String, rig: Dictionary, species := "", anatomy := "") -> Node3D:
 	root.name = name
+	if species != "": root.set_meta("species", species); root.set_meta("anatomy", anatomy)
 	var full := {"head": null, "legs": [], "knees": [], "ears": [], "tails": [], "wings": [], "wing_meshes": [], "features": {}}
 	full.merge(rig, true)
 	var paths := {}
