@@ -280,3 +280,30 @@ The user asked for a giant volcanic *Spinosaurus* with a flaming skull for a hea
 - In its enraged phase, lava bursts from the tip of every sail spine.
 
 **Earlier designs.** A lava monitor, an ankylosaur, a horned lizard and a winged fire drake were also built and are kept in `tools/sculpt_embermaw.gd`.
+
+## Base wildlife: the six first-lands animals (re-sculpted)
+
+Built in `tools/sculpt_wildlife.gd` on the wildlife rig and baked to `assets/creatures/wild_<species>.scn`
+(`bake_creature.gd` keys `wildlife_*`). Each body follows the real animal; the fantasy layer sits on top.
+
+- **Mistrunner Fox, from the red fox.** Slim body on long thin legs with black "stockings". White
+  cheeks, chin, throat and belly. Large black-backed ears, a narrow muzzle, slit pupils. The brush is
+  about two-thirds of the body length. Fantasy: the tail tip pales into mist puffs (`mist_tail`),
+  mist trails from the paws, a glowing brow crescent and misty teal eyes.
+- **Fernhare, from the brown hare.** Longer legs and ears than a rabbit, with black ear tips. High-set
+  amber eyes, long hind feet resting flat, agouti coat, white belly and a black-topped tail. Fantasy:
+  ferns grow up the backs of the ears and from the shoulders and rump (`fronds`). Each curled tip
+  holds a glowing dew drop.
+- **Glimmerstag, from the red deer stag.** Shaggy dark neck mane, pale rump patch, short tail. The
+  antlers have brow, bez and trez tines and a crown. Fantasy: seed-lights glow along the antlers
+  (`seedlit_antlers`), with lichen beards and blossoms at the burrs, and glowing fawn spots.
+- **Mossbrow Boar, from the wild boar.** Wedge body with deep chest and high shoulders, a bristle
+  crest, a snout disc, small tusks and a tufted tail. Fantasy: a moss brow (`moss_brow`) and a moss
+  mantle with mushrooms and ferns, plus glowing green spiral runes on the flanks.
+- **Dawnbell Songbird, from the European robin.** Orange face and breast edged in grey, olive-brown
+  back, white belly. Fantasy: the breast glows (`glowing_throat`), with a swept-back crest, gold-edged
+  wings and motmot-style racket tail streamers.
+- **Starwing Moth, from the luna and moon moths.** Furry body, comb-like antennae, hooked forewings
+  and hindwings with long tails, and eyespots. Fantasy: glowing constellations on the wings and
+  star-tipped antennae. The wings keep the per-region tint: `moth_wing_material` now multiplies the
+  painted pattern by the region colour.

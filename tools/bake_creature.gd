@@ -77,6 +77,12 @@ const DESIGNS := {
 	"aurora_custodian": ["res://tools/sculpt_aurora_custodian.gd", "armillary"],
 	"dungeon": ["res://tools/sculpt_bellkeeper.gd", "gilded", "boss"],
 	"mine": ["res://tools/sculpt_embermaw.gd", "spino", "boss"],
+	"wildlife_fox": ["res://tools/sculpt_wildlife.gd", "fox", "wildlife"],
+	"wildlife_hare": ["res://tools/sculpt_wildlife.gd", "hare", "wildlife"],
+	"wildlife_deer": ["res://tools/sculpt_wildlife.gd", "deer", "wildlife"],
+	"wildlife_boar": ["res://tools/sculpt_wildlife.gd", "boar", "wildlife"],
+	"wildlife_bird": ["res://tools/sculpt_wildlife.gd", "bird", "wildlife"],
+	"wildlife_moth": ["res://tools/sculpt_wildlife.gd", "moth", "wildlife"],
 	"dust_devil": ["res://tools/sculpt_sandwraith.gd", "dustdevil"],
 	"linen_revenant": ["res://tools/sculpt_sandwraith.gd", "mummy"],
 }
@@ -90,6 +96,7 @@ func _initialize() -> void:
 		if design.size() > 2 and design[2] == "wild": path = "res://assets/creatures/regional_wild_%s.scn" % id
 		if design.size() > 2 and design[2] in ["lurker", "plain"]: path = "res://assets/creatures/%s.scn" % id
 		if design.size() > 2 and design[2] == "boss": path = "res://assets/creatures/boss_%s.scn" % id
+		if design.size() > 2 and design[2] == "wildlife": path = "res://assets/creatures/wild_%s.scn" % design[1]
 		var model: Node3D = load(design[0]).new().build(design[1])
 		if ResourceLoader.exists(path):
 			var old: Node = load(path).instantiate()
