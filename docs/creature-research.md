@@ -358,3 +358,39 @@ Measurements follow each species' proportions:
 - **Frog:** sitting, tilted up at the front, with the hind legs folded in a Z.
 A soft, low-contrast fur grain (`assets/cast/fur_detail_soft.png`) replaces the striped detail
 texture.
+
+## Regional wildlife, batch 2: Windbell Plains and Sunspire Dunes
+
+These are built in `tools/sculpt_regional_wildlife_2.gd` from the same anatomical lofts as
+batch 1, plus two new helpers: `wader()` for wading birds and `insect_legs()` for six-legged
+insects.
+
+**Windbell Plains:**
+- **Goldmane Antelope, from the impala.** Slender, red-fawn with a pale flank band, a white belly,
+  black thigh stripes and ringed lyre horns. The plains touch is a golden mane of streaming locks
+  (`fronds`) and gold horn tips.
+- **Meadowhopper, from a band-winged grasshopper.** A tall face with compound eyes, a saddle-shaped
+  pronotum, folded forewings, huge jumping hind legs and long antennae. The touch is a tiny gold
+  bell at each antenna tip and gold-edged wing covers.
+- **Reedcrest Crane, from the grey crowned crane.** Grey body, white and gold coverts, a white cheek,
+  a red wattle and a golden bristle crown. The touch is a glowing reed-seed at the end of each
+  bristle. Its wings fold along the body when it stands.
+- **Streamback Turtle, from the red-eared slider.** A low olive carapace with yellow lines, red ear
+  flashes and webbed, clawed feet. The touch is a clear stream of water running down its shell
+  ridge past pebbles and water plants.
+- **Windtail Hare, from the black-tailed jackrabbit.** Huge black-tipped ears and a pale golden coat.
+  The touch is ribbons of moving air streaming from its tail.
+
+**Sunspire Dunes:**
+- **Amber Scarab, from the sacred scarab.** A toothed shovel head, rake forelegs and long spiny hind
+  legs. The touch is glowing amber wing cases and a sun-disk on its head.
+- **Dune Jerboa, from the long-eared jerboa.** Huge ears and eyes, tiny forepaws, very long hind legs
+  and feet, and a long tufted tail. The touch is a tail tuft that glows like a lamp.
+- **Oasis Ibis, from the sacred ibis.** White body, bare black head and neck, a down-curved bill and
+  black legs. The touch is lacy black plumes with a turquoise shimmer.
+- **Sandshell Lizard, from the shingleback skink.** A heavy banded body, big rough scales, a stumpy
+  head-like tail and a blue tongue. The touch is scales ridged like seashells, shading from cream
+  to coral along the body.
+- **Shadeback Camel, from the dromedary.** A single hump, a neck that dips forward and rises, a level
+  head with split lips, callused knees and padded two-toed feet. The touch is palm fronds and
+  dates growing from its hump to shade its back.
