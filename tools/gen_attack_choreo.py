@@ -277,10 +277,10 @@ S("sting_volley",
  (1.0,"o",dict(p=(0,0.18,-0.25),r=(0.35,0,0),hd=(-0.2,0,0))),
  (1.15,"b",dict(p=(0,0.1,-0.15),r=(0.15,0,0))))
 S("root_whip",
- (0.6,"s",dict(p=(0,-0.02,-0.08),r=(0.08,0.35,0),a0=(2.4,0.4,0.3),a1=(-0.3,0,0.2),fa=-0.5,hl=0.2,fl=-0.1,hd=(0.1,-0.2,0))),
- (0.88,"s",dict(p=(0,-0.03,-0.1),r=(0.1,0.45,0),a0=(2.7,0.5,0.4),a1=(-0.3,0,0.2),fa=-0.8,hl=0.2,fl=-0.1,hd=(0.1,-0.2,0),sh=0.3)),
- (1.0,"o",dict(p=(0,-0.04,0.3),r=(-0.15,-0.35,0),a0=(0.2,-0.4,0.1),a1=(0.4,0,0.1),fl=0.45,hl=-0.3,hd=(-0.15,0.2,0))),
- (1.15,"b",dict(p=(0,-0.03,0.28),r=(-0.12,-0.45,0),a0=(-0.3,-0.5,0.1))),
+ (0.6,"s",dict(p=(0,-0.02,-0.08),r=(0.08,0.35,0),a0=(2.4,0,0.3),a1=(-0.3,0,0.2),fa=-0.5,hl=0.2,fl=-0.1,hd=(0.1,-0.2,0))),
+ (0.88,"s",dict(p=(0,-0.03,-0.1),r=(0.1,0.45,0),a0=(2.7,0,0.4),a1=(-0.3,0,0.2),fa=-0.8,hl=0.2,fl=-0.1,hd=(0.1,-0.2,0),sh=0.3)),
+ (1.0,"o",dict(p=(0,-0.04,0.3),r=(-0.15,-0.35,0),a0=(0.2,0,0.1),a1=(0.4,0,0.1),fl=0.45,hl=-0.3,hd=(-0.15,0.2,0))),
+ (1.15,"b",dict(p=(0,-0.03,0.28),r=(-0.12,-0.45,0),a0=(-0.3,0,0.1))),
  (1.55,"s",dict(p=(0,0,0.12),r=(0,-0.1,0),a0=(0.1,0,0))))
 S("double_slam",
  (0.6,"s",dict(p=(0,0.06,-0.08),r=(0.2,0,0),ar=(2.6,0,0.15),fa=-0.6,hd=(0.3,0,0),kn=-0.2)),
@@ -310,15 +310,17 @@ S("sticky_slam",
  (1.6,"s",dict(p=(0,0,0.05))))
 S("diagonal_cut",
  (0.6,"s",dict(p=(0,-0.02,-0.08),r=(0.05,0.35,0),a0=(2.5,0.3,0.5),a1=(0.6,0,0.3),fa=-0.6,hl=0.25,fl=-0.1,kn=-0.2,hd=(0.05,-0.25,0))),
- (0.88,"s",dict(p=(0,-0.02,-0.08),r=(0.06,0.45,0),a0=(2.75,0.35,0.6),a1=(0.6,0,0.3),fa=-0.6,hl=0.25,fl=-0.1,kn=-0.2,hd=(0.05,-0.25,0),sh=0.25)),
- (1.0,"o",dict(p=(0,-0.06,0.35),r=(-0.18,-0.3,0),a0=(0.4,-0.5,-0.2),a1=(0.3,0,0.2),fl=0.55,hl=-0.35,kn=-0.35,hd=(-0.1,0.2,0))),
- (1.15,"b",dict(p=(0,-0.05,0.33),r=(-0.15,-0.4,0),a0=(0.1,-0.6,-0.2),fl=0.5,hl=-0.3,kn=-0.3)),
+ (0.88,"s",dict(p=(0,-0.02,-0.1),r=(0.06,0.45,0),a0=(2.75,0.35,0.6),a1=(0.6,0,0.3),fa=-0.6,hl=0.25,fl=-0.1,kn=-0.2,hd=(0.05,-0.25,0),sh=0.25)),
+ (0.95,"i",dict(p=(0,-0.03,0.12),r=(0.0,0.15,0),a0=(2.2,0.1,0.3),a1=(0.5,0,0.25),fa=-0.3,fl=0.2,hl=-0.05,kn=-0.25,hd=(0,-0.05,0))),
+ (1.0,"o",dict(p=(0,-0.06,0.35),r=(-0.18,-0.2,0),a0=(1.4,0.3,0.0),a1=(0.3,0,0.2),fl=0.55,hl=-0.35,kn=-0.35,hd=(-0.1,0.15,0))),
+ (1.12,"b",dict(p=(0,-0.05,0.33),r=(-0.15,-0.35,0),a0=(0.4,0.8,-0.2),fl=0.5,hl=-0.3,kn=-0.3)),
  (1.6,"s",dict(p=(0,0,0.15),r=(0,-0.1,0),a0=(0.3,0,0))))
 S("rising_slash",
  (0.6,"s",dict(p=(0,-0.08,-0.1),r=(-0.12,0.3,0),a0=(-0.5,0.3,0.4),a1=(0.4,0,0.2),kn=-0.6,fl=0.2,hl=0.3,hd=(-0.1,-0.2,0))),
  (0.88,"s",dict(p=(0,-0.1,-0.12),r=(-0.14,0.4,0),a0=(-0.7,0.4,0.5),a1=(0.4,0,0.2),kn=-0.7,fl=0.2,hl=0.3,hd=(-0.1,-0.2,0),sh=0.3)),
- (1.0,"o",dict(p=(0,0.05,0.35),r=(0.15,-0.3,0),a0=(2.6,-0.3,0.2),a1=(0.2,0,0.3),kn=-0.1,fl=0.55,hl=-0.4,hd=(0.25,0.2,0))),
- (1.15,"b",dict(p=(0,0.06,0.33),r=(0.18,-0.35,0),a0=(2.9,-0.3,0.2),fl=0.5,hl=-0.35)),
+ (0.95,"i",dict(p=(0,-0.06,0.12),r=(-0.05,0.15,0),a0=(0.6,0.2,0.3),a1=(0.3,0,0.2),kn=-0.45,fl=0.35,hl=0.05,hd=(0,-0.05,0))),
+ (1.0,"o",dict(p=(0,0.0,0.35),r=(0.08,-0.2,0),a0=(1.5,0.0,0.2),a1=(0.2,0,0.3),kn=-0.2,fl=0.55,hl=-0.4,hd=(0.15,0.15,0))),
+ (1.15,"b",dict(p=(0,0.06,0.33),r=(0.18,-0.35,0),a0=(2.7,-0.3,0.2),fl=0.5,hl=-0.35,hd=(0.25,0.2,0))),
  (1.6,"s",dict(p=(0,0,0.15),a0=(0.8,0,0))))
 S("royal_cleave",
  (0.55,"s",dict(p=(0,0.04,-0.12),r=(0.2,0,0),ar=(2.8,0,0.05),fa=-0.6,hd=(0.3,0,0),hl=0.3,kn=-0.2)),
@@ -346,10 +348,10 @@ S("stomp_quake",
  (1.25,"b",dict(p=(0,-0.07,0.12),r=(-0.1,0,0),kn=-0.35,sh=0.5)),
  (1.6,"s",dict(p=(0,0,0.05))))
 S("scythe_reap",
- (0.6,"s",dict(p=(0,-0.02,-0.1),r=(0.15,0,0),ar=(1.4,0.9,1.0),fa=-0.4,hd=(0.2,0,0))),
- (0.88,"s",dict(p=(0,-0.02,-0.1),r=(0.2,0,0),ar=(1.5,1.1,1.2),fa=-0.4,hd=(0.2,0,0),sh=0.35)),
- (1.0,"o",dict(p=(0,-0.05,0.35),r=(-0.2,0,0),ar=(1.2,-0.7,-0.3),fa=-0.2,fl=0.4,hl=-0.3,hd=(-0.15,0,0))),
- (1.15,"b",dict(ar=(1.0,-0.9,-0.4),p=(0,-0.05,0.33),r=(-0.15,0,0),fl=0.35,hl=-0.25)),
+ (0.6,"s",dict(p=(0,-0.02,-0.1),r=(0.15,0,0),ar=(1.3,0,1.25),fa=-0.4,hd=(0.2,0,0))),
+ (0.88,"s",dict(p=(0,-0.02,-0.1),r=(0.2,0,0),ar=(1.4,0,1.45),fa=-0.4,hd=(0.2,0,0),sh=0.35)),
+ (1.0,"o",dict(p=(0,-0.05,0.35),r=(-0.2,0,0),ar=(1.3,0,-0.25),fa=-0.2,fl=0.4,hl=-0.3,hd=(-0.15,0,0))),
+ (1.15,"b",dict(ar=(1.15,0,-0.4),p=(0,-0.05,0.33),r=(-0.15,0,0),fl=0.35,hl=-0.25)),
  (1.6,"s",dict(ar=(0.3,0,0),p=(0,0,0.1))))
 S("shriek_push",
  (0.6,"s",dict(p=(0,0.06,-0.15),r=(0.35,0,0),hd=(0.6,0,0),ar=(2.2,0,0.9),fa=-0.4,sh=0.5)),
@@ -429,29 +431,330 @@ S("spit_spray",
  (1.12,"b",dict(sq=0.03,p=(0,0.06,-0.05),r=(0.08,0,0))),
  (1.5,"s",dict()))
 
-species = {
- "rootling_sentinel":"root_whip","moss_guardian":"double_slam","glass_skitter":"scissor","thorn_wolf":"pounce",
- "cinder_wisp":"ember_toss","frost_brute":"frost_breath","wild_boar":"hoof_scrape","cliffwarden":"boulder_sweep",
- "stonejaw_wyrm":"burrow_surge","fudge_golem":"sticky_slam","cocoa_knight":"diagonal_cut","wrapper_mimic":"twist_snap",
- "chocobar_croc":"death_roll","pretzel_crawler":"sting_arc","cola_sloshback":"spit_spray","sugarspike_wasp":"sting_volley",
- "grand_confectioner":"whisk_flurry","windwhistle_stalker":"low_lunge","thistle_jackal":"feint","grassland_colossus":"stomp_quake",
- "kiteclaw_raptor":"talon_dive","storm_bison":"gore","thunder_rhino":"horn_ram","stormcloud_muskox":"headbutt",
- "stormfrill":"frill_stomp","thunderclub":"tail_club","stormhorn_matriarch":"rearing_quake","dune_maw":"erupt",
- "pit_antlion":"pit_burst","dune_monitor":"weave_bite","sunken_sentinel":"spear_throw","pharaoh_guardian":"staff_cast",
- "lion_warden":"javelin_twirl","sandwraith":"condense_burst","dust_devil":"whirl","linen_revenant":"wrap_lash",
- "obelisk_scorpion":"pincer_sting","glass_anubid":"beam_channel","riftback":"shell_ram","volcano_tortoise":"shell_slam",
- "furnace_hound":"flame_rush","cerberus":"rear_snap","bone_hound":"rattle_rush","slag_crawler":"vent_blast",
- "ash_harpy":"wing_gust","cinder_vulture":"beak_dive","root_reaper":"scythe_reap","grave_mandrake":"shriek_push",
- "bog_wight":"grasp_drag","wraithhart":"antler_sweep","hollow_hound":"howl_rush","shadow_wolf":"shadow_creep",
- "grave_creeper":"unfold_slam","grave_mantis":"raptorial","deathshead_moth":"fold_drop","ghost_moon_moth":"dust_spiral",
- "thorn_widow":"web_leap","spiny_orbweaver":"fang_rear","mourning_knight":"rising_slash","pale_watcher":"gaze",
- "blackthorn_regent":"royal_cleave","shard_sentinel":"hammer_quake","prismstalker":"refract","geode_mimic":"geode_crush",
- "celestine_boxcrab":"claw_hammer","thunderegg_crab":"side_scuttle","resonance_wyrm":"cobra_strike","glasswing_reaver":"edge_pass",
- "aurora_custodian":"aurora_bow","chest_mimic":"chomp_hop",
+# ---- Alternate moves shared by body plans ----
+S("bite_lunge",
+ (0.55,"s",dict(p=(0,-0.04,-0.1),r=(-0.04,0,0),hd=(0.15,0,0),jw=0.5,fl=-0.2,hl=0.25,kn=-0.35)),
+ (0.88,"s",dict(p=(0,-0.06,-0.14),r=(-0.04,0,0),hd=(0.22,0,0),jw=0.9,fl=-0.25,hl=0.3,kn=-0.45,sh=0.35)),
+ (1.0,"o",dict(p=(0,-0.02,0.7),r=(-0.16,0,0),hd=(-0.3,0,0),fl=0.6,hl=-0.45,kn=-0.15)),
+ (1.1,"b",dict(p=(0,0,0.64),r=(-0.1,0,0),hd=(-0.3,0.2,0))),
+ (1.35,"s",dict(p=(0,0,0.3),hd=(-0.1,-0.3,0.15),jw=0.2)),
+ (1.55,"s",dict(p=(0,0,0.15),hd=(0,0.2,-0.1))))
+S("swipe_paw",
+ (0.6,"s",dict(p=(0,0.06,-0.08),r=(0.2,0.15,0.08),f0=0.9,fs=0.3,hd=(0.1,-0.2,0),kn=-0.3,jw=0.4)),
+ (0.88,"s",dict(p=(0,0.07,-0.09),r=(0.24,0.2,0.1),f0=1.1,fs=0.45,hd=(0.1,-0.2,0),kn=-0.3,jw=0.5,sh=0.3)),
+ (1.0,"o",dict(p=(0,-0.03,0.48),r=(-0.12,-0.42,-0.14),f0=-0.25,fs=-0.25,hd=(-0.2,0.3,0),jw=0.6)),
+ (1.12,"b",dict(p=(0,0,0.3),r=(-0.06,-0.35,-0.08),f0=0.1)),
+ (1.6,"s",dict(p=(0,0,0.1))))
+S("trample",
+ (0.5,"s",dict(p=(0,0.08,-0.05),r=(0.25,0,0),fl=0.5,kn=-0.6,hd=(0.2,0,0))),
+ (0.85,"s",dict(p=(0,0.12,-0.08),r=(0.32,0,0),fl=0.7,fo=(0.5,10),kn=-0.7,sh=0.3,hd=(0.3,0,0),jw=0.5)),
+ (1.0,"o",dict(p=(0,-0.06,0.3),r=(-0.1,0,0),fl=-0.1,hd=(-0.25,0,0),sq=-0.08)),
+ (1.15,"s",dict(p=(0,0.04,0.32),r=(0.12,0,0),fl=0.4,hd=(-0.1,0,0))),
+ (1.28,"o",dict(p=(0,-0.05,0.35),r=(-0.08,0,0),fl=-0.1,hd=(-0.2,0,0),sq=-0.06)),
+ (1.6,"s",dict(p=(0,0,0.15))))
+S("tail_whip",
+ (0.6,"s",dict(r=(0,0.6,0),hd=(0,-0.5,0),tl=(0,-0.9,0),kn=-0.2)),
+ (0.88,"s",dict(r=(0,0.75,0),hd=(0,-0.6,0),tl=(0,-1.2,0),kn=-0.2,sh=0.3)),
+ (1.0,"o",dict(r=(0,-0.55,0),hd=(0,0.4,0),tl=(0,1.2,0))),
+ (1.12,"b",dict(r=(0,-0.7,0),hd=(0,0.4,0),tl=(0,1.4,0))),
+ (1.5,"s",dict(r=(0,-0.2,0),tl=(0,0.3,0))))
+S("pincer_snap",
+ (0.6,"s",dict(p=(0,0.03,-0.08),r=(0.12,0,0),pn=1.0,fl=0.5,kn=-0.3)),
+ (0.88,"s",dict(p=(0,0.04,-0.1),r=(0.14,0,0),pn=1.2,fl=0.55,kn=-0.3,fs=0.3,sh=0.4)),
+ (1.0,"o",dict(p=(0,-0.03,0.46),r=(-0.14,0,0),pn=-0.2,fl=0.8,fs=-0.1)),
+ (1.1,"b",dict(p=(0,0,0.42),fl=0.7)),
+ (1.3,"s",dict(p=(0,0,0.3),pn=0.6,fl=0.6)),
+ (1.42,"o",dict(p=(0,0,0.32),pn=-0.15,fl=0.7)),
+ (1.7,"s",dict(p=(0,0,0.1))))
+S("leg_jab",
+ (0.6,"s",dict(p=(0,0.07,-0.1),r=(0.26,0.18,0.06),f0=1.2,k0=-1.0)),
+ (0.88,"s",dict(p=(0,0.09,-0.12),r=(0.3,0.22,0.08),f0=1.35,k0=-1.2,sh=0.35)),
+ (1.0,"o",dict(p=(0,-0.03,0.45),r=(-0.16,-0.12,0),f0=1.0)),
+ (1.1,"b",dict(p=(0,0,0.28),r=(-0.08,-0.05,0),f0=0.9,k0=-0.2)),
+ (1.5,"s",dict(p=(0,0,0.1),f0=0.3,k0=-0.4)))
+S("body_slam",
+ (0.6,"s",dict(p=(0,-0.08,-0.08),sq=-0.15,kn=-0.5)),
+ (0.88,"s",dict(p=(0,-0.1,-0.1),sq=-0.2,kn=-0.6,sh=0.5)),
+ (0.95,"o",dict(p=(0,0.35,0.3),sq=0.12,r=(0.2,0,0),kn=0.1)),
+ (1.0,"o",dict(p=(0,0.0,0.55),r=(-0.2,0,0),sq=-0.15)),
+ (1.15,"b",dict(p=(0,0,0.5),sq=0.03)),
+ (1.6,"s",dict(p=(0,0,0.2))))
+S("backhand",
+ (0.6,"s",dict(p=(0,-0.02,-0.06),r=(0,0.75,0.05),a0=(1.35,0,-0.1),fa=-0.6,hd=(0,-0.45,0),hl=0.25,kn=-0.2)),
+ (0.88,"s",dict(p=(0,-0.02,-0.06),r=(0,0.9,0.06),a0=(1.4,0,-0.15),fa=-0.7,hd=(0,-0.5,0),hl=0.25,kn=-0.2,sh=0.3)),
+ (1.0,"o",dict(p=(0,-0.04,0.25),r=(-0.06,-0.2,-0.04),a0=(1.45,0,0.15),fa=-0.1,fl=0.35,kn=-0.3,hd=(0,0.15,0))),
+ (1.14,"b",dict(p=(0,-0.03,0.22),r=(-0.05,-0.62,-0.06),a0=(1.3,0,0.5),fl=0.3,kn=-0.25,hd=(0,0.3,0))),
+ (1.55,"s",dict(r=(0,-0.2,0),a0=(0.3,0,0.1))))
+S("ground_pound",
+ (0.55,"s",dict(p=(0,0.08,-0.05),r=(0.1,0,0),ar=(2.0,0,0.5),fa=-1.0,sq=0.08)),
+ (0.85,"s",dict(p=(0,0.12,-0.06),r=(0.1,0,0),ar=(2.3,0,0.6),fa=-1.2,sh=0.3,sq=0.1)),
+ (0.95,"o",dict(p=(0,0.25,0.15),ar=(2.5,0,0.3),fa=-0.8,sq=0.12,kn=0.1)),
+ (1.0,"o",dict(p=(0,-0.12,0.3),r=(-0.3,0,0),ar=(0.3,0,0.2),fa=-0.2,kn=-0.6,sq=-0.16)),
+ (1.2,"b",dict(p=(0,-0.1,0.28),r=(-0.25,0,0),ar=(0.35,0,0.2),kn=-0.5,sh=0.5)),
+ (1.65,"s",dict(p=(0,0,0.1))))
+S("shoulder_bash",
+ (0.6,"s",dict(p=(0,-0.05,-0.12),r=(0.05,0.6,0),ar=(0.3,0,0.2),kn=-0.4,hl=0.3,hd=(0,-0.5,0))),
+ (0.88,"s",dict(p=(0,-0.05,-0.12),r=(0.05,0.7,0),ar=(0.3,0,0.2),kn=-0.5,hl=0.3,hd=(0,-0.5,0),sh=0.35)),
+ (1.0,"o",dict(p=(0,-0.03,0.55),r=(-0.15,0.55,0),fl=0.5,hl=-0.4,kn=-0.2,hd=(0,-0.4,0))),
+ (1.08,"o",dict(p=(0,-0.05,0.5),r=(-0.12,0.5,0),sq=-0.08)),
+ (1.3,"b",dict(p=(0,0,0.35),r=(0,0.2,0))),
+ (1.65,"s",dict(p=(0,0,0.1))))
+S("spear_jab",
+ (0.6,"s",dict(p=(0,-0.03,-0.12),r=(0.05,0.3,0),a0=(0.9,0,0.15),fa=-1.2,a1=(0.8,0,0.2),hl=0.3,kn=-0.3)),
+ (0.88,"s",dict(p=(0,-0.03,-0.12),r=(0.06,0.35,0),a0=(0.8,0,0.15),fa=-1.3,a1=(0.8,0,0.2),hl=0.3,kn=-0.3,sh=0.25)),
+ (1.0,"o",dict(p=(0,-0.02,0.45),r=(-0.1,-0.15,0),a0=(1.55,0,0.0),a1=(1.2,0,0.1),fl=0.55,hl=-0.35)),
+ (1.1,"b",dict(p=(0,0,0.42),a0=(1.5,0,0),a1=(1.1,0,0.1),fl=0.5,hl=-0.3)),
+ (1.55,"s",dict(p=(0,0,0.12),a0=(0.6,0,0))))
+S("spin_lash",
+ (0.6,"s",dict(p=(0,0.08,-0.05),r=(0,0.5,0),ar=(1.3,0,1.2))),
+ (0.88,"s",dict(p=(0,0.08,-0.05),r=(0,0.6,0),ar=(1.4,0,1.3),sh=0.3)),
+ (1.0,"o",dict(p=(0,0.04,0.25),r=(0,0.5,0),sp=-0.85,ar=(1.3,0,1.3))),
+ (1.15,"b",dict(p=(0,0.02,0.2),r=(0,0.5,0),sp=-1.0,ar=(1.0,0,1.0))),
+ (1.6,"s",dict(sp=-1.0,ar=(0.3,0,0.2))),
+ (2.0,"s",dict(sp=-1.0)))
+S("ram",
+ (0.7,"s",dict(p=(0,0.08,-0.3),r=(0.15,0,0),sq=0.06)),
+ (0.88,"s",dict(p=(0,0.1,-0.35),r=(0.18,0,0),sh=0.4,sq=0.08)),
+ (1.0,"o",dict(p=(0,0,0.55),r=(-0.2,0,0),sq=-0.1)),
+ (1.15,"b",dict(p=(0,0.02,0.5),r=(-0.1,0,0))),
+ (1.6,"s",dict(p=(0,0.03,0.2))))
+S("swoop_rake",
+ (0.6,"s",dict(p=(0,0.35,-0.25),r=(0.3,0,0),wg=0.5,fl=0.3)),
+ (0.88,"s",dict(p=(0,0.4,-0.3),r=(0.3,0,0),wg=0.7,fl=0.3,sh=0.25)),
+ (0.97,"o",dict(p=(0,0.05,0.3),r=(-0.35,0,0),wg=0.1,fl=1.1)),
+ (1.0,"o",dict(p=(0,0.0,0.5),r=(-0.1,0,0.2),fl=1.3,kn=0.2)),
+ (1.15,"b",dict(p=(0,0.15,0.55),r=(0.2,0,0.25),wg=-0.1,fl=0.6)),
+ (1.6,"s",dict(p=(0,0.25,0.2),r=(0.1,0,0))))
+S("wing_buffet",
+ (0.6,"s",dict(p=(0,0.15,-0.1),r=(0.25,0,0),wg=1.0)),
+ (0.88,"s",dict(p=(0,0.18,-0.12),r=(0.3,0,0),wg=1.2,sh=0.25)),
+ (1.0,"o",dict(p=(0,0.05,0.2),r=(-0.2,0,0),wg=-0.9)),
+ (1.15,"s",dict(p=(0,0.1,0.15),r=(0.1,0,0),wg=0.8)),
+ (1.28,"o",dict(p=(0,0.05,0.25),r=(-0.15,0,0),wg=-0.8)),
+ (1.6,"s",dict(p=(0,0.05,0.1))))
+S("peck",
+ (0.6,"s",dict(hd=(0.5,0,0),r=(0.1,0,0),p=(0,0.05,-0.1),wg=0.3)),
+ (0.88,"s",dict(hd=(0.55,0,0),r=(0.1,0,0),p=(0,0.05,-0.1),wg=0.3,sh=0.3)),
+ (1.0,"o",dict(hd=(-0.6,0,0),r=(-0.3,0,0),p=(0,-0.03,0.35),jw=0.5)),
+ (1.12,"s",dict(hd=(0.2,0,0),p=(0,0,0.25))),
+ (1.22,"o",dict(hd=(-0.55,0,0),r=(-0.25,0,0),p=(0,-0.02,0.35),jw=0.4)),
+ (1.6,"s",dict(p=(0,0,0.1))))
+# ---- Spell casting ----
+S("cast_roar",
+ (0.35,"s",dict(p=(0,0.04,-0.1),r=(0.18,0,0),hd=(0.55,0,0),jw=0.9,sq=0.05,kn=-0.2)),
+ (0.75,"s",dict(p=(0,0.05,-0.14),r=(0.22,0,0),hd=(0.65,0,0.1),jw=1.0,sh=0.6,sq=0.08,kn=-0.2)),
+ (0.9,"s",dict(p=(0,-0.02,-0.18),r=(0.05,0,0),hd=(0.2,0,0),jw=0.6,sh=0.9,kn=-0.4)),
+ (1.0,"o",dict(p=(0,-0.03,0.25),r=(-0.15,0,0),hd=(-0.25,0,0),jw=1.0,sq=-0.06)),
+ (1.2,"b",dict(p=(0,0,0.18),r=(-0.08,0,0),hd=(-0.15,0,0),jw=0.5)),
+ (1.6,"s",dict(p=(0,0,0.05),jw=0.1)))
+S("cast_stomp",
+ (0.45,"s",dict(p=(0,0.2,-0.12),r=(0.5,0,0),hd=(0.45,0,0),fl=1.0,kn=-0.9,jw=0.7,ar=(2.4,0,0.4))),
+ (0.85,"s",dict(p=(0,0.28,-0.15),r=(0.6,0,0),hd=(0.55,0,0),fl=1.15,kn=-1.0,jw=0.9,ar=(2.7,0,0.4),sh=0.6,sq=0.06)),
+ (1.0,"o",dict(p=(0,-0.12,0.15),r=(-0.2,0,0),hd=(-0.3,0,0),fl=-0.2,kn=-0.5,ar=(0.4,0,0.4),sq=-0.16)),
+ (1.2,"b",dict(p=(0,-0.06,0.12),r=(-0.12,0,0),sh=0.7,sq=0.02)),
+ (1.6,"s",dict(p=(0,0,0.05))))
+S("cast_quake",
+ (0.5,"s",dict(p=(0,0.05,0),r=(0.15,0,0),ar=(2.6,0,0.3),fa=-0.7,hd=(0.35,0,0),sq=0.05)),
+ (0.88,"s",dict(p=(0,0.07,-0.02),r=(0.2,0,0),ar=(2.9,0,0.25),fa=-0.8,hd=(0.35,0,0),sh=0.8,sq=0.08)),
+ (1.0,"o",dict(p=(0,-0.18,0.1),r=(-0.4,0,0),ar=(0.2,0,0.5),fa=-0.2,kn=-0.8,hd=(-0.25,0,0),sq=-0.15)),
+ (1.25,"b",dict(p=(0,-0.15,0.1),r=(-0.35,0,0),ar=(0.25,0,0.5),kn=-0.7,sh=0.6)),
+ (1.7,"s",dict(p=(0,0,0.03))))
+S("cast_hands",
+ (0.45,"s",dict(p=(0,0.02,-0.06),r=(0.1,0,0),ar=(1.0,0,-0.15),fa=-1.3,hd=(0.1,0,0))),
+ (0.85,"s",dict(p=(0,0.03,-0.1),r=(0.14,0,0),ar=(0.8,0,-0.2),fa=-1.5,hd=(0.1,0,0),sh=0.6,sq=0.04)),
+ (1.0,"o",dict(p=(0,-0.02,0.2),r=(-0.12,0,0),ar=(1.55,0,0.05),fl=0.35,hl=-0.25)),
+ (1.15,"b",dict(p=(0,0,0.16),r=(-0.08,0,0),ar=(1.45,0,0.05),fl=0.3,hl=-0.2)),
+ (1.6,"s",dict(ar=(0.5,0,0))))
+S("cast_sky",
+ (0.5,"s",dict(a0=(2.9,0,0.1),a1=(0.6,0,0.3),hd=(0.6,0,0),r=(0.15,0,0),p=(0,0.03,0))),
+ (0.88,"s",dict(a0=(3.0,0,0.05),a1=(0.6,0,0.3),hd=(0.65,0,0),r=(0.18,0,0),p=(0,0.03,0),sh=0.5,sq=0.04)),
+ (1.0,"o",dict(a0=(1.2,0.1,0),hd=(-0.1,0,0),r=(-0.15,0,0),p=(0,-0.03,0.15),fl=0.3)),
+ (1.2,"b",dict(a0=(1.05,0.1,0),r=(-0.1,0,0),p=(0,-0.02,0.12),fl=0.25)),
+ (1.65,"s",dict(a0=(0.3,0,0))))
+S("blade_sky",
+ (0.5,"s",dict(a0=(2.9,0,0.1),a1=(0.6,0,0.3),hd=(0.6,0,0),r=(0.15,0,0),p=(0,0.03,0))),
+ (0.88,"s",dict(a0=(3.0,0,0.05),a1=(0.6,0,0.3),hd=(0.65,0,0),r=(0.18,0,0),p=(0,0.03,0),sh=0.5,sq=0.04)),
+ (1.0,"o",dict(a0=(1.2,0.1,0),hd=(-0.1,0,0),r=(-0.15,0,0),p=(0,-0.03,0.15),fl=0.3)),
+ (1.2,"b",dict(a0=(1.05,0.1,0),r=(-0.1,0,0),p=(0,-0.02,0.12),fl=0.25)),
+ (1.65,"s",dict(a0=(0.3,0,0))))
+S("thorn_sky",
+ (0.5,"s",dict(a0=(2.9,0,0.1),a1=(0.6,0,0.3),hd=(0.6,0,0),r=(0.15,0,0),p=(0,0.03,0))),
+ (0.88,"s",dict(a0=(3.0,0,0.05),a1=(0.6,0,0.3),hd=(0.65,0,0),r=(0.18,0,0),p=(0,0.03,0),sh=0.5,sq=0.04)),
+ (1.0,"o",dict(a0=(1.2,0.1,0),hd=(-0.1,0,0),r=(-0.15,0,0),p=(0,-0.03,0.15),fl=0.3)),
+ (1.2,"b",dict(a0=(1.05,0.1,0),r=(-0.1,0,0),p=(0,-0.02,0.12),fl=0.25)),
+ (1.65,"s",dict(a0=(0.3,0,0))))
+S("cast_float",
+ (0.5,"s",dict(p=(0,0.2,-0.05),sp=0.5,sq=0.06,ar=(1.6,0,1.0))),
+ (0.88,"s",dict(p=(0,0.28,-0.08),sp=1.0,sq=0.1,sh=0.5,ar=(2.2,0,0.8))),
+ (1.0,"o",dict(p=(0,0.1,0.2),sp=1.0,r=(-0.25,0,0),sq=-0.08,ar=(1.5,0,0.2))),
+ (1.2,"b",dict(p=(0,0.12,0.15),sp=1.0,r=(-0.12,0,0),ar=(1.3,0,0.2))),
+ (1.7,"s",dict(sp=1.0)),
+ (2.0,"s",dict(sp=1.0)))
+S("cast_wing",
+ (0.5,"s",dict(p=(0,0.25,-0.1),r=(0.3,0,0),wg=1.2,hd=(0.3,0,0),jw=0.6)),
+ (0.88,"s",dict(p=(0,0.3,-0.14),r=(0.35,0,0),wg=1.35,hd=(0.3,0,0),jw=0.8,sh=0.4)),
+ (1.0,"o",dict(p=(0,0.12,0.1),r=(-0.3,0,0),wg=-1.0,hd=(-0.25,0,0),jw=1.0)),
+ (1.15,"b",dict(p=(0,0.12,0.05),r=(-0.1,0,0),wg=-0.4)),
+ (1.6,"s",dict(p=(0,0.06,0))))
+S("cast_rear",
+ (0.5,"s",dict(p=(0,0.1,-0.06),r=(0.4,0,0),fl=1.0,fs=0.4,pn=0.6,kn=-0.4)),
+ (0.88,"s",dict(p=(0,0.13,-0.08),r=(0.48,0,0),fl=1.2,fs=0.5,pn=0.8,kn=-0.4,sh=0.7)),
+ (1.0,"o",dict(p=(0,-0.05,0.2),r=(-0.15,0,0),fl=0.2,pn=-0.1,sq=-0.08)),
+ (1.15,"b",dict(p=(0,0,0.15),r=(-0.06,0,0))),
+ (1.6,"s",dict()))
+# ---- Weapon moves (arm angles refined by tools/solve_swings.gd) ----
+S("shield_bash",
+ (0.6,"s",dict(p=(0,-0.05,-0.12),r=(0.05,-0.5,0),a1=(1.0,0.4,0.2),a0=(0.4,0,0.3),kn=-0.4,hl=0.3,hd=(0,0.4,0))),
+ (0.88,"s",dict(p=(0,-0.05,-0.12),r=(0.05,-0.6,0),a1=(1.0,0.5,0.2),a0=(0.4,0,0.3),kn=-0.5,hl=0.3,hd=(0,0.4,0),sh=0.35)),
+ (1.0,"o",dict(p=(0,-0.03,0.55),r=(-0.15,-0.2,0),a1=(1.5,-0.2,0.0),a0=(0.4,0,0.3),fl=0.5,hl=-0.4,kn=-0.2)),
+ (1.08,"o",dict(p=(0,-0.05,0.5),r=(-0.12,-0.15,0),a1=(1.5,-0.2,0.0),sq=-0.08)),
+ (1.3,"b",dict(p=(0,0,0.35),a1=(1.2,0,0))),
+ (1.65,"s",dict(p=(0,0,0.1))))
+S("greatsword_thrust",
+ (0.6,"s",dict(p=(0,-0.05,-0.15),r=(0.05,0.4,0),a0=(0.7,0.3,0.2),fa=-1.4,hl=0.35,kn=-0.4,hd=(0,-0.3,0))),
+ (0.88,"s",dict(p=(0,-0.06,-0.18),r=(0.06,0.45,0),a0=(0.6,0.35,0.2),fa=-1.5,hl=0.35,kn=-0.45,hd=(0,-0.3,0),sh=0.3)),
+ (1.0,"o",dict(p=(0,-0.04,0.55),r=(-0.12,-0.2,0),a0=(1.5,0.2,0.0),fa=0.0,fl=0.6,hl=-0.45,kn=-0.3)),
+ (1.1,"b",dict(p=(0,-0.03,0.52),r=(-0.1,-0.2,0),a0=(1.5,0.2,0.0),fl=0.55,hl=-0.4)),
+ (1.6,"s",dict(p=(0,0,0.15),a0=(0.5,0,0))))
+S("overhead_cut",
+ (0.6,"s",dict(p=(0,0.02,-0.1),r=(0.15,0.1,0),a0=(2.8,0.1,0.2),fa=-0.8,hl=0.25,hd=(0.2,0,0))),
+ (0.88,"s",dict(p=(0,0.03,-0.12),r=(0.2,0.12,0),a0=(3.0,0.1,0.15),fa=-1.0,hl=0.25,hd=(0.2,0,0),sh=0.3)),
+ (0.95,"i",dict(p=(0,-0.02,0.15),r=(0.0,0.05,0),a0=(2.6,0.1,0.1),fa=-0.5,fl=0.25,hl=0.0,hd=(0.05,0,0))),
+ (1.0,"o",dict(p=(0,-0.08,0.4),r=(-0.3,0,0),a0=(1.3,0.2,0),fa=-0.1,fl=0.55,hl=-0.4,kn=-0.4,hd=(-0.2,0,0))),
+ (1.12,"b",dict(p=(0,-0.07,0.38),r=(-0.28,0,0),a0=(0.5,0.3,0),fl=0.5,hl=-0.35,kn=-0.35)),
+ (1.6,"s",dict(p=(0,0,0.15))))
+S("sword_sweep",
+ (0.6,"s",dict(p=(0,-0.04,-0.05),r=(0,0.6,0.05),a0=(1.5,-0.9,0.3),fa=-0.3,hd=(0,-0.4,0),hl=0.25,kn=-0.3)),
+ (0.88,"s",dict(p=(0,-0.04,-0.05),r=(0,0.7,0.05),a0=(1.5,-1.1,0.35),fa=-0.3,hd=(0,-0.4,0),hl=0.25,kn=-0.3,sh=0.3)),
+ (0.95,"i",dict(p=(0,-0.05,0.12),r=(-0.04,0.2,0),a0=(1.5,-0.6,0.2),fa=-0.2,hd=(0,-0.1,0),fl=0.2,kn=-0.32)),
+ (1.0,"o",dict(p=(0,-0.05,0.3),r=(-0.08,-0.45,-0.04),a0=(1.45,0.5,0.0),fa=-0.1,fl=0.4,kn=-0.35,hd=(0,0.2,0))),
+ (1.12,"b",dict(p=(0,-0.04,0.28),r=(-0.06,-0.7,-0.05),a0=(1.3,0.95,0),fl=0.35,kn=-0.3)),
+ (1.6,"s",dict(r=(0,-0.15,0),a0=(0.5,0.2,0))))
+S("maul_sweep",
+ (0.6,"s",dict(p=(0,-0.04,-0.05),r=(0,0.6,0.05),a0=(1.2,-0.8,0.3),fa=-0.4,hd=(0,-0.4,0),hl=0.25,kn=-0.35)),
+ (0.88,"s",dict(p=(0,-0.04,-0.05),r=(0,0.72,0.06),a0=(1.25,-1.0,0.35),fa=-0.4,hd=(0,-0.4,0),hl=0.25,kn=-0.35,sh=0.35)),
+ (0.95,"i",dict(p=(0,-0.05,0.12),r=(-0.05,0.2,0),a0=(1.25,-0.5,0.2),fa=-0.3,hd=(0,-0.1,0),fl=0.2,kn=-0.37)),
+ (1.0,"o",dict(p=(0,-0.06,0.3),r=(-0.1,-0.5,-0.05),a0=(1.2,0.5,0.0),fa=-0.1,fl=0.4,kn=-0.4,hd=(0,0.2,0))),
+ (1.15,"b",dict(p=(0,-0.05,0.28),r=(-0.08,-0.75,-0.06),a0=(1.0,0.95,0),fl=0.35,kn=-0.35)),
+ (1.65,"s",dict(r=(0,-0.15,0))))
+S("club_smash",
+ (0.6,"s",dict(p=(0,0.04,-0.08),r=(0.18,-0.25,0),a1=(2.6,0,-0.2),fa=-0.6,hl=0.25,hd=(0.25,0,0))),
+ (0.88,"s",dict(p=(0,0.05,-0.1),r=(0.22,-0.3,0),a1=(2.85,0,-0.2),fa=-0.7,hl=0.25,hd=(0.25,0,0),sh=0.4)),
+ (0.95,"i",dict(p=(0,-0.02,0.12),r=(0.0,-0.05,0),a1=(2.3,0,-0.15),fa=-0.4,fl=0.25,hl=0.0,kn=-0.25,hd=(0.05,0,0))),
+ (1.0,"o",dict(p=(0,-0.12,0.3),r=(-0.32,0.15,0),a1=(0.9,-0.2,0),fa=0.0,fl=0.5,hl=-0.35,kn=-0.5,hd=(-0.2,0,0),sq=-0.08)),
+ (1.18,"b",dict(p=(0,-0.1,0.28),r=(-0.28,0.15,0),a1=(0.7,-0.2,0),fl=0.45,hl=-0.3,kn=-0.45,sh=0.45)),
+ (1.65,"s",dict(p=(0,0,0.1))))
+# Each enemy's attacks: its signature move first, then alternates. Kinds: melee, charge,
+# ranged (the species' own projectile), and magic - bolt, volley, strike (from the sky or the
+# ground under Mr. Justice) and nova (a ring around the caster).
+variants = {
+ "rootling_sentinel": [("root_whip","melee"),("backhand","melee"),("cast_sky","strike")],
+ "moss_guardian": [("double_slam","melee"),("backhand","melee"),("cast_quake","strike")],
+ "glass_skitter": [("scissor","melee"),("leg_jab","melee"),("cast_rear","volley")],
+ "thorn_wolf": [("pounce","melee"),("bite_lunge","melee"),("cast_roar","volley")],
+ "cinder_wisp": [("ember_toss","ranged"),("spin_lash","melee"),("cast_float","strike")],
+ "frost_brute": [("frost_breath","melee"),("club_smash","melee"),("cast_quake","nova")],
+ "wild_boar": [("hoof_scrape","charge"),("bite_lunge","melee")],
+ "cliffwarden": [("boulder_sweep","melee"),("ground_pound","melee"),("cast_quake","strike")],
+ "stonejaw_wyrm": [("burrow_surge","charge"),("tail_whip","melee"),("cast_roar","strike")],
+ "fudge_golem": [("sticky_slam","melee"),("ground_pound","melee"),("shoulder_bash","melee")],
+ "cocoa_knight": [("diagonal_cut","melee"),("shield_bash","melee"),("greatsword_thrust","melee")],
+ "wrapper_mimic": [("twist_snap","melee"),("body_slam","melee")],
+ "chocobar_croc": [("death_roll","melee"),("tail_whip","melee")],
+ "pretzel_crawler": [("sting_arc","melee"),("pincer_snap","melee")],
+ "cola_sloshback": [("spit_spray","ranged"),("bite_lunge","melee"),("cast_roar","nova")],
+ "sugarspike_wasp": [("sting_volley","ranged"),("swoop_rake","melee")],
+ "grand_confectioner": [("whisk_flurry","melee"),("ground_pound","melee"),("cast_hands","volley")],
+ "windwhistle_stalker": [("low_lunge","melee"),("swipe_paw","melee"),("cast_roar","volley")],
+ "thistle_jackal": [("feint","melee"),("bite_lunge","melee"),("cast_roar","volley")],
+ "grassland_colossus": [("stomp_quake","melee"),("backhand","melee"),("cast_quake","nova")],
+ "kiteclaw_raptor": [("talon_dive","melee"),("peck","melee"),("cast_wing","volley")],
+ "storm_bison": [("gore","melee"),("trample","melee"),("cast_stomp","strike")],
+ "thunder_rhino": [("horn_ram","melee"),("trample","melee"),("cast_stomp","nova")],
+ "stormcloud_muskox": [("headbutt","melee"),("trample","melee"),("cast_roar","strike")],
+ "stormfrill": [("frill_stomp","melee"),("bite_lunge","melee"),("cast_roar","volley")],
+ "thunderclub": [("tail_club","melee"),("trample","melee"),("cast_stomp","nova")],
+ "stormhorn_matriarch": [("rearing_quake","melee"),("gore","melee"),("cast_stomp","strike")],
+ "dune_maw": [("erupt","melee"),("bite_lunge","melee"),("cast_roar","strike")],
+ "pit_antlion": [("pit_burst","melee"),("pincer_snap","melee"),("cast_rear","volley")],
+ "dune_monitor": [("weave_bite","melee"),("tail_whip","melee")],
+ "sunken_sentinel": [("spear_throw","ranged"),("spear_jab","melee"),("cast_sky","strike")],
+ "pharaoh_guardian": [("staff_cast","ranged"),("backhand","melee"),("cast_sky","strike")],
+ "lion_warden": [("javelin_twirl","ranged"),("backhand","melee"),("cast_quake","nova")],
+ "sandwraith": [("condense_burst","ranged"),("spin_lash","melee"),("cast_float","strike")],
+ "dust_devil": [("whirl","ranged"),("ram","melee"),("cast_float","nova")],
+ "linen_revenant": [("wrap_lash","ranged"),("backhand","melee"),("cast_sky","strike")],
+ "obelisk_scorpion": [("pincer_sting","melee"),("pincer_snap","melee")],
+ "glass_anubid": [("beam_channel","ranged"),("backhand","melee"),("cast_sky","strike")],
+ "riftback": [("shell_ram","melee"),("bite_lunge","melee"),("cast_roar","nova")],
+ "volcano_tortoise": [("shell_slam","melee"),("bite_lunge","melee"),("cast_roar","strike")],
+ "furnace_hound": [("flame_rush","charge"),("bite_lunge","melee"),("cast_roar","volley")],
+ "cerberus": [("rear_snap","charge"),("swipe_paw","melee"),("cast_roar","bolt")],
+ "bone_hound": [("rattle_rush","charge"),("bite_lunge","melee"),("cast_roar","bolt")],
+ "slag_crawler": [("vent_blast","melee"),("leg_jab","melee"),("cast_rear","nova")],
+ "ash_harpy": [("wing_gust","melee"),("swoop_rake","melee"),("cast_wing","volley")],
+ "cinder_vulture": [("beak_dive","melee"),("peck","melee"),("cast_wing","bolt")],
+ "root_reaper": [("scythe_reap","melee"),("backhand","melee"),("cast_sky","strike")],
+ "grave_mandrake": [("shriek_push","melee"),("backhand","melee"),("cast_quake","nova")],
+ "bog_wight": [("grasp_drag","melee"),("backhand","melee"),("cast_sky","strike")],
+ "wraithhart": [("antler_sweep","melee"),("trample","melee"),("cast_roar","volley")],
+ "hollow_hound": [("howl_rush","charge"),("bite_lunge","melee"),("cast_roar","bolt")],
+ "shadow_wolf": [("shadow_creep","charge"),("swipe_paw","melee"),("cast_roar","strike")],
+ "grave_creeper": [("unfold_slam","melee"),("leg_jab","melee")],
+ "grave_mantis": [("raptorial","melee"),("body_slam","melee")],
+ "deathshead_moth": [("fold_drop","melee"),("wing_buffet","melee"),("cast_wing","volley")],
+ "ghost_moon_moth": [("dust_spiral","melee"),("wing_buffet","melee"),("cast_wing","strike")],
+ "thorn_widow": [("web_leap","melee"),("leg_jab","melee"),("cast_rear","volley")],
+ "spiny_orbweaver": [("fang_rear","melee"),("leg_jab","melee")],
+ "mourning_knight": [("rising_slash","melee"),("overhead_cut","melee"),("blade_sky","strike")],
+ "pale_watcher": [("gaze","ranged"),("ram","melee"),("cast_float","strike")],
+ "blackthorn_regent": [("royal_cleave","melee"),("sword_sweep","melee"),("thorn_sky","strike")],
+ "shard_sentinel": [("hammer_quake","melee"),("maul_sweep","melee"),("cast_quake","nova")],
+ "prismstalker": [("refract","melee"),("swipe_paw","melee"),("cast_roar","volley")],
+ "geode_mimic": [("geode_crush","melee"),("body_slam","melee"),("cast_roar","volley")],
+ "celestine_boxcrab": [("claw_hammer","melee"),("pincer_snap","melee"),("cast_rear","strike")],
+ "thunderegg_crab": [("side_scuttle","melee"),("pincer_snap","melee"),("cast_rear","nova")],
+ "resonance_wyrm": [("cobra_strike","melee"),("tail_whip","melee"),("cast_roar","nova")],
+ "glasswing_reaver": [("edge_pass","melee"),("swoop_rake","melee"),("cast_wing","volley")],
+ "aurora_custodian": [("aurora_bow","ranged"),("ram","melee"),("cast_float","strike")],
+ "chest_mimic": [("chomp_hop","melee"),("body_slam","melee")],
 }
-assert set(species.values()) <= set(styles), set(species.values())-set(styles)
-unused = set(styles)-set(species.values()); assert not unused, unused
+elements = {
+ "rootling_sentinel":"nature","moss_guardian":"nature","glass_skitter":"crystal","thorn_wolf":"nature",
+ "cinder_wisp":"fire","frost_brute":"ice","cliffwarden":"earth","stonejaw_wyrm":"earth","cola_sloshback":"fizz",
+ "grand_confectioner":"sugar","windwhistle_stalker":"wind","thistle_jackal":"nature","grassland_colossus":"earth",
+ "kiteclaw_raptor":"wind","storm_bison":"lightning","thunder_rhino":"lightning","stormcloud_muskox":"lightning",
+ "stormfrill":"lightning","thunderclub":"lightning","stormhorn_matriarch":"lightning","dune_maw":"sand",
+ "pit_antlion":"sand","sunken_sentinel":"light","pharaoh_guardian":"light","lion_warden":"sand","sandwraith":"sand",
+ "dust_devil":"wind","linen_revenant":"shadow","glass_anubid":"light","riftback":"fire","volcano_tortoise":"fire",
+ "furnace_hound":"fire","cerberus":"fire","bone_hound":"shadow","slag_crawler":"fire","ash_harpy":"fire",
+ "cinder_vulture":"fire","root_reaper":"nature","grave_mandrake":"sound","bog_wight":"shadow","wraithhart":"shadow",
+ "hollow_hound":"shadow","shadow_wolf":"shadow","deathshead_moth":"shadow","ghost_moon_moth":"light",
+ "thorn_widow":"nature","mourning_knight":"shadow","pale_watcher":"light","blackthorn_regent":"nature",
+ "shard_sentinel":"crystal","prismstalker":"crystal","geode_mimic":"crystal","celestine_boxcrab":"crystal",
+ "thunderegg_crab":"lightning","resonance_wyrm":"sound","glasswing_reaver":"crystal","aurora_custodian":"light",
+}
+MAGIC = {"bolt","volley","strike","nova"}
+species = {k: v[0][0] for k, v in variants.items()}
+used = {st for v in variants.values() for st, _ in v}
+assert used <= set(styles), used - set(styles)
+assert not (set(styles) - used), set(styles) - used
 vals=list(species.values()); assert len(vals)==len(set(vals)), [v for v in vals if vals.count(v)>1]
+for k, v in variants.items():
+    assert 2 <= len(v) <= 3, k
+    magic = [kind for _, kind in v if kind in MAGIC]
+    assert bool(magic) == (k in elements), k
+import json, os
+_sol_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "swing_solutions.json")
+if os.path.exists(_sol_path):
+    for st, keys in json.load(open(_sol_path)).items():
+        rows = list(styles[st])
+        for i, (t, e, d) in enumerate(rows):
+            hit = keys.get("%.2f" % t)
+            if hit:
+                d = dict(d); d[hit["arm"]] = tuple(round(x, 3) for x in hit["v"]); d["fa"] = round(hit["fa"], 3)
+                rows[i] = (t, e, d)
+        styles[st] = tuple(rows)
 def lit(v):
     if isinstance(v,tuple):
         if len(v)==3: return V(*v)
@@ -482,11 +785,25 @@ for name,keys in styles.items():
         out.append('\t\t[%s, "%s", {%s}],'%(repr(float(t)),e,items))
     out.append('\t],')
 out.append("}\n")
+out.append("## Each species' signature attack (the first of its VARIANTS).")
 out.append("const SPECIES = {")
 for k,v in species.items(): out.append('\t"%s": "%s",'%(k,v))
+out.append("}\n")
+out.append("## Every attack a species can choose from: [style, kind]. Kinds: melee, charge, ranged")
+out.append("## (its own projectile), and magic - bolt, volley, strike, nova (see enemy_magic.gd).")
+out.append("const VARIANTS = {")
+for k,v in variants.items(): out.append('\t"%s": [%s],'%(k, ", ".join('["%s", "%s"]'%(a,b) for a,b in v)))
+out.append("}\n")
+fixed = sorted(json.load(open(_sol_path)).keys()) + ["shield_bash"] if os.path.exists(_sol_path) else ["shield_bash"]
+out.append("## Weapon moves solved for one rig (tools/solve_swings.gd): their a0/a1 mean the arm with")
+out.append("## that index. Everywhere else a0 is the right arm and a1 the left, whatever the rig.")
+out.append("const RIG_ARMS := [%s]\n" % ", ".join('"%s"' % f for f in fixed))
+out.append("## The element each themed enemy's magic takes.")
+out.append("const ELEMENTS = {")
+for k,v in elements.items(): out.append('\t"%s": "%s",'%(k,v))
 out.append("}\n")
 import os
 here=os.path.dirname(os.path.abspath(__file__))
 runtime=open(os.path.join(here,"attack_choreo_runtime.gd.in")).read()
 open(os.path.join(here,"..","scripts","enemy_attack_choreo.gd"),"w").write("\n".join(out)+"\n"+runtime)
-print(len(styles), len(species))
+print(len(styles), "styles,", len(variants), "species,", sum(len(v) for v in variants.values()), "attacks")

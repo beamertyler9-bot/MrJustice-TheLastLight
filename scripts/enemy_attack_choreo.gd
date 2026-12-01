@@ -335,10 +335,10 @@ const STYLES = {
 		[1.15, "b", {"p": Vector3(0.0, 0.1, -0.15), "r": Vector3(0.15, 0.0, 0.0)}],
 	],
 	"root_whip": [
-		[0.6, "s", {"p": Vector3(0.0, -0.02, -0.08), "r": Vector3(0.08, 0.35, 0.0), "a0": Vector3(2.4, 0.4, 0.3), "a1": Vector3(-0.3, 0.0, 0.2), "fa": -0.5, "hl": 0.2, "fl": -0.1, "hd": Vector3(0.1, -0.2, 0.0)}],
-		[0.88, "s", {"p": Vector3(0.0, -0.03, -0.1), "r": Vector3(0.1, 0.45, 0.0), "a0": Vector3(2.7, 0.5, 0.4), "a1": Vector3(-0.3, 0.0, 0.2), "fa": -0.8, "hl": 0.2, "fl": -0.1, "hd": Vector3(0.1, -0.2, 0.0), "sh": 0.3}],
-		[1.0, "o", {"p": Vector3(0.0, -0.04, 0.3), "r": Vector3(-0.15, -0.35, 0.0), "a0": Vector3(0.2, -0.4, 0.1), "a1": Vector3(0.4, 0.0, 0.1), "fl": 0.45, "hl": -0.3, "hd": Vector3(-0.15, 0.2, 0.0)}],
-		[1.15, "b", {"p": Vector3(0.0, -0.03, 0.28), "r": Vector3(-0.12, -0.45, 0.0), "a0": Vector3(-0.3, -0.5, 0.1)}],
+		[0.6, "s", {"p": Vector3(0.0, -0.02, -0.08), "r": Vector3(0.08, 0.35, 0.0), "a0": Vector3(2.4, 0.0, 0.3), "a1": Vector3(-0.3, 0.0, 0.2), "fa": -0.5, "hl": 0.2, "fl": -0.1, "hd": Vector3(0.1, -0.2, 0.0)}],
+		[0.88, "s", {"p": Vector3(0.0, -0.03, -0.1), "r": Vector3(0.1, 0.45, 0.0), "a0": Vector3(2.7, 0.0, 0.4), "a1": Vector3(-0.3, 0.0, 0.2), "fa": -0.8, "hl": 0.2, "fl": -0.1, "hd": Vector3(0.1, -0.2, 0.0), "sh": 0.3}],
+		[1.0, "o", {"p": Vector3(0.0, -0.04, 0.3), "r": Vector3(-0.15, -0.35, 0.0), "a0": Vector3(0.2, 0.0, 0.1), "a1": Vector3(0.4, 0.0, 0.1), "fl": 0.45, "hl": -0.3, "hd": Vector3(-0.15, 0.2, 0.0)}],
+		[1.15, "b", {"p": Vector3(0.0, -0.03, 0.28), "r": Vector3(-0.12, -0.45, 0.0), "a0": Vector3(-0.3, 0.0, 0.1)}],
 		[1.55, "s", {"p": Vector3(0.0, 0.0, 0.12), "r": Vector3(0.0, -0.1, 0.0), "a0": Vector3(0.1, 0.0, 0.0)}],
 	],
 	"double_slam": [
@@ -372,25 +372,27 @@ const STYLES = {
 		[1.6, "s", {"p": Vector3(0.0, 0.0, 0.05)}],
 	],
 	"diagonal_cut": [
-		[0.6, "s", {"p": Vector3(0.0, -0.02, -0.08), "r": Vector3(0.05, 0.35, 0.0), "a0": Vector3(2.5, 0.3, 0.5), "a1": Vector3(0.6, 0.0, 0.3), "fa": -0.6, "hl": 0.25, "fl": -0.1, "kn": -0.2, "hd": Vector3(0.05, -0.25, 0.0)}],
-		[0.88, "s", {"p": Vector3(0.0, -0.02, -0.08), "r": Vector3(0.06, 0.45, 0.0), "a0": Vector3(2.75, 0.35, 0.6), "a1": Vector3(0.6, 0.0, 0.3), "fa": -0.6, "hl": 0.25, "fl": -0.1, "kn": -0.2, "hd": Vector3(0.05, -0.25, 0.0), "sh": 0.25}],
-		[1.0, "o", {"p": Vector3(0.0, -0.06, 0.35), "r": Vector3(-0.18, -0.3, 0.0), "a0": Vector3(0.4, -0.5, -0.2), "a1": Vector3(0.3, 0.0, 0.2), "fl": 0.55, "hl": -0.35, "kn": -0.35, "hd": Vector3(-0.1, 0.2, 0.0)}],
-		[1.15, "b", {"p": Vector3(0.0, -0.05, 0.33), "r": Vector3(-0.15, -0.4, 0.0), "a0": Vector3(0.1, -0.6, -0.2), "fl": 0.5, "hl": -0.3, "kn": -0.3}],
-		[1.6, "s", {"p": Vector3(0.0, 0.0, 0.15), "r": Vector3(0.0, -0.1, 0.0), "a0": Vector3(0.3, 0.0, 0.0)}],
+		[0.6, "s", {"p": Vector3(0.0, -0.02, -0.08), "r": Vector3(0.05, 0.35, 0.0), "a0": Vector3(2.535, -0.435, 0.19), "a1": Vector3(0.6, 0.0, 0.3), "fa": -0.4, "hl": 0.25, "fl": -0.1, "kn": -0.2, "hd": Vector3(0.05, -0.25, 0.0)}],
+		[0.88, "s", {"p": Vector3(0.0, -0.02, -0.1), "r": Vector3(0.06, 0.45, 0.0), "a0": Vector3(3.035, -0.43, 0.1), "a1": Vector3(0.6, 0.0, 0.3), "fa": -0.885, "hl": 0.25, "fl": -0.1, "kn": -0.2, "hd": Vector3(0.05, -0.25, 0.0), "sh": 0.25}],
+		[0.95, "i", {"p": Vector3(0.0, -0.03, 0.12), "r": Vector3(0.0, 0.15, 0.0), "a0": Vector3(0.91, 0.01, 0.3), "a1": Vector3(0.5, 0.0, 0.25), "fa": -0.125, "fl": 0.2, "hl": -0.05, "kn": -0.25, "hd": Vector3(0.0, -0.05, 0.0)}],
+		[1.0, "o", {"p": Vector3(0.0, -0.06, 0.35), "r": Vector3(-0.18, -0.2, 0.0), "a0": Vector3(0.55, 0.565, -0.19), "a1": Vector3(0.3, 0.0, 0.2), "fl": 0.55, "hl": -0.35, "kn": -0.35, "hd": Vector3(-0.1, 0.15, 0.0), "fa": -0.825}],
+		[1.12, "b", {"p": Vector3(0.0, -0.05, 0.33), "r": Vector3(-0.15, -0.35, 0.0), "a0": Vector3(0.695, 0.78, -0.52), "fl": 0.5, "hl": -0.3, "kn": -0.3, "fa": -1.625}],
+		[1.6, "s", {"p": Vector3(0.0, 0.0, 0.15), "r": Vector3(0.0, -0.1, 0.0), "a0": Vector3(0.16, -0.25, -0.235), "fa": -0.965}],
 	],
 	"rising_slash": [
-		[0.6, "s", {"p": Vector3(0.0, -0.08, -0.1), "r": Vector3(-0.12, 0.3, 0.0), "a0": Vector3(-0.5, 0.3, 0.4), "a1": Vector3(0.4, 0.0, 0.2), "kn": -0.6, "fl": 0.2, "hl": 0.3, "hd": Vector3(-0.1, -0.2, 0.0)}],
-		[0.88, "s", {"p": Vector3(0.0, -0.1, -0.12), "r": Vector3(-0.14, 0.4, 0.0), "a0": Vector3(-0.7, 0.4, 0.5), "a1": Vector3(0.4, 0.0, 0.2), "kn": -0.7, "fl": 0.2, "hl": 0.3, "hd": Vector3(-0.1, -0.2, 0.0), "sh": 0.3}],
-		[1.0, "o", {"p": Vector3(0.0, 0.05, 0.35), "r": Vector3(0.15, -0.3, 0.0), "a0": Vector3(2.6, -0.3, 0.2), "a1": Vector3(0.2, 0.0, 0.3), "kn": -0.1, "fl": 0.55, "hl": -0.4, "hd": Vector3(0.25, 0.2, 0.0)}],
-		[1.15, "b", {"p": Vector3(0.0, 0.06, 0.33), "r": Vector3(0.18, -0.35, 0.0), "a0": Vector3(2.9, -0.3, 0.2), "fl": 0.5, "hl": -0.35}],
-		[1.6, "s", {"p": Vector3(0.0, 0.0, 0.15), "a0": Vector3(0.8, 0.0, 0.0)}],
+		[0.6, "s", {"p": Vector3(0.0, -0.08, -0.1), "r": Vector3(-0.12, 0.3, 0.0), "a0": Vector3(1.0, 0.945, 1.885), "a1": Vector3(0.4, 0.0, 0.2), "kn": -0.6, "fl": 0.2, "hl": 0.3, "hd": Vector3(-0.1, -0.2, 0.0), "fa": 0.6}],
+		[0.88, "s", {"p": Vector3(0.0, -0.1, -0.12), "r": Vector3(-0.14, 0.4, 0.0), "a0": Vector3(0.83, 0.77, 2.13), "a1": Vector3(0.4, 0.0, 0.2), "kn": -0.7, "fl": 0.2, "hl": 0.3, "hd": Vector3(-0.1, -0.2, 0.0), "sh": 0.3, "fa": 0.6}],
+		[0.95, "i", {"p": Vector3(0.0, -0.06, 0.12), "r": Vector3(-0.05, 0.15, 0.0), "a0": Vector3(1.23, 2.13, -0.7), "a1": Vector3(0.3, 0.0, 0.2), "kn": -0.45, "fl": 0.35, "hl": 0.05, "hd": Vector3(0.0, -0.05, 0.0), "fa": 0.6}],
+		[1.0, "o", {"p": Vector3(0.0, 0.0, 0.35), "r": Vector3(0.08, -0.2, 0.0), "a0": Vector3(2.91, 0.045, 0.775), "a1": Vector3(0.2, 0.0, 0.3), "kn": -0.2, "fl": 0.55, "hl": -0.4, "hd": Vector3(0.15, 0.15, 0.0), "fa": 0.6}],
+		[1.15, "b", {"p": Vector3(0.0, 0.06, 0.33), "r": Vector3(0.18, -0.35, 0.0), "a0": Vector3(3.3, 0.37, 2.47), "fl": 0.5, "hl": -0.35, "hd": Vector3(0.25, 0.2, 0.0), "fa": 0.415}],
+		[1.6, "s", {"p": Vector3(0.0, 0.0, 0.15), "a0": Vector3(0.42, -0.305, 0.045), "fa": -0.5}],
 	],
 	"royal_cleave": [
-		[0.55, "s", {"p": Vector3(0.0, 0.04, -0.12), "r": Vector3(0.2, 0.0, 0.0), "ar": Vector3(2.8, 0.0, 0.05), "fa": -0.6, "hd": Vector3(0.3, 0.0, 0.0), "hl": 0.3, "kn": -0.2}],
-		[0.88, "s", {"p": Vector3(0.0, 0.06, -0.15), "r": Vector3(0.28, 0.0, 0.0), "ar": Vector3(3.1, 0.0, 0.0), "fa": -0.8, "hd": Vector3(0.3, 0.0, 0.0), "hl": 0.3, "kn": -0.2, "sh": 0.35}],
-		[1.0, "o", {"p": Vector3(0.0, -0.12, 0.45), "r": Vector3(-0.35, 0.0, 0.0), "ar": Vector3(0.5, 0.0, 0.05), "fl": 0.7, "hl": -0.45, "kn": -0.5, "hd": Vector3(-0.25, 0.0, 0.0), "sq": -0.06}],
-		[1.2, "b", {"p": Vector3(0.0, -0.1, 0.42), "r": Vector3(-0.3, 0.0, 0.0), "ar": Vector3(0.35, 0.0, 0.05), "fl": 0.65, "hl": -0.4, "kn": -0.45, "sh": 0.4}],
-		[1.65, "s", {"p": Vector3(0.0, 0.0, 0.2), "ar": Vector3(0.6, 0.0, 0.0)}],
+		[0.55, "s", {"p": Vector3(0.0, 0.04, -0.12), "r": Vector3(0.2, 0.0, 0.0), "ar": Vector3(2.8, 0.0, 0.05), "fa": -0.36, "hd": Vector3(0.3, 0.0, 0.0), "hl": 0.3, "kn": -0.2, "a0": Vector3(-0.49, 0.25, -0.015)}],
+		[0.88, "s", {"p": Vector3(0.0, 0.06, -0.15), "r": Vector3(0.28, 0.0, 0.0), "ar": Vector3(3.1, 0.0, 0.0), "fa": -0.8, "hd": Vector3(0.3, 0.0, 0.0), "hl": 0.3, "kn": -0.2, "sh": 0.35, "a0": Vector3(-0.41, 0.265, 0.0)}],
+		[1.0, "o", {"p": Vector3(0.0, -0.12, 0.45), "r": Vector3(-0.35, 0.0, 0.0), "ar": Vector3(0.5, 0.0, 0.05), "fl": 0.7, "hl": -0.45, "kn": -0.5, "hd": Vector3(-0.25, 0.0, 0.0), "sq": -0.06, "a0": Vector3(-0.51, 0.835, -1.995), "fa": 0.6}],
+		[1.2, "b", {"p": Vector3(0.0, -0.1, 0.42), "r": Vector3(-0.3, 0.0, 0.0), "ar": Vector3(0.35, 0.0, 0.05), "fl": 0.65, "hl": -0.4, "kn": -0.45, "sh": 0.4, "a0": Vector3(-1.445, -0.01, 0.22), "fa": 0.475}],
+		[1.65, "s", {"p": Vector3(0.0, 0.0, 0.2), "ar": Vector3(0.6, 0.0, 0.0), "a0": Vector3(-1.085, 0.015, -0.18), "fa": -0.005}],
 	],
 	"hammer_quake": [
 		[0.65, "s", {"p": Vector3(0.0, 0.05, -0.1), "r": Vector3(0.18, 0.2, 0.0), "ar": Vector3(2.7, 0.1, 0.1), "fa": -0.5, "hl": 0.2, "hd": Vector3(0.2, 0.0, 0.0)}],
@@ -415,10 +417,10 @@ const STYLES = {
 		[1.6, "s", {"p": Vector3(0.0, 0.0, 0.05)}],
 	],
 	"scythe_reap": [
-		[0.6, "s", {"p": Vector3(0.0, -0.02, -0.1), "r": Vector3(0.15, 0.0, 0.0), "ar": Vector3(1.4, 0.9, 1.0), "fa": -0.4, "hd": Vector3(0.2, 0.0, 0.0)}],
-		[0.88, "s", {"p": Vector3(0.0, -0.02, -0.1), "r": Vector3(0.2, 0.0, 0.0), "ar": Vector3(1.5, 1.1, 1.2), "fa": -0.4, "hd": Vector3(0.2, 0.0, 0.0), "sh": 0.35}],
-		[1.0, "o", {"p": Vector3(0.0, -0.05, 0.35), "r": Vector3(-0.2, 0.0, 0.0), "ar": Vector3(1.2, -0.7, -0.3), "fa": -0.2, "fl": 0.4, "hl": -0.3, "hd": Vector3(-0.15, 0.0, 0.0)}],
-		[1.15, "b", {"ar": Vector3(1.0, -0.9, -0.4), "p": Vector3(0.0, -0.05, 0.33), "r": Vector3(-0.15, 0.0, 0.0), "fl": 0.35, "hl": -0.25}],
+		[0.6, "s", {"p": Vector3(0.0, -0.02, -0.1), "r": Vector3(0.15, 0.0, 0.0), "ar": Vector3(1.3, 0.0, 1.25), "fa": -0.4, "hd": Vector3(0.2, 0.0, 0.0)}],
+		[0.88, "s", {"p": Vector3(0.0, -0.02, -0.1), "r": Vector3(0.2, 0.0, 0.0), "ar": Vector3(1.4, 0.0, 1.45), "fa": -0.4, "hd": Vector3(0.2, 0.0, 0.0), "sh": 0.35}],
+		[1.0, "o", {"p": Vector3(0.0, -0.05, 0.35), "r": Vector3(-0.2, 0.0, 0.0), "ar": Vector3(1.3, 0.0, -0.25), "fa": -0.2, "fl": 0.4, "hl": -0.3, "hd": Vector3(-0.15, 0.0, 0.0)}],
+		[1.15, "b", {"ar": Vector3(1.15, 0.0, -0.4), "p": Vector3(0.0, -0.05, 0.33), "r": Vector3(-0.15, 0.0, 0.0), "fl": 0.35, "hl": -0.25}],
 		[1.6, "s", {"ar": Vector3(0.3, 0.0, 0.0), "p": Vector3(0.0, 0.0, 0.1)}],
 	],
 	"shriek_push": [
@@ -511,8 +513,251 @@ const STYLES = {
 		[1.12, "b", {"sq": 0.03, "p": Vector3(0.0, 0.06, -0.05), "r": Vector3(0.08, 0.0, 0.0)}],
 		[1.5, "s", {}],
 	],
+	"bite_lunge": [
+		[0.55, "s", {"p": Vector3(0.0, -0.04, -0.1), "r": Vector3(-0.04, 0.0, 0.0), "hd": Vector3(0.15, 0.0, 0.0), "jw": 0.5, "fl": -0.2, "hl": 0.25, "kn": -0.35}],
+		[0.88, "s", {"p": Vector3(0.0, -0.06, -0.14), "r": Vector3(-0.04, 0.0, 0.0), "hd": Vector3(0.22, 0.0, 0.0), "jw": 0.9, "fl": -0.25, "hl": 0.3, "kn": -0.45, "sh": 0.35}],
+		[1.0, "o", {"p": Vector3(0.0, -0.02, 0.7), "r": Vector3(-0.16, 0.0, 0.0), "hd": Vector3(-0.3, 0.0, 0.0), "fl": 0.6, "hl": -0.45, "kn": -0.15}],
+		[1.1, "b", {"p": Vector3(0.0, 0.0, 0.64), "r": Vector3(-0.1, 0.0, 0.0), "hd": Vector3(-0.3, 0.2, 0.0)}],
+		[1.35, "s", {"p": Vector3(0.0, 0.0, 0.3), "hd": Vector3(-0.1, -0.3, 0.15), "jw": 0.2}],
+		[1.55, "s", {"p": Vector3(0.0, 0.0, 0.15), "hd": Vector3(0.0, 0.2, -0.1)}],
+	],
+	"swipe_paw": [
+		[0.6, "s", {"p": Vector3(0.0, 0.06, -0.08), "r": Vector3(0.2, 0.15, 0.08), "f0": 0.9, "fs": 0.3, "hd": Vector3(0.1, -0.2, 0.0), "kn": -0.3, "jw": 0.4}],
+		[0.88, "s", {"p": Vector3(0.0, 0.07, -0.09), "r": Vector3(0.24, 0.2, 0.1), "f0": 1.1, "fs": 0.45, "hd": Vector3(0.1, -0.2, 0.0), "kn": -0.3, "jw": 0.5, "sh": 0.3}],
+		[1.0, "o", {"p": Vector3(0.0, -0.03, 0.48), "r": Vector3(-0.12, -0.42, -0.14), "f0": -0.25, "fs": -0.25, "hd": Vector3(-0.2, 0.3, 0.0), "jw": 0.6}],
+		[1.12, "b", {"p": Vector3(0.0, 0.0, 0.3), "r": Vector3(-0.06, -0.35, -0.08), "f0": 0.1}],
+		[1.6, "s", {"p": Vector3(0.0, 0.0, 0.1)}],
+	],
+	"trample": [
+		[0.5, "s", {"p": Vector3(0.0, 0.08, -0.05), "r": Vector3(0.25, 0.0, 0.0), "fl": 0.5, "kn": -0.6, "hd": Vector3(0.2, 0.0, 0.0)}],
+		[0.85, "s", {"p": Vector3(0.0, 0.12, -0.08), "r": Vector3(0.32, 0.0, 0.0), "fl": 0.7, "fo": [0.5, 10.0], "kn": -0.7, "sh": 0.3, "hd": Vector3(0.3, 0.0, 0.0), "jw": 0.5}],
+		[1.0, "o", {"p": Vector3(0.0, -0.06, 0.3), "r": Vector3(-0.1, 0.0, 0.0), "fl": -0.1, "hd": Vector3(-0.25, 0.0, 0.0), "sq": -0.08}],
+		[1.15, "s", {"p": Vector3(0.0, 0.04, 0.32), "r": Vector3(0.12, 0.0, 0.0), "fl": 0.4, "hd": Vector3(-0.1, 0.0, 0.0)}],
+		[1.28, "o", {"p": Vector3(0.0, -0.05, 0.35), "r": Vector3(-0.08, 0.0, 0.0), "fl": -0.1, "hd": Vector3(-0.2, 0.0, 0.0), "sq": -0.06}],
+		[1.6, "s", {"p": Vector3(0.0, 0.0, 0.15)}],
+	],
+	"tail_whip": [
+		[0.6, "s", {"r": Vector3(0.0, 0.6, 0.0), "hd": Vector3(0.0, -0.5, 0.0), "tl": Vector3(0.0, -0.9, 0.0), "kn": -0.2}],
+		[0.88, "s", {"r": Vector3(0.0, 0.75, 0.0), "hd": Vector3(0.0, -0.6, 0.0), "tl": Vector3(0.0, -1.2, 0.0), "kn": -0.2, "sh": 0.3}],
+		[1.0, "o", {"r": Vector3(0.0, -0.55, 0.0), "hd": Vector3(0.0, 0.4, 0.0), "tl": Vector3(0.0, 1.2, 0.0)}],
+		[1.12, "b", {"r": Vector3(0.0, -0.7, 0.0), "hd": Vector3(0.0, 0.4, 0.0), "tl": Vector3(0.0, 1.4, 0.0)}],
+		[1.5, "s", {"r": Vector3(0.0, -0.2, 0.0), "tl": Vector3(0.0, 0.3, 0.0)}],
+	],
+	"pincer_snap": [
+		[0.6, "s", {"p": Vector3(0.0, 0.03, -0.08), "r": Vector3(0.12, 0.0, 0.0), "pn": 1.0, "fl": 0.5, "kn": -0.3}],
+		[0.88, "s", {"p": Vector3(0.0, 0.04, -0.1), "r": Vector3(0.14, 0.0, 0.0), "pn": 1.2, "fl": 0.55, "kn": -0.3, "fs": 0.3, "sh": 0.4}],
+		[1.0, "o", {"p": Vector3(0.0, -0.03, 0.46), "r": Vector3(-0.14, 0.0, 0.0), "pn": -0.2, "fl": 0.8, "fs": -0.1}],
+		[1.1, "b", {"p": Vector3(0.0, 0.0, 0.42), "fl": 0.7}],
+		[1.3, "s", {"p": Vector3(0.0, 0.0, 0.3), "pn": 0.6, "fl": 0.6}],
+		[1.42, "o", {"p": Vector3(0.0, 0.0, 0.32), "pn": -0.15, "fl": 0.7}],
+		[1.7, "s", {"p": Vector3(0.0, 0.0, 0.1)}],
+	],
+	"leg_jab": [
+		[0.6, "s", {"p": Vector3(0.0, 0.07, -0.1), "r": Vector3(0.26, 0.18, 0.06), "f0": 1.2, "k0": -1.0}],
+		[0.88, "s", {"p": Vector3(0.0, 0.09, -0.12), "r": Vector3(0.3, 0.22, 0.08), "f0": 1.35, "k0": -1.2, "sh": 0.35}],
+		[1.0, "o", {"p": Vector3(0.0, -0.03, 0.45), "r": Vector3(-0.16, -0.12, 0.0), "f0": 1.0}],
+		[1.1, "b", {"p": Vector3(0.0, 0.0, 0.28), "r": Vector3(-0.08, -0.05, 0.0), "f0": 0.9, "k0": -0.2}],
+		[1.5, "s", {"p": Vector3(0.0, 0.0, 0.1), "f0": 0.3, "k0": -0.4}],
+	],
+	"body_slam": [
+		[0.6, "s", {"p": Vector3(0.0, -0.08, -0.08), "sq": -0.15, "kn": -0.5}],
+		[0.88, "s", {"p": Vector3(0.0, -0.1, -0.1), "sq": -0.2, "kn": -0.6, "sh": 0.5}],
+		[0.95, "o", {"p": Vector3(0.0, 0.35, 0.3), "sq": 0.12, "r": Vector3(0.2, 0.0, 0.0), "kn": 0.1}],
+		[1.0, "o", {"p": Vector3(0.0, 0.0, 0.55), "r": Vector3(-0.2, 0.0, 0.0), "sq": -0.15}],
+		[1.15, "b", {"p": Vector3(0.0, 0.0, 0.5), "sq": 0.03}],
+		[1.6, "s", {"p": Vector3(0.0, 0.0, 0.2)}],
+	],
+	"backhand": [
+		[0.6, "s", {"p": Vector3(0.0, -0.02, -0.06), "r": Vector3(0.0, 0.75, 0.05), "a0": Vector3(1.35, 0.0, -0.1), "fa": -0.6, "hd": Vector3(0.0, -0.45, 0.0), "hl": 0.25, "kn": -0.2}],
+		[0.88, "s", {"p": Vector3(0.0, -0.02, -0.06), "r": Vector3(0.0, 0.9, 0.06), "a0": Vector3(1.4, 0.0, -0.15), "fa": -0.7, "hd": Vector3(0.0, -0.5, 0.0), "hl": 0.25, "kn": -0.2, "sh": 0.3}],
+		[1.0, "o", {"p": Vector3(0.0, -0.04, 0.25), "r": Vector3(-0.06, -0.2, -0.04), "a0": Vector3(1.45, 0.0, 0.15), "fa": -0.1, "fl": 0.35, "kn": -0.3, "hd": Vector3(0.0, 0.15, 0.0)}],
+		[1.14, "b", {"p": Vector3(0.0, -0.03, 0.22), "r": Vector3(-0.05, -0.62, -0.06), "a0": Vector3(1.3, 0.0, 0.5), "fl": 0.3, "kn": -0.25, "hd": Vector3(0.0, 0.3, 0.0)}],
+		[1.55, "s", {"r": Vector3(0.0, -0.2, 0.0), "a0": Vector3(0.3, 0.0, 0.1)}],
+	],
+	"ground_pound": [
+		[0.55, "s", {"p": Vector3(0.0, 0.08, -0.05), "r": Vector3(0.1, 0.0, 0.0), "ar": Vector3(2.0, 0.0, 0.5), "fa": -1.0, "sq": 0.08}],
+		[0.85, "s", {"p": Vector3(0.0, 0.12, -0.06), "r": Vector3(0.1, 0.0, 0.0), "ar": Vector3(2.3, 0.0, 0.6), "fa": -1.2, "sh": 0.3, "sq": 0.1}],
+		[0.95, "o", {"p": Vector3(0.0, 0.25, 0.15), "ar": Vector3(2.5, 0.0, 0.3), "fa": -0.8, "sq": 0.12, "kn": 0.1}],
+		[1.0, "o", {"p": Vector3(0.0, -0.12, 0.3), "r": Vector3(-0.3, 0.0, 0.0), "ar": Vector3(0.3, 0.0, 0.2), "fa": -0.2, "kn": -0.6, "sq": -0.16}],
+		[1.2, "b", {"p": Vector3(0.0, -0.1, 0.28), "r": Vector3(-0.25, 0.0, 0.0), "ar": Vector3(0.35, 0.0, 0.2), "kn": -0.5, "sh": 0.5}],
+		[1.65, "s", {"p": Vector3(0.0, 0.0, 0.1)}],
+	],
+	"shoulder_bash": [
+		[0.6, "s", {"p": Vector3(0.0, -0.05, -0.12), "r": Vector3(0.05, 0.6, 0.0), "ar": Vector3(0.3, 0.0, 0.2), "kn": -0.4, "hl": 0.3, "hd": Vector3(0.0, -0.5, 0.0)}],
+		[0.88, "s", {"p": Vector3(0.0, -0.05, -0.12), "r": Vector3(0.05, 0.7, 0.0), "ar": Vector3(0.3, 0.0, 0.2), "kn": -0.5, "hl": 0.3, "hd": Vector3(0.0, -0.5, 0.0), "sh": 0.35}],
+		[1.0, "o", {"p": Vector3(0.0, -0.03, 0.55), "r": Vector3(-0.15, 0.55, 0.0), "fl": 0.5, "hl": -0.4, "kn": -0.2, "hd": Vector3(0.0, -0.4, 0.0)}],
+		[1.08, "o", {"p": Vector3(0.0, -0.05, 0.5), "r": Vector3(-0.12, 0.5, 0.0), "sq": -0.08}],
+		[1.3, "b", {"p": Vector3(0.0, 0.0, 0.35), "r": Vector3(0.0, 0.2, 0.0)}],
+		[1.65, "s", {"p": Vector3(0.0, 0.0, 0.1)}],
+	],
+	"spear_jab": [
+		[0.6, "s", {"p": Vector3(0.0, -0.03, -0.12), "r": Vector3(0.05, 0.3, 0.0), "a0": Vector3(0.9, 0.0, 0.15), "fa": -1.2, "a1": Vector3(0.8, 0.0, 0.2), "hl": 0.3, "kn": -0.3}],
+		[0.88, "s", {"p": Vector3(0.0, -0.03, -0.12), "r": Vector3(0.06, 0.35, 0.0), "a0": Vector3(0.8, 0.0, 0.15), "fa": -1.3, "a1": Vector3(0.8, 0.0, 0.2), "hl": 0.3, "kn": -0.3, "sh": 0.25}],
+		[1.0, "o", {"p": Vector3(0.0, -0.02, 0.45), "r": Vector3(-0.1, -0.15, 0.0), "a0": Vector3(1.55, 0.0, 0.0), "a1": Vector3(1.2, 0.0, 0.1), "fl": 0.55, "hl": -0.35}],
+		[1.1, "b", {"p": Vector3(0.0, 0.0, 0.42), "a0": Vector3(1.5, 0.0, 0.0), "a1": Vector3(1.1, 0.0, 0.1), "fl": 0.5, "hl": -0.3}],
+		[1.55, "s", {"p": Vector3(0.0, 0.0, 0.12), "a0": Vector3(0.6, 0.0, 0.0)}],
+	],
+	"spin_lash": [
+		[0.6, "s", {"p": Vector3(0.0, 0.08, -0.05), "r": Vector3(0.0, 0.5, 0.0), "ar": Vector3(1.3, 0.0, 1.2)}],
+		[0.88, "s", {"p": Vector3(0.0, 0.08, -0.05), "r": Vector3(0.0, 0.6, 0.0), "ar": Vector3(1.4, 0.0, 1.3), "sh": 0.3}],
+		[1.0, "o", {"p": Vector3(0.0, 0.04, 0.25), "r": Vector3(0.0, 0.5, 0.0), "sp": -0.85, "ar": Vector3(1.3, 0.0, 1.3)}],
+		[1.15, "b", {"p": Vector3(0.0, 0.02, 0.2), "r": Vector3(0.0, 0.5, 0.0), "sp": -1.0, "ar": Vector3(1.0, 0.0, 1.0)}],
+		[1.6, "s", {"sp": -1.0, "ar": Vector3(0.3, 0.0, 0.2)}],
+		[2.0, "s", {"sp": -1.0}],
+	],
+	"ram": [
+		[0.7, "s", {"p": Vector3(0.0, 0.08, -0.3), "r": Vector3(0.15, 0.0, 0.0), "sq": 0.06}],
+		[0.88, "s", {"p": Vector3(0.0, 0.1, -0.35), "r": Vector3(0.18, 0.0, 0.0), "sh": 0.4, "sq": 0.08}],
+		[1.0, "o", {"p": Vector3(0.0, 0.0, 0.55), "r": Vector3(-0.2, 0.0, 0.0), "sq": -0.1}],
+		[1.15, "b", {"p": Vector3(0.0, 0.02, 0.5), "r": Vector3(-0.1, 0.0, 0.0)}],
+		[1.6, "s", {"p": Vector3(0.0, 0.03, 0.2)}],
+	],
+	"swoop_rake": [
+		[0.6, "s", {"p": Vector3(0.0, 0.35, -0.25), "r": Vector3(0.3, 0.0, 0.0), "wg": 0.5, "fl": 0.3}],
+		[0.88, "s", {"p": Vector3(0.0, 0.4, -0.3), "r": Vector3(0.3, 0.0, 0.0), "wg": 0.7, "fl": 0.3, "sh": 0.25}],
+		[0.97, "o", {"p": Vector3(0.0, 0.05, 0.3), "r": Vector3(-0.35, 0.0, 0.0), "wg": 0.1, "fl": 1.1}],
+		[1.0, "o", {"p": Vector3(0.0, 0.0, 0.5), "r": Vector3(-0.1, 0.0, 0.2), "fl": 1.3, "kn": 0.2}],
+		[1.15, "b", {"p": Vector3(0.0, 0.15, 0.55), "r": Vector3(0.2, 0.0, 0.25), "wg": -0.1, "fl": 0.6}],
+		[1.6, "s", {"p": Vector3(0.0, 0.25, 0.2), "r": Vector3(0.1, 0.0, 0.0)}],
+	],
+	"wing_buffet": [
+		[0.6, "s", {"p": Vector3(0.0, 0.15, -0.1), "r": Vector3(0.25, 0.0, 0.0), "wg": 1.0}],
+		[0.88, "s", {"p": Vector3(0.0, 0.18, -0.12), "r": Vector3(0.3, 0.0, 0.0), "wg": 1.2, "sh": 0.25}],
+		[1.0, "o", {"p": Vector3(0.0, 0.05, 0.2), "r": Vector3(-0.2, 0.0, 0.0), "wg": -0.9}],
+		[1.15, "s", {"p": Vector3(0.0, 0.1, 0.15), "r": Vector3(0.1, 0.0, 0.0), "wg": 0.8}],
+		[1.28, "o", {"p": Vector3(0.0, 0.05, 0.25), "r": Vector3(-0.15, 0.0, 0.0), "wg": -0.8}],
+		[1.6, "s", {"p": Vector3(0.0, 0.05, 0.1)}],
+	],
+	"peck": [
+		[0.6, "s", {"hd": Vector3(0.5, 0.0, 0.0), "r": Vector3(0.1, 0.0, 0.0), "p": Vector3(0.0, 0.05, -0.1), "wg": 0.3}],
+		[0.88, "s", {"hd": Vector3(0.55, 0.0, 0.0), "r": Vector3(0.1, 0.0, 0.0), "p": Vector3(0.0, 0.05, -0.1), "wg": 0.3, "sh": 0.3}],
+		[1.0, "o", {"hd": Vector3(-0.6, 0.0, 0.0), "r": Vector3(-0.3, 0.0, 0.0), "p": Vector3(0.0, -0.03, 0.35), "jw": 0.5}],
+		[1.12, "s", {"hd": Vector3(0.2, 0.0, 0.0), "p": Vector3(0.0, 0.0, 0.25)}],
+		[1.22, "o", {"hd": Vector3(-0.55, 0.0, 0.0), "r": Vector3(-0.25, 0.0, 0.0), "p": Vector3(0.0, -0.02, 0.35), "jw": 0.4}],
+		[1.6, "s", {"p": Vector3(0.0, 0.0, 0.1)}],
+	],
+	"cast_roar": [
+		[0.35, "s", {"p": Vector3(0.0, 0.04, -0.1), "r": Vector3(0.18, 0.0, 0.0), "hd": Vector3(0.55, 0.0, 0.0), "jw": 0.9, "sq": 0.05, "kn": -0.2}],
+		[0.75, "s", {"p": Vector3(0.0, 0.05, -0.14), "r": Vector3(0.22, 0.0, 0.0), "hd": Vector3(0.65, 0.0, 0.1), "jw": 1.0, "sh": 0.6, "sq": 0.08, "kn": -0.2}],
+		[0.9, "s", {"p": Vector3(0.0, -0.02, -0.18), "r": Vector3(0.05, 0.0, 0.0), "hd": Vector3(0.2, 0.0, 0.0), "jw": 0.6, "sh": 0.9, "kn": -0.4}],
+		[1.0, "o", {"p": Vector3(0.0, -0.03, 0.25), "r": Vector3(-0.15, 0.0, 0.0), "hd": Vector3(-0.25, 0.0, 0.0), "jw": 1.0, "sq": -0.06}],
+		[1.2, "b", {"p": Vector3(0.0, 0.0, 0.18), "r": Vector3(-0.08, 0.0, 0.0), "hd": Vector3(-0.15, 0.0, 0.0), "jw": 0.5}],
+		[1.6, "s", {"p": Vector3(0.0, 0.0, 0.05), "jw": 0.1}],
+	],
+	"cast_stomp": [
+		[0.45, "s", {"p": Vector3(0.0, 0.2, -0.12), "r": Vector3(0.5, 0.0, 0.0), "hd": Vector3(0.45, 0.0, 0.0), "fl": 1.0, "kn": -0.9, "jw": 0.7, "ar": Vector3(2.4, 0.0, 0.4)}],
+		[0.85, "s", {"p": Vector3(0.0, 0.28, -0.15), "r": Vector3(0.6, 0.0, 0.0), "hd": Vector3(0.55, 0.0, 0.0), "fl": 1.15, "kn": -1.0, "jw": 0.9, "ar": Vector3(2.7, 0.0, 0.4), "sh": 0.6, "sq": 0.06}],
+		[1.0, "o", {"p": Vector3(0.0, -0.12, 0.15), "r": Vector3(-0.2, 0.0, 0.0), "hd": Vector3(-0.3, 0.0, 0.0), "fl": -0.2, "kn": -0.5, "ar": Vector3(0.4, 0.0, 0.4), "sq": -0.16}],
+		[1.2, "b", {"p": Vector3(0.0, -0.06, 0.12), "r": Vector3(-0.12, 0.0, 0.0), "sh": 0.7, "sq": 0.02}],
+		[1.6, "s", {"p": Vector3(0.0, 0.0, 0.05)}],
+	],
+	"cast_quake": [
+		[0.5, "s", {"p": Vector3(0.0, 0.05, 0.0), "r": Vector3(0.15, 0.0, 0.0), "ar": Vector3(2.6, 0.0, 0.3), "fa": -0.7, "hd": Vector3(0.35, 0.0, 0.0), "sq": 0.05}],
+		[0.88, "s", {"p": Vector3(0.0, 0.07, -0.02), "r": Vector3(0.2, 0.0, 0.0), "ar": Vector3(2.9, 0.0, 0.25), "fa": -0.8, "hd": Vector3(0.35, 0.0, 0.0), "sh": 0.8, "sq": 0.08}],
+		[1.0, "o", {"p": Vector3(0.0, -0.18, 0.1), "r": Vector3(-0.4, 0.0, 0.0), "ar": Vector3(0.2, 0.0, 0.5), "fa": -0.2, "kn": -0.8, "hd": Vector3(-0.25, 0.0, 0.0), "sq": -0.15}],
+		[1.25, "b", {"p": Vector3(0.0, -0.15, 0.1), "r": Vector3(-0.35, 0.0, 0.0), "ar": Vector3(0.25, 0.0, 0.5), "kn": -0.7, "sh": 0.6}],
+		[1.7, "s", {"p": Vector3(0.0, 0.0, 0.03)}],
+	],
+	"cast_hands": [
+		[0.45, "s", {"p": Vector3(0.0, 0.02, -0.06), "r": Vector3(0.1, 0.0, 0.0), "ar": Vector3(1.0, 0.0, -0.15), "fa": -1.3, "hd": Vector3(0.1, 0.0, 0.0)}],
+		[0.85, "s", {"p": Vector3(0.0, 0.03, -0.1), "r": Vector3(0.14, 0.0, 0.0), "ar": Vector3(0.8, 0.0, -0.2), "fa": -1.5, "hd": Vector3(0.1, 0.0, 0.0), "sh": 0.6, "sq": 0.04}],
+		[1.0, "o", {"p": Vector3(0.0, -0.02, 0.2), "r": Vector3(-0.12, 0.0, 0.0), "ar": Vector3(1.55, 0.0, 0.05), "fl": 0.35, "hl": -0.25}],
+		[1.15, "b", {"p": Vector3(0.0, 0.0, 0.16), "r": Vector3(-0.08, 0.0, 0.0), "ar": Vector3(1.45, 0.0, 0.05), "fl": 0.3, "hl": -0.2}],
+		[1.6, "s", {"ar": Vector3(0.5, 0.0, 0.0)}],
+	],
+	"cast_sky": [
+		[0.5, "s", {"a0": Vector3(2.9, 0.0, 0.1), "a1": Vector3(0.6, 0.0, 0.3), "hd": Vector3(0.6, 0.0, 0.0), "r": Vector3(0.15, 0.0, 0.0), "p": Vector3(0.0, 0.03, 0.0)}],
+		[0.88, "s", {"a0": Vector3(3.0, 0.0, 0.05), "a1": Vector3(0.6, 0.0, 0.3), "hd": Vector3(0.65, 0.0, 0.0), "r": Vector3(0.18, 0.0, 0.0), "p": Vector3(0.0, 0.03, 0.0), "sh": 0.5, "sq": 0.04}],
+		[1.0, "o", {"a0": Vector3(1.2, 0.1, 0.0), "hd": Vector3(-0.1, 0.0, 0.0), "r": Vector3(-0.15, 0.0, 0.0), "p": Vector3(0.0, -0.03, 0.15), "fl": 0.3}],
+		[1.2, "b", {"a0": Vector3(1.05, 0.1, 0.0), "r": Vector3(-0.1, 0.0, 0.0), "p": Vector3(0.0, -0.02, 0.12), "fl": 0.25}],
+		[1.65, "s", {"a0": Vector3(0.3, 0.0, 0.0)}],
+	],
+	"blade_sky": [
+		[0.5, "s", {"a0": Vector3(3.3, 0.07, -3.02), "a1": Vector3(0.6, 0.0, 0.3), "hd": Vector3(0.6, 0.0, 0.0), "r": Vector3(0.15, 0.0, 0.0), "p": Vector3(0.0, 0.03, 0.0), "fa": 0.115}],
+		[0.88, "s", {"a0": Vector3(3.3, 0.085, -3.01), "a1": Vector3(0.6, 0.0, 0.3), "hd": Vector3(0.65, 0.0, 0.0), "r": Vector3(0.18, 0.0, 0.0), "p": Vector3(0.0, 0.03, 0.0), "sh": 0.5, "sq": 0.04, "fa": 0.115}],
+		[1.0, "o", {"a0": Vector3(2.66, -0.68, 1.875), "hd": Vector3(-0.1, 0.0, 0.0), "r": Vector3(-0.15, 0.0, 0.0), "p": Vector3(0.0, -0.03, 0.15), "fl": 0.3, "fa": 0.29}],
+		[1.2, "b", {"a0": Vector3(0.06, 0.265, 0.51), "r": Vector3(-0.1, 0.0, 0.0), "p": Vector3(0.0, -0.02, 0.12), "fl": 0.25, "fa": -1.975}],
+		[1.65, "s", {"a0": Vector3(-0.055, 0.185, 0.075), "fa": -0.5}],
+	],
+	"thorn_sky": [
+		[0.5, "s", {"a0": Vector3(2.37, -0.145, 0.1), "a1": Vector3(0.6, 0.0, 0.3), "hd": Vector3(0.6, 0.0, 0.0), "r": Vector3(0.15, 0.0, 0.0), "p": Vector3(0.0, 0.03, 0.0), "fa": -1.235}],
+		[0.88, "s", {"a0": Vector3(2.445, -0.265, 0.05), "a1": Vector3(0.6, 0.0, 0.3), "hd": Vector3(0.65, 0.0, 0.0), "r": Vector3(0.18, 0.0, 0.0), "p": Vector3(0.0, 0.03, 0.0), "sh": 0.5, "sq": 0.04, "fa": -1.355}],
+		[1.0, "o", {"a0": Vector3(0.03, 0.085, 0.73), "hd": Vector3(-0.1, 0.0, 0.0), "r": Vector3(-0.15, 0.0, 0.0), "p": Vector3(0.0, -0.03, 0.15), "fl": 0.3, "fa": -0.125}],
+		[1.2, "b", {"a0": Vector3(-0.185, -0.005, -0.26), "r": Vector3(-0.1, 0.0, 0.0), "p": Vector3(0.0, -0.02, 0.12), "fl": 0.25, "fa": -0.06}],
+		[1.65, "s", {"a0": Vector3(-0.23, 0.105, 0.66), "fa": -0.18}],
+	],
+	"cast_float": [
+		[0.5, "s", {"p": Vector3(0.0, 0.2, -0.05), "sp": 0.5, "sq": 0.06, "ar": Vector3(1.6, 0.0, 1.0)}],
+		[0.88, "s", {"p": Vector3(0.0, 0.28, -0.08), "sp": 1.0, "sq": 0.1, "sh": 0.5, "ar": Vector3(2.2, 0.0, 0.8)}],
+		[1.0, "o", {"p": Vector3(0.0, 0.1, 0.2), "sp": 1.0, "r": Vector3(-0.25, 0.0, 0.0), "sq": -0.08, "ar": Vector3(1.5, 0.0, 0.2)}],
+		[1.2, "b", {"p": Vector3(0.0, 0.12, 0.15), "sp": 1.0, "r": Vector3(-0.12, 0.0, 0.0), "ar": Vector3(1.3, 0.0, 0.2)}],
+		[1.7, "s", {"sp": 1.0}],
+		[2.0, "s", {"sp": 1.0}],
+	],
+	"cast_wing": [
+		[0.5, "s", {"p": Vector3(0.0, 0.25, -0.1), "r": Vector3(0.3, 0.0, 0.0), "wg": 1.2, "hd": Vector3(0.3, 0.0, 0.0), "jw": 0.6}],
+		[0.88, "s", {"p": Vector3(0.0, 0.3, -0.14), "r": Vector3(0.35, 0.0, 0.0), "wg": 1.35, "hd": Vector3(0.3, 0.0, 0.0), "jw": 0.8, "sh": 0.4}],
+		[1.0, "o", {"p": Vector3(0.0, 0.12, 0.1), "r": Vector3(-0.3, 0.0, 0.0), "wg": -1.0, "hd": Vector3(-0.25, 0.0, 0.0), "jw": 1.0}],
+		[1.15, "b", {"p": Vector3(0.0, 0.12, 0.05), "r": Vector3(-0.1, 0.0, 0.0), "wg": -0.4}],
+		[1.6, "s", {"p": Vector3(0.0, 0.06, 0.0)}],
+	],
+	"cast_rear": [
+		[0.5, "s", {"p": Vector3(0.0, 0.1, -0.06), "r": Vector3(0.4, 0.0, 0.0), "fl": 1.0, "fs": 0.4, "pn": 0.6, "kn": -0.4}],
+		[0.88, "s", {"p": Vector3(0.0, 0.13, -0.08), "r": Vector3(0.48, 0.0, 0.0), "fl": 1.2, "fs": 0.5, "pn": 0.8, "kn": -0.4, "sh": 0.7}],
+		[1.0, "o", {"p": Vector3(0.0, -0.05, 0.2), "r": Vector3(-0.15, 0.0, 0.0), "fl": 0.2, "pn": -0.1, "sq": -0.08}],
+		[1.15, "b", {"p": Vector3(0.0, 0.0, 0.15), "r": Vector3(-0.06, 0.0, 0.0)}],
+		[1.6, "s", {}],
+	],
+	"shield_bash": [
+		[0.6, "s", {"p": Vector3(0.0, -0.05, -0.12), "r": Vector3(0.05, -0.5, 0.0), "a1": Vector3(1.0, 0.4, 0.2), "a0": Vector3(0.4, 0.0, 0.3), "kn": -0.4, "hl": 0.3, "hd": Vector3(0.0, 0.4, 0.0)}],
+		[0.88, "s", {"p": Vector3(0.0, -0.05, -0.12), "r": Vector3(0.05, -0.6, 0.0), "a1": Vector3(1.0, 0.5, 0.2), "a0": Vector3(0.4, 0.0, 0.3), "kn": -0.5, "hl": 0.3, "hd": Vector3(0.0, 0.4, 0.0), "sh": 0.35}],
+		[1.0, "o", {"p": Vector3(0.0, -0.03, 0.55), "r": Vector3(-0.15, -0.2, 0.0), "a1": Vector3(1.5, -0.2, 0.0), "a0": Vector3(0.4, 0.0, 0.3), "fl": 0.5, "hl": -0.4, "kn": -0.2}],
+		[1.08, "o", {"p": Vector3(0.0, -0.05, 0.5), "r": Vector3(-0.12, -0.15, 0.0), "a1": Vector3(1.5, -0.2, 0.0), "sq": -0.08}],
+		[1.3, "b", {"p": Vector3(0.0, 0.0, 0.35), "a1": Vector3(1.2, 0.0, 0.0)}],
+		[1.65, "s", {"p": Vector3(0.0, 0.0, 0.1)}],
+	],
+	"greatsword_thrust": [
+		[0.6, "s", {"p": Vector3(0.0, -0.05, -0.15), "r": Vector3(0.05, 0.4, 0.0), "a0": Vector3(-1.3, -0.155, -0.48), "fa": 0.6, "hl": 0.35, "kn": -0.4, "hd": Vector3(0.0, -0.3, 0.0)}],
+		[0.88, "s", {"p": Vector3(0.0, -0.06, -0.18), "r": Vector3(0.06, 0.45, 0.0), "a0": Vector3(-1.56, -0.22, -0.38), "fa": 0.6, "hl": 0.35, "kn": -0.45, "hd": Vector3(0.0, -0.3, 0.0), "sh": 0.3}],
+		[1.0, "o", {"p": Vector3(0.0, -0.04, 0.55), "r": Vector3(-0.12, -0.2, 0.0), "a0": Vector3(0.915, 0.275, -0.25), "fa": -1.315, "fl": 0.6, "hl": -0.45, "kn": -0.3}],
+		[1.1, "b", {"p": Vector3(0.0, -0.03, 0.52), "r": Vector3(-0.1, -0.2, 0.0), "a0": Vector3(0.945, 0.26, -0.25), "fl": 0.55, "hl": -0.4, "fa": -1.385}],
+		[1.6, "s", {"p": Vector3(0.0, 0.0, 0.15), "a0": Vector3(0.135, -0.72, -0.485), "fa": -1.075}],
+	],
+	"overhead_cut": [
+		[0.6, "s", {"p": Vector3(0.0, 0.02, -0.1), "r": Vector3(0.15, 0.1, 0.0), "a0": Vector3(1.605, 0.125, 0.385), "fa": -1.42, "hl": 0.25, "hd": Vector3(0.2, 0.0, 0.0)}],
+		[0.88, "s", {"p": Vector3(0.0, 0.03, -0.12), "r": Vector3(0.2, 0.12, 0.0), "a0": Vector3(1.795, -0.28, 0.13), "fa": -1.62, "hl": 0.25, "hd": Vector3(0.2, 0.0, 0.0), "sh": 0.3}],
+		[0.95, "i", {"p": Vector3(0.0, -0.02, 0.15), "r": Vector3(0.0, 0.05, 0.0), "a0": Vector3(0.785, -0.075, 0.275), "fa": -1.5, "fl": 0.25, "hl": 0.0, "hd": Vector3(0.05, 0.0, 0.0)}],
+		[1.0, "o", {"p": Vector3(0.0, -0.08, 0.4), "r": Vector3(-0.3, 0.0, 0.0), "a0": Vector3(3.3, -1.095, 1.08), "fa": -0.215, "fl": 0.55, "hl": -0.4, "kn": -0.4, "hd": Vector3(-0.2, 0.0, 0.0)}],
+		[1.12, "b", {"p": Vector3(0.0, -0.07, 0.38), "r": Vector3(-0.28, 0.0, 0.0), "a0": Vector3(2.38, 0.33, -0.12), "fl": 0.5, "hl": -0.35, "kn": -0.35, "fa": 0.6}],
+		[1.6, "s", {"p": Vector3(0.0, 0.0, 0.15), "a0": Vector3(0.015, 0.215, 0.12), "fa": -0.48}],
+	],
+	"sword_sweep": [
+		[0.6, "s", {"p": Vector3(0.0, -0.04, -0.05), "r": Vector3(0.0, 0.6, 0.05), "a0": Vector3(-0.675, -2.9, 0.81), "fa": 0.425, "hd": Vector3(0.0, -0.4, 0.0), "hl": 0.25, "kn": -0.3}],
+		[0.88, "s", {"p": Vector3(0.0, -0.04, -0.05), "r": Vector3(0.0, 0.7, 0.05), "a0": Vector3(-0.45, -2.935, 0.65), "fa": 0.185, "hd": Vector3(0.0, -0.4, 0.0), "hl": 0.25, "kn": -0.3, "sh": 0.3}],
+		[0.95, "i", {"p": Vector3(0.0, -0.05, 0.12), "r": Vector3(-0.04, 0.2, 0.0), "a0": Vector3(-0.935, -1.39, 0.8), "fa": 0.6, "hd": Vector3(0.0, -0.1, 0.0), "fl": 0.2, "kn": -0.32}],
+		[1.0, "o", {"p": Vector3(0.0, -0.05, 0.3), "r": Vector3(-0.08, -0.45, -0.04), "a0": Vector3(-0.065, 0.7, 0.5), "fa": -0.335, "fl": 0.4, "kn": -0.35, "hd": Vector3(0.0, 0.2, 0.0)}],
+		[1.12, "b", {"p": Vector3(0.0, -0.04, 0.28), "r": Vector3(-0.06, -0.7, -0.05), "a0": Vector3(0.28, 2.085, 0.665), "fl": 0.35, "kn": -0.3, "fa": -0.835}],
+		[1.6, "s", {"r": Vector3(0.0, -0.15, 0.0), "a0": Vector3(-0.12, 0.2, 0.325), "fa": -0.335}],
+	],
+	"maul_sweep": [
+		[0.6, "s", {"p": Vector3(0.0, -0.04, -0.05), "r": Vector3(0.0, 0.6, 0.05), "a0": Vector3(0.655, -2.435, 1.315), "fa": 0.195, "hd": Vector3(0.0, -0.4, 0.0), "hl": 0.25, "kn": -0.35}],
+		[0.88, "s", {"p": Vector3(0.0, -0.04, -0.05), "r": Vector3(0.0, 0.72, 0.06), "a0": Vector3(0.945, -2.41, 1.35), "fa": -0.435, "hd": Vector3(0.0, -0.4, 0.0), "hl": 0.25, "kn": -0.35, "sh": 0.35}],
+		[0.95, "i", {"p": Vector3(0.0, -0.05, 0.12), "r": Vector3(-0.05, 0.2, 0.0), "a0": Vector3(0.375, -1.165, 0.715), "fa": 0.6, "hd": Vector3(0.0, -0.1, 0.0), "fl": 0.2, "kn": -0.37}],
+		[1.0, "o", {"p": Vector3(0.0, -0.06, 0.3), "r": Vector3(-0.1, -0.5, -0.05), "a0": Vector3(0.73, 0.0, 0.0), "fa": -0.455, "fl": 0.4, "kn": -0.4, "hd": Vector3(0.0, 0.2, 0.0)}],
+		[1.15, "b", {"p": Vector3(0.0, -0.05, 0.28), "r": Vector3(-0.08, -0.75, -0.06), "a0": Vector3(0.66, 0.965, 0.0), "fl": 0.35, "kn": -0.35, "fa": -0.51}],
+		[1.65, "s", {"r": Vector3(0.0, -0.15, 0.0), "a0": Vector3(0.505, 0.045, 0.09), "fa": -0.39}],
+	],
+	"club_smash": [
+		[0.6, "s", {"p": Vector3(0.0, 0.04, -0.08), "r": Vector3(0.18, -0.25, 0.0), "a1": Vector3(1.945, -0.38, 0.155), "fa": 0.6, "hl": 0.25, "hd": Vector3(0.25, 0.0, 0.0)}],
+		[0.88, "s", {"p": Vector3(0.0, 0.05, -0.1), "r": Vector3(0.22, -0.3, 0.0), "a1": Vector3(1.89, -0.46, 0.17), "fa": 0.6, "hl": 0.25, "hd": Vector3(0.25, 0.0, 0.0), "sh": 0.4}],
+		[0.95, "i", {"p": Vector3(0.0, -0.02, 0.12), "r": Vector3(0.0, -0.05, 0.0), "a1": Vector3(3.3, 0.045, -0.285), "fa": -2.08, "fl": 0.25, "hl": 0.0, "kn": -0.25, "hd": Vector3(0.05, 0.0, 0.0)}],
+		[1.0, "o", {"p": Vector3(0.0, -0.12, 0.3), "r": Vector3(-0.32, 0.15, 0.0), "a1": Vector3(0.04, 0.15, -0.09), "fa": 0.6, "fl": 0.5, "hl": -0.35, "kn": -0.5, "hd": Vector3(-0.2, 0.0, 0.0), "sq": -0.08}],
+		[1.18, "b", {"p": Vector3(0.0, -0.1, 0.28), "r": Vector3(-0.28, 0.15, 0.0), "a1": Vector3(-0.12, 0.155, 0.0), "fl": 0.45, "hl": -0.3, "kn": -0.45, "sh": 0.45, "fa": 0.6}],
+		[1.65, "s", {"p": Vector3(0.0, 0.0, 0.1), "a1": Vector3(-0.015, -0.075, 0.0), "fa": 0.0}],
+	],
 }
 
+## Each species' signature attack (the first of its VARIANTS).
 const SPECIES = {
 	"rootling_sentinel": "root_whip",
 	"moss_guardian": "double_slam",
@@ -586,18 +831,193 @@ const SPECIES = {
 	"chest_mimic": "chomp_hop",
 }
 
+## Every attack a species can choose from: [style, kind]. Kinds: melee, charge, ranged
+## (its own projectile), and magic - bolt, volley, strike, nova (see enemy_magic.gd).
+const VARIANTS = {
+	"rootling_sentinel": [["root_whip", "melee"], ["backhand", "melee"], ["cast_sky", "strike"]],
+	"moss_guardian": [["double_slam", "melee"], ["backhand", "melee"], ["cast_quake", "strike"]],
+	"glass_skitter": [["scissor", "melee"], ["leg_jab", "melee"], ["cast_rear", "volley"]],
+	"thorn_wolf": [["pounce", "melee"], ["bite_lunge", "melee"], ["cast_roar", "volley"]],
+	"cinder_wisp": [["ember_toss", "ranged"], ["spin_lash", "melee"], ["cast_float", "strike"]],
+	"frost_brute": [["frost_breath", "melee"], ["club_smash", "melee"], ["cast_quake", "nova"]],
+	"wild_boar": [["hoof_scrape", "charge"], ["bite_lunge", "melee"]],
+	"cliffwarden": [["boulder_sweep", "melee"], ["ground_pound", "melee"], ["cast_quake", "strike"]],
+	"stonejaw_wyrm": [["burrow_surge", "charge"], ["tail_whip", "melee"], ["cast_roar", "strike"]],
+	"fudge_golem": [["sticky_slam", "melee"], ["ground_pound", "melee"], ["shoulder_bash", "melee"]],
+	"cocoa_knight": [["diagonal_cut", "melee"], ["shield_bash", "melee"], ["greatsword_thrust", "melee"]],
+	"wrapper_mimic": [["twist_snap", "melee"], ["body_slam", "melee"]],
+	"chocobar_croc": [["death_roll", "melee"], ["tail_whip", "melee"]],
+	"pretzel_crawler": [["sting_arc", "melee"], ["pincer_snap", "melee"]],
+	"cola_sloshback": [["spit_spray", "ranged"], ["bite_lunge", "melee"], ["cast_roar", "nova"]],
+	"sugarspike_wasp": [["sting_volley", "ranged"], ["swoop_rake", "melee"]],
+	"grand_confectioner": [["whisk_flurry", "melee"], ["ground_pound", "melee"], ["cast_hands", "volley"]],
+	"windwhistle_stalker": [["low_lunge", "melee"], ["swipe_paw", "melee"], ["cast_roar", "volley"]],
+	"thistle_jackal": [["feint", "melee"], ["bite_lunge", "melee"], ["cast_roar", "volley"]],
+	"grassland_colossus": [["stomp_quake", "melee"], ["backhand", "melee"], ["cast_quake", "nova"]],
+	"kiteclaw_raptor": [["talon_dive", "melee"], ["peck", "melee"], ["cast_wing", "volley"]],
+	"storm_bison": [["gore", "melee"], ["trample", "melee"], ["cast_stomp", "strike"]],
+	"thunder_rhino": [["horn_ram", "melee"], ["trample", "melee"], ["cast_stomp", "nova"]],
+	"stormcloud_muskox": [["headbutt", "melee"], ["trample", "melee"], ["cast_roar", "strike"]],
+	"stormfrill": [["frill_stomp", "melee"], ["bite_lunge", "melee"], ["cast_roar", "volley"]],
+	"thunderclub": [["tail_club", "melee"], ["trample", "melee"], ["cast_stomp", "nova"]],
+	"stormhorn_matriarch": [["rearing_quake", "melee"], ["gore", "melee"], ["cast_stomp", "strike"]],
+	"dune_maw": [["erupt", "melee"], ["bite_lunge", "melee"], ["cast_roar", "strike"]],
+	"pit_antlion": [["pit_burst", "melee"], ["pincer_snap", "melee"], ["cast_rear", "volley"]],
+	"dune_monitor": [["weave_bite", "melee"], ["tail_whip", "melee"]],
+	"sunken_sentinel": [["spear_throw", "ranged"], ["spear_jab", "melee"], ["cast_sky", "strike"]],
+	"pharaoh_guardian": [["staff_cast", "ranged"], ["backhand", "melee"], ["cast_sky", "strike"]],
+	"lion_warden": [["javelin_twirl", "ranged"], ["backhand", "melee"], ["cast_quake", "nova"]],
+	"sandwraith": [["condense_burst", "ranged"], ["spin_lash", "melee"], ["cast_float", "strike"]],
+	"dust_devil": [["whirl", "ranged"], ["ram", "melee"], ["cast_float", "nova"]],
+	"linen_revenant": [["wrap_lash", "ranged"], ["backhand", "melee"], ["cast_sky", "strike"]],
+	"obelisk_scorpion": [["pincer_sting", "melee"], ["pincer_snap", "melee"]],
+	"glass_anubid": [["beam_channel", "ranged"], ["backhand", "melee"], ["cast_sky", "strike"]],
+	"riftback": [["shell_ram", "melee"], ["bite_lunge", "melee"], ["cast_roar", "nova"]],
+	"volcano_tortoise": [["shell_slam", "melee"], ["bite_lunge", "melee"], ["cast_roar", "strike"]],
+	"furnace_hound": [["flame_rush", "charge"], ["bite_lunge", "melee"], ["cast_roar", "volley"]],
+	"cerberus": [["rear_snap", "charge"], ["swipe_paw", "melee"], ["cast_roar", "bolt"]],
+	"bone_hound": [["rattle_rush", "charge"], ["bite_lunge", "melee"], ["cast_roar", "bolt"]],
+	"slag_crawler": [["vent_blast", "melee"], ["leg_jab", "melee"], ["cast_rear", "nova"]],
+	"ash_harpy": [["wing_gust", "melee"], ["swoop_rake", "melee"], ["cast_wing", "volley"]],
+	"cinder_vulture": [["beak_dive", "melee"], ["peck", "melee"], ["cast_wing", "bolt"]],
+	"root_reaper": [["scythe_reap", "melee"], ["backhand", "melee"], ["cast_sky", "strike"]],
+	"grave_mandrake": [["shriek_push", "melee"], ["backhand", "melee"], ["cast_quake", "nova"]],
+	"bog_wight": [["grasp_drag", "melee"], ["backhand", "melee"], ["cast_sky", "strike"]],
+	"wraithhart": [["antler_sweep", "melee"], ["trample", "melee"], ["cast_roar", "volley"]],
+	"hollow_hound": [["howl_rush", "charge"], ["bite_lunge", "melee"], ["cast_roar", "bolt"]],
+	"shadow_wolf": [["shadow_creep", "charge"], ["swipe_paw", "melee"], ["cast_roar", "strike"]],
+	"grave_creeper": [["unfold_slam", "melee"], ["leg_jab", "melee"]],
+	"grave_mantis": [["raptorial", "melee"], ["body_slam", "melee"]],
+	"deathshead_moth": [["fold_drop", "melee"], ["wing_buffet", "melee"], ["cast_wing", "volley"]],
+	"ghost_moon_moth": [["dust_spiral", "melee"], ["wing_buffet", "melee"], ["cast_wing", "strike"]],
+	"thorn_widow": [["web_leap", "melee"], ["leg_jab", "melee"], ["cast_rear", "volley"]],
+	"spiny_orbweaver": [["fang_rear", "melee"], ["leg_jab", "melee"]],
+	"mourning_knight": [["rising_slash", "melee"], ["overhead_cut", "melee"], ["blade_sky", "strike"]],
+	"pale_watcher": [["gaze", "ranged"], ["ram", "melee"], ["cast_float", "strike"]],
+	"blackthorn_regent": [["royal_cleave", "melee"], ["sword_sweep", "melee"], ["thorn_sky", "strike"]],
+	"shard_sentinel": [["hammer_quake", "melee"], ["maul_sweep", "melee"], ["cast_quake", "nova"]],
+	"prismstalker": [["refract", "melee"], ["swipe_paw", "melee"], ["cast_roar", "volley"]],
+	"geode_mimic": [["geode_crush", "melee"], ["body_slam", "melee"], ["cast_roar", "volley"]],
+	"celestine_boxcrab": [["claw_hammer", "melee"], ["pincer_snap", "melee"], ["cast_rear", "strike"]],
+	"thunderegg_crab": [["side_scuttle", "melee"], ["pincer_snap", "melee"], ["cast_rear", "nova"]],
+	"resonance_wyrm": [["cobra_strike", "melee"], ["tail_whip", "melee"], ["cast_roar", "nova"]],
+	"glasswing_reaver": [["edge_pass", "melee"], ["swoop_rake", "melee"], ["cast_wing", "volley"]],
+	"aurora_custodian": [["aurora_bow", "ranged"], ["ram", "melee"], ["cast_float", "strike"]],
+	"chest_mimic": [["chomp_hop", "melee"], ["body_slam", "melee"]],
+}
+
+## Weapon moves solved for one rig (tools/solve_swings.gd): their a0/a1 mean the arm with
+## that index. Everywhere else a0 is the right arm and a1 the left, whatever the rig.
+const RIG_ARMS := ["blade_sky", "club_smash", "diagonal_cut", "greatsword_thrust", "maul_sweep", "overhead_cut", "rising_slash", "royal_cleave", "sword_sweep", "thorn_sky", "shield_bash"]
+
+## The element each themed enemy's magic takes.
+const ELEMENTS = {
+	"rootling_sentinel": "nature",
+	"moss_guardian": "nature",
+	"glass_skitter": "crystal",
+	"thorn_wolf": "nature",
+	"cinder_wisp": "fire",
+	"frost_brute": "ice",
+	"cliffwarden": "earth",
+	"stonejaw_wyrm": "earth",
+	"cola_sloshback": "fizz",
+	"grand_confectioner": "sugar",
+	"windwhistle_stalker": "wind",
+	"thistle_jackal": "nature",
+	"grassland_colossus": "earth",
+	"kiteclaw_raptor": "wind",
+	"storm_bison": "lightning",
+	"thunder_rhino": "lightning",
+	"stormcloud_muskox": "lightning",
+	"stormfrill": "lightning",
+	"thunderclub": "lightning",
+	"stormhorn_matriarch": "lightning",
+	"dune_maw": "sand",
+	"pit_antlion": "sand",
+	"sunken_sentinel": "light",
+	"pharaoh_guardian": "light",
+	"lion_warden": "sand",
+	"sandwraith": "sand",
+	"dust_devil": "wind",
+	"linen_revenant": "shadow",
+	"glass_anubid": "light",
+	"riftback": "fire",
+	"volcano_tortoise": "fire",
+	"furnace_hound": "fire",
+	"cerberus": "fire",
+	"bone_hound": "shadow",
+	"slag_crawler": "fire",
+	"ash_harpy": "fire",
+	"cinder_vulture": "fire",
+	"root_reaper": "nature",
+	"grave_mandrake": "sound",
+	"bog_wight": "shadow",
+	"wraithhart": "shadow",
+	"hollow_hound": "shadow",
+	"shadow_wolf": "shadow",
+	"deathshead_moth": "shadow",
+	"ghost_moon_moth": "light",
+	"thorn_widow": "nature",
+	"mourning_knight": "shadow",
+	"pale_watcher": "light",
+	"blackthorn_regent": "nature",
+	"shard_sentinel": "crystal",
+	"prismstalker": "crystal",
+	"geode_mimic": "crystal",
+	"celestine_boxcrab": "crystal",
+	"thunderegg_crab": "lightning",
+	"resonance_wyrm": "sound",
+	"glasswing_reaver": "crystal",
+	"aurora_custodian": "light",
+}
+
 const VEC_KEYS := ["p", "r", "hd", "hp", "ar", "a0", "a1", "tl"]
 const OSC_KEYS := ["fo", "ho", "to", "jo", "ao", "aw"]
+const MAGIC_KINDS := ["bolt", "volley", "strike", "nova"]
 static var _cache: Dictionary = {}
+## Replacement key lists by style (tools/solve_swings.gd tunes weapon swings through this).
+static var overrides: Dictionary = {}
 
 static func has(species: String) -> bool:
 	return SPECIES.has(species)
+
+static func element(species: String) -> String:
+	return ELEMENTS.get(species, "")
+
+## The style this actor is playing: the attack it chose, else its signature move.
+static func style_of(actor) -> String:
+	var chosen: String = str(actor.get("attack_style")) if actor.get("attack_style") != null else ""
+	if chosen.is_empty() and actor.has_meta("attack_style"): chosen = str(actor.get_meta("attack_style"))
+	if not chosen.is_empty() and (STYLES.has(chosen) or overrides.has(chosen)): return chosen
+	return SPECIES.get(actor.species_id, "")
+
+## The attacks open to an actor, with the distances each is used at.
+static func options(actor) -> Array:
+	var rows: Array = VARIANTS.get(actor.species_id, [])
+	var out: Array = []
+	var reach := float(actor.profile.reach)
+	var close := minf(reach, 2.3 + float(actor.profile.radius) * 0.4)
+	for row in rows:
+		var kind: String = row[1]
+		var entry := {"style": row[0], "kind": kind, "min": 0.0, "max": reach, "reach": reach, "windup": 1.0}
+		match kind:
+			"melee":
+				# A melee move on a charger or a shooter is its answer to being crowded.
+				var primary: String = rows[0][1]
+				entry.max = close if primary in ["charge", "ranged"] else reach
+				entry.reach = entry.max
+			"charge": entry.min = 3.0
+			"bolt", "volley": entry.min = 3.5; entry.max = 11.0; entry.windup = 1.3
+			"strike": entry.min = 3.0; entry.max = 12.0; entry.windup = 1.35
+			"nova": entry.min = 0.0; entry.max = 3.2; entry.reach = 3.4; entry.windup = 1.25
+		out.append(entry)
+	return out
 
 ## Keys of a style with a neutral pose added at both ends.
 static func _keys(style: String) -> Array:
 	if _cache.has(style): return _cache[style]
 	var keys: Array = [[0.0, "s", {}]]
-	keys.append_array(STYLES[style])
+	keys.append_array(overrides.get(style, STYLES.get(style, [])))
 	if float(keys[-1][0]) < 2.0: keys.append([2.0, "s", {}])
 	_cache[style] = keys
 	return keys
@@ -661,14 +1081,16 @@ static func _add_rot(node: Node3D, offset: Vector3) -> void:
 ## Where the attack is on its timeline, or -1 when the creature is not attacking.
 static func timeline(actor, contact: bool) -> float:
 	if contact: return 1.0
-	if actor.windup > 0.0: return clampf(1.0 - actor.windup / float(actor.profile.windup), 0.0, 1.0)
+	var total := float(actor.get("windup_total")) if actor.get("windup_total") != null else 0.0
+	if total <= 0.0: total = float(actor.profile.windup)
+	if actor.windup > 0.0: return clampf(1.0 - actor.windup / total, 0.0, 1.0)
 	if actor.charge_time > 0.0: return 1.0
 	if actor.recovery > 0.0: return 1.0 + (1.0 - clampf(actor.recovery / float(actor.profile.recovery), 0.0, 1.0))
 	return -1.0
 
 ## Lays the attack over the pose the gait and idle code already set this frame.
 static func apply(actor, rig: Dictionary, dt: float, contact: bool) -> void:
-	var style: String = SPECIES.get(actor.species_id, "")
+	var style := style_of(actor)
 	if style.is_empty(): return
 	var model: Node3D = actor.model
 	var t := timeline(actor, contact)
@@ -734,15 +1156,32 @@ static func _head_offset(actor, offset: Vector3) -> void:
 	var size := clampf(float(actor.profile.height), 0.8, 5.0) * 0.5
 	head.position = head.get_meta("choreo_head_rest") + Vector3(offset.x, offset.y, -offset.z) * size
 
+## Which side of the body each arm is on (+1 right, -1 left), read once from the rig.
+static func _arm_sides(actor) -> Array:
+	var model: Node3D = actor.model
+	if model.has_meta("choreo_arm_sides"): return model.get_meta("choreo_arm_sides")
+	var sides: Array = []
+	var to_model: Transform3D = model.global_transform.affine_inverse()
+	for i in actor.arms.size():
+		var x: float = (to_model * actor.arms[i].global_position).x
+		sides.append(1.0 if x > 0.0 else -1.0 if x < 0.0 else (-1.0 if i % 2 == 0 else 1.0))
+	model.set_meta("choreo_arm_sides", sides)
+	return sides
+
 static func _arms(actor, pose: Dictionary, clock: float) -> void:
 	var both: Vector3 = pose.get("ar", Vector3.ZERO)
 	var fore := float(pose.get("fa", 0.0))
+	var by_index: bool = style_of(actor) in RIG_ARMS
+	var sides := _arm_sides(actor)
+	var single: bool = actor.arms.size() == 1
 	for i in actor.arms.size():
-		var side := -1.0 if i % 2 == 0 else 1.0
+		var side: float = sides[i]
+		# ar: x raises forward, y turns inward (across the body), z spreads outward.
 		var offset := Vector3(both.x, both.y * side, both.z * side)
-		offset += pose.get("a0" if i % 2 == 0 else "a1", Vector3.ZERO)
-		offset.x += _osc(pose, "ao", clock, 0.0 if i % 2 == 0 else PI)
-		if i == 0: offset.y += _osc(pose, "aw", clock)
+		var lead: bool = (i % 2 == 0) if by_index else (single or side > 0.0)
+		offset += pose.get("a0" if lead else "a1", Vector3.ZERO) * (Vector3.ONE if by_index or side > 0.0 or single else Vector3(1, -1, -1))
+		offset.x += _osc(pose, "ao", clock, 0.0 if lead else PI)
+		if lead: offset.y += _osc(pose, "aw", clock)
 		_add_rot(actor.arms[i], offset)
 		if i < actor.forearms.size() and fore != 0.0: actor.forearms[i].rotation.x += fore
 
@@ -759,6 +1198,7 @@ static func _legs(actor, rig: Dictionary, pose: Dictionary, clock: float) -> voi
 		var leading: bool = i == 0 if biped else i < 2
 		var swing := front if leading or (feet.size() == 2 and not biped) else hind
 		var paw := _osc(pose, "fo", clock, float(i) * PI) * (1.0 if i == 0 else 0.35)
+		if i == 0: paw += float(pose.get("f0", 0.0))
 		_add_rot(feet[i], Vector3(swing + paw, 0, side * spread if leading else 0.0))
 		if i < knees.size():
 			var knee := bend + (float(pose.get("k0", 0.0)) if i == 0 else 0.0)

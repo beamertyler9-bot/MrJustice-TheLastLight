@@ -6,6 +6,8 @@ const EnemyModels = preload("res://scripts/enemy_models.gd")
 const CreatureCatalog = preload("res://scripts/creature_catalog.gd")
 const Difficulty = preload("res://scripts/enemy_difficulty.gd")
 const Feel = preload("res://scripts/combat_feel.gd")
+const Choreo = preload("res://scripts/enemy_attack_choreo.gd")
+const Magic = preload("res://scripts/enemy_magic.gd")
 const HURT_DURATION := 0.3
 const WINDUP_TIME: float = 0.65
 const RECOVERY_TIME: float = 0.52
@@ -29,6 +31,15 @@ var health: int = int(profile.hp)
 var clock: float = 0.0
 var cooldown: float = 0.0
 var windup: float = 0.0
+## The attack in progress: its choreography, kind (melee, charge, ranged, or a spell - see
+## enemy_magic.gd), how far it reaches, and the wind-up it started with.
+var attack_style := ""
+var attack_mode := "melee"
+var attack_reach := 0.0
+var windup_total := 0.0
+var magic_cooldown := 0.0
+var magic_element := ""
+var magic_marker: Node3D = null
 var recovery: float = 0.0
 var model: Node3D
 var visual_rig: Dictionary = {}
@@ -103,6 +114,8 @@ func _ready() -> void:
 		# Pin the model's resting place now, before it is sunk, so the pose code rests it there.
 		if not model.has_meta("pose_rest_position"): model.set_meta("pose_rest_position", model.position)
 		model.rotation.y = float(posmod(hash(id + "yaw"), 628)) * 0.01
+	magic_element = Choreo.element(species_id)
+	magic_cooldown = randf_range(0.4, 1.8)
 	set_meta("health", health)
 	set_meta("max_health", health)
 	set_meta("name", display_name)
@@ -139,6 +152,7 @@ func _physics_process(dt: float) -> void:
 		windup = 0; recovery = maxf(recovery, 0.3)
 	clock += dt
 	cooldown = maxf(0, cooldown - dt)
+	magic_cooldown = maxf(0.0, magic_cooldown - dt)
 	_tick_hurt_reaction(dt)
 	recovery = maxf(0, recovery - dt)
 	recoil *= exp(-dt * 9)
@@ -218,10 +232,20 @@ func _physics_process(dt: float) -> void:
 		var crowd := _crowd_push()
 		if speed > 0.0: travel += crowd
 		elif crowd.length() > 0.15: travel = crowd; speed = float(profile.speed) * 0.4
-	if pursuing and distance < float(profile.reach) and cooldown <= 0 and windup <= 0 and charge_time <= 0 and recovery <= 0 and hurt_stagger_time <= 0 and not bool(get_meta("magic_steam", false)) and _strike_clear(player, float(profile.reach)):
-		windup = float(profile.windup)
+	var choice := {}
+	if pursuing and cooldown <= 0 and windup <= 0 and charge_time <= 0 and recovery <= 0 and hurt_stagger_time <= 0 and not bool(get_meta("magic_steam", false)):
+		choice = _pick_attack(distance)
+	if not choice.is_empty() and _strike_clear(player, float(choice.max)):
+		attack_style = choice.style
+		attack_mode = choice.kind
+		attack_reach = float(choice.reach)
+		windup_total = float(profile.windup) * float(choice.windup)
+		windup = windup_total
 		cooldown = float(profile.cooldown)
 		attack_direction = flat.normalized() if distance > 0.1 else -model.global_basis.z
+		if Magic.is_magic(attack_mode):
+			magic_cooldown = 99.0
+			Magic.begin(self)
 	if windup > 0:
 		var before_windup := windup
 		windup = maxf(0, windup - dt)
@@ -230,23 +254,26 @@ func _physics_process(dt: float) -> void:
 
 
 			_contact_pose()
-			match str(profile.get("attack", species_id)):
-				"cinder_wisp", "ranged": _launch_projectile()
-				"wild_boar", "charge":
+			match attack_mode:
+				"ranged": _launch_projectile()
+				"charge":
 					charge_time = 0.58
 					charge_contact = false
-				_:
-
-					if _strike_clear(player, float(profile.reach) + 0.45):
+				"melee":
+					if _strike_clear(player, attack_reach + 0.45):
 						player.take_damage(int(profile.damage))
 						if not is_inside_tree() or is_queued_for_deletion(): return
+				_:
+					Magic.release(self)
+					if not is_inside_tree() or is_queued_for_deletion(): return
 			if charge_time <= 0: recovery = float(profile.recovery)
 	if windup > 0 or recovery > 0 or hurt_stagger_time > 0:
 		speed = 0
 	telegraph.visible = windup > 0
 	if telegraph.visible:
-		telegraph.scale = Vector3.ONE * (0.8 + (1 - windup / float(profile.windup)) * 0.7)
+		telegraph.scale = Vector3.ONE * (0.8 + (1 - windup / maxf(0.01, windup_total if windup_total > 0.0 else float(profile.windup))) * 0.7)
 	core.material_override = hurt_glow if hurt_timer > 0 else (attack_glow if windup > 0 or charge_time > 0 else normal_glow)
+	Magic.tick(self, dt)
 
 	if flat.length() > 0.1 and recovery <= 0 and charge_time <= 0:
 		var turn_rate = 1.8 if windup > 0 else 5.0
@@ -415,6 +442,7 @@ func _tick_projectiles(dt: float, player: Node3D) -> void:
 		bolt.life = float(bolt.life) - local_dt
 		var hit := not blocked and center.distance_to(nearest) < 0.47
 		if blocked or hit or float(bolt.life) <= 0:
+			if bolt.has("spell"): Magic.bolt_end(self, bolt, nearest if hit else node.global_position, hit or blocked)
 			node.queue_free()
 			projectiles.remove_at(i)
 			if hit:
@@ -424,7 +452,41 @@ func _tick_projectiles(dt: float, player: Node3D) -> void:
 		else:
 			node.global_position = end
 
+## The species' own attack kind, for creatures without a choreographed set.
+func _primary_kind() -> String:
+	match str(profile.get("attack", species_id)):
+		"cinder_wisp", "ranged": return "ranged"
+		"wild_boar", "charge": return "charge"
+	return "melee"
+
+## Picks this attack from the ones open at this distance (spells wait on their own cooldown).
+func _pick_attack(distance: float) -> Dictionary:
+	var options: Array = Choreo.options(self)
+	if options.is_empty():
+		if distance >= float(profile.reach): return {}
+		return {"style": "", "kind": _primary_kind(), "max": float(profile.reach), "reach": float(profile.reach), "windup": 1.0}
+	var open: Array = []
+	var weights: Array = []
+	for i in options.size():
+		var entry: Dictionary = options[i]
+		if distance < float(entry.min) or distance >= float(entry.max): continue
+		if Magic.is_magic(entry.kind) and (magic_cooldown > 0.0 or magic_element.is_empty()): continue
+		open.append(entry)
+		weights.append(1.3 if i == 0 else (1.6 if Magic.is_magic(entry.kind) else 1.0))
+	if open.is_empty(): return {}
+	var total := 0.0
+	for w in weights: total += float(w)
+	var roll := randf() * total
+	for i in open.size():
+		roll -= float(weights[i])
+		if roll <= 0.0: return open[i]
+	return open[-1]
+
+func _exit_tree() -> void:
+	Magic.clear(self)
+
 func _clear_projectiles() -> void:
+	Magic.clear(self)
 	for bolt in projectiles:
 		if is_instance_valid(bolt.node): bolt.node.queue_free()
 	projectiles.clear()

@@ -1,15 +1,50 @@
 const VEC_KEYS := ["p", "r", "hd", "hp", "ar", "a0", "a1", "tl"]
 const OSC_KEYS := ["fo", "ho", "to", "jo", "ao", "aw"]
+const MAGIC_KINDS := ["bolt", "volley", "strike", "nova"]
 static var _cache: Dictionary = {}
+## Replacement key lists by style (tools/solve_swings.gd tunes weapon swings through this).
+static var overrides: Dictionary = {}
 
 static func has(species: String) -> bool:
 	return SPECIES.has(species)
+
+static func element(species: String) -> String:
+	return ELEMENTS.get(species, "")
+
+## The style this actor is playing: the attack it chose, else its signature move.
+static func style_of(actor) -> String:
+	var chosen: String = str(actor.get("attack_style")) if actor.get("attack_style") != null else ""
+	if chosen.is_empty() and actor.has_meta("attack_style"): chosen = str(actor.get_meta("attack_style"))
+	if not chosen.is_empty() and (STYLES.has(chosen) or overrides.has(chosen)): return chosen
+	return SPECIES.get(actor.species_id, "")
+
+## The attacks open to an actor, with the distances each is used at.
+static func options(actor) -> Array:
+	var rows: Array = VARIANTS.get(actor.species_id, [])
+	var out: Array = []
+	var reach := float(actor.profile.reach)
+	var close := minf(reach, 2.3 + float(actor.profile.radius) * 0.4)
+	for row in rows:
+		var kind: String = row[1]
+		var entry := {"style": row[0], "kind": kind, "min": 0.0, "max": reach, "reach": reach, "windup": 1.0}
+		match kind:
+			"melee":
+				# A melee move on a charger or a shooter is its answer to being crowded.
+				var primary: String = rows[0][1]
+				entry.max = close if primary in ["charge", "ranged"] else reach
+				entry.reach = entry.max
+			"charge": entry.min = 3.0
+			"bolt", "volley": entry.min = 3.5; entry.max = 11.0; entry.windup = 1.3
+			"strike": entry.min = 3.0; entry.max = 12.0; entry.windup = 1.35
+			"nova": entry.min = 0.0; entry.max = 3.2; entry.reach = 3.4; entry.windup = 1.25
+		out.append(entry)
+	return out
 
 ## Keys of a style with a neutral pose added at both ends.
 static func _keys(style: String) -> Array:
 	if _cache.has(style): return _cache[style]
 	var keys: Array = [[0.0, "s", {}]]
-	keys.append_array(STYLES[style])
+	keys.append_array(overrides.get(style, STYLES.get(style, [])))
 	if float(keys[-1][0]) < 2.0: keys.append([2.0, "s", {}])
 	_cache[style] = keys
 	return keys
@@ -73,14 +108,16 @@ static func _add_rot(node: Node3D, offset: Vector3) -> void:
 ## Where the attack is on its timeline, or -1 when the creature is not attacking.
 static func timeline(actor, contact: bool) -> float:
 	if contact: return 1.0
-	if actor.windup > 0.0: return clampf(1.0 - actor.windup / float(actor.profile.windup), 0.0, 1.0)
+	var total := float(actor.get("windup_total")) if actor.get("windup_total") != null else 0.0
+	if total <= 0.0: total = float(actor.profile.windup)
+	if actor.windup > 0.0: return clampf(1.0 - actor.windup / total, 0.0, 1.0)
 	if actor.charge_time > 0.0: return 1.0
 	if actor.recovery > 0.0: return 1.0 + (1.0 - clampf(actor.recovery / float(actor.profile.recovery), 0.0, 1.0))
 	return -1.0
 
 ## Lays the attack over the pose the gait and idle code already set this frame.
 static func apply(actor, rig: Dictionary, dt: float, contact: bool) -> void:
-	var style: String = SPECIES.get(actor.species_id, "")
+	var style := style_of(actor)
 	if style.is_empty(): return
 	var model: Node3D = actor.model
 	var t := timeline(actor, contact)
@@ -146,15 +183,32 @@ static func _head_offset(actor, offset: Vector3) -> void:
 	var size := clampf(float(actor.profile.height), 0.8, 5.0) * 0.5
 	head.position = head.get_meta("choreo_head_rest") + Vector3(offset.x, offset.y, -offset.z) * size
 
+## Which side of the body each arm is on (+1 right, -1 left), read once from the rig.
+static func _arm_sides(actor) -> Array:
+	var model: Node3D = actor.model
+	if model.has_meta("choreo_arm_sides"): return model.get_meta("choreo_arm_sides")
+	var sides: Array = []
+	var to_model: Transform3D = model.global_transform.affine_inverse()
+	for i in actor.arms.size():
+		var x: float = (to_model * actor.arms[i].global_position).x
+		sides.append(1.0 if x > 0.0 else -1.0 if x < 0.0 else (-1.0 if i % 2 == 0 else 1.0))
+	model.set_meta("choreo_arm_sides", sides)
+	return sides
+
 static func _arms(actor, pose: Dictionary, clock: float) -> void:
 	var both: Vector3 = pose.get("ar", Vector3.ZERO)
 	var fore := float(pose.get("fa", 0.0))
+	var by_index: bool = style_of(actor) in RIG_ARMS
+	var sides := _arm_sides(actor)
+	var single: bool = actor.arms.size() == 1
 	for i in actor.arms.size():
-		var side := -1.0 if i % 2 == 0 else 1.0
+		var side: float = sides[i]
+		# ar: x raises forward, y turns inward (across the body), z spreads outward.
 		var offset := Vector3(both.x, both.y * side, both.z * side)
-		offset += pose.get("a0" if i % 2 == 0 else "a1", Vector3.ZERO)
-		offset.x += _osc(pose, "ao", clock, 0.0 if i % 2 == 0 else PI)
-		if i == 0: offset.y += _osc(pose, "aw", clock)
+		var lead: bool = (i % 2 == 0) if by_index else (single or side > 0.0)
+		offset += pose.get("a0" if lead else "a1", Vector3.ZERO) * (Vector3.ONE if by_index or side > 0.0 or single else Vector3(1, -1, -1))
+		offset.x += _osc(pose, "ao", clock, 0.0 if lead else PI)
+		if lead: offset.y += _osc(pose, "aw", clock)
 		_add_rot(actor.arms[i], offset)
 		if i < actor.forearms.size() and fore != 0.0: actor.forearms[i].rotation.x += fore
 
@@ -171,6 +225,7 @@ static func _legs(actor, rig: Dictionary, pose: Dictionary, clock: float) -> voi
 		var leading: bool = i == 0 if biped else i < 2
 		var swing := front if leading or (feet.size() == 2 and not biped) else hind
 		var paw := _osc(pose, "fo", clock, float(i) * PI) * (1.0 if i == 0 else 0.35)
+		if i == 0: paw += float(pose.get("f0", 0.0))
 		_add_rot(feet[i], Vector3(swing + paw, 0, side * spread if leading else 0.0))
 		if i < knees.size():
 			var knee := bend + (float(pose.get("k0", 0.0)) if i == 0 else 0.0)

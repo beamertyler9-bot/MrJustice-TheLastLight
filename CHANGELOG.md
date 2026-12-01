@@ -1,5 +1,39 @@
 # Changelog
 
+## 0.87.0 — Two to three attacks per enemy, elemental magic, sword fixes (2026-12-01)
+
+### More attacks
+- Every enemy now has two or three attacks (199 in all) and picks one each time, by
+  distance: its signature move, alternates such as bite lunges, paw swipes, backhands,
+  ground pounds, tail whips, pincer snaps, leg jabs, body slams, shoulder and shield
+  bashes, swoops, wing buffets and pecks, and a spell if it is elemental.
+- Chargers and shooters answer being crowded with a close-range move.
+
+### Elemental magic
+- 57 themed enemies cast spells in their element (fire, ice, lightning, nature, shadow,
+  crystal, light, sand, wind, earth, sound, fizz, sugar), drawn with Mr. Justice's own
+  spell effects (enemy_spell_host.gd): his projectiles and trails, sigils, impact bursts
+  and sky strikes.
+- Four kinds, all telegraphed and avoidable: a bolt or a three-shot volley fired along
+  the wind-up's aim; a strike whose sigil follows Mr. Justice and then locks before the
+  blow lands (lightning, meteors and light fall from the sky); and a nova around the
+  caster whose ring swells to its reach. Spells have a longer wind-up and their own
+  cooldown.
+- New casting animations: roar, rearing stomp, ground quake, gathering hands, a hand
+  (or blade) raised to the sky, a floating spin, a wing flare and an arthropod rear.
+
+### Weapon swings
+- Sword, maul and club swings are solved against the weapon tip (tools/solve_swings.gd),
+  so blades arc over the shoulder, pass through Mr. Justice's chest at impact and follow
+  through across the body. Fixes the cocoa knight's cut ending beside him, the mourning
+  knight's slash finishing straight up and the regent's cleave pointing at the sky.
+- New: the cocoa knight's thrust and shield bash, the mourning knight's overhead cut,
+  the regent's sweep, the shard sentinel's maul sweep and the frost brute's club smash.
+
+### Polish
+- Arm moves follow each rig's actual left and right arm; sweeps are carried by the body's
+  twist so they read the same on every rig. Quick bites, swipes and jabs have more reach.
+
 ## 0.86.0 — Grass overhaul and new enemy attacks (2026-12-01)
 
 ### Grass
