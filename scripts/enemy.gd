@@ -251,7 +251,9 @@ func _physics_process(dt: float) -> void:
 	if flat.length() > 0.1 and recovery <= 0 and charge_time <= 0:
 		var turn_rate = 1.8 if windup > 0 else 5.0
 		var facing_target: Vector3 = attack_direction if windup > 0 else flat
-		model.rotation.y = lerp_angle(model.rotation.y, atan2(-facing_target.x, -facing_target.z), 1.0 - exp(-dt * turn_rate))
+		# Steer the facing underneath any yaw an attack choreography has laid on top.
+		var choreo_yaw: float = model.get_meta("choreo_yaw", 0.0)
+		model.rotation.y = lerp_angle(model.rotation.y - choreo_yaw, atan2(-facing_target.x, -facing_target.z), 1.0 - exp(-dt * turn_rate)) + choreo_yaw
 	var direction = travel.normalized() if travel.length() > 0.2 else Vector3.ZERO
 	if charge_time > 0:
 		direction = attack_direction

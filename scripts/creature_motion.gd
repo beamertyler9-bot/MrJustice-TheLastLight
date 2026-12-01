@@ -3,6 +3,7 @@ extends RefCounted
 
 const Profiles = preload("res://scripts/creature_animation_profiles.gd")
 const Attacks = preload("res://scripts/enemy_attack_motion.gd")
+const Choreo = preload("res://scripts/enemy_attack_choreo.gd")
 const EMPTY: Array = []
 
 static func _rotate(node: Node3D, offset: Vector3) -> void:
@@ -216,6 +217,23 @@ static func _wings(rig: Dictionary, p: Dictionary, t: float, movement: float, lo
 			"sting": sweep += side * (load * 0.22 - release * 0.29 - settle * 0.12)
 		_rotate(rig.wings[i], Vector3(0.065 + absf(beat) * 0.07 + load * 0.08, sweep, flap + bank))
 
+## Steering follow-through shared by enemies and wildlife: the body banks into a turn
+## (fliers far more than walkers), the head leads the turn, and a change of pace pitches
+## the body (forward when setting off, back when pulling up). Returns (bank, head lead,
+## pitch), smoothed so it builds and fades instead of snapping.
+static func steer(store: Dictionary, yaw: float, gait: float, dt: float, airborne: bool) -> Vector3:
+	var current: Vector3 = store.get("steer", Vector3.ZERO)
+	if dt <= 0.0: return current
+	var rate := angle_difference(float(store.get("steer_yaw", yaw)), yaw) / dt
+	var accel := (gait - float(store.get("steer_gait", gait))) / dt
+	store.steer_yaw = yaw
+	store.steer_gait = gait
+	var bank_gain := 0.26 if airborne else 0.07 * maxf(gait, 0.25)
+	var target := Vector3(clampf(rate * bank_gain, -0.42, 0.42), clampf(rate * 0.16, -0.45, 0.45), clampf(-accel * 0.05, -0.12, 0.12))
+	current = current.lerp(target, 1.0 - exp(-dt * 5.0))
+	store.steer = current
+	return current
+
 static func wildlife_pose(critter: Dictionary, time: float, dt: float, movement: float, fleeing: bool) -> void:
 	if not critter.has("animation_profile"):
 		critter.animation_profile = Profiles.for_species(critter.species)
@@ -244,7 +262,9 @@ static func wildlife_pose(critter: Dictionary, time: float, dt: float, movement:
 	_stretch(critter.body, Vector3(1.0 - breath * 0.25, 1.0 + breath, 1.0))
 
 
+	var turn := steer(critter, float(critter.node.rotation.y) if critter.has("node") else 0.0, gait, dt, bool(critter.flying))
 	var head_pose = _idle_head(p, t) * idle
+	head_pose.y += turn.y
 	if fleeing: head_pose = Vector3(-0.1 - float(p.head.x) * 0.28, sin(t * 1.2) * float(p.head.y) * 0.2, -float(p.accent) * 0.12)
 	head_pose.x -= lean
 	_rotate(critter.head, head_pose)
@@ -310,6 +330,11 @@ static func _enemy_pose(actor, dt: float, speed: float, contact: bool) -> void:
 	var progress = clampf(1.0 - actor.windup / float(actor.profile.windup), 0.0, 1.0) if actor.windup > 0.0 else 0.0
 	var settle = clampf(actor.recovery / float(actor.profile.recovery), 0.0, 1.0)
 	if contact: progress = 1.0; settle = 0.0
+	# Enemies with a keyframed attack (enemy_attack_choreo.gd) leave the old blended tell
+	# out: the gait and idle run underneath and the choreography is laid over them.
+	var choreo := Choreo.has(actor.species_id)
+	var attacking := choreo and Choreo.timeline(actor, contact) >= 0.0
+	if choreo: progress = 0.0; settle = 0.0
 	var load = smoothstep(0.0, 0.7, progress) * (1.0 - smoothstep(0.82, 1.0, progress))
 	var release = smoothstep(0.76, 1.0, progress)
 	var weight: float = p.weight
@@ -318,7 +343,7 @@ static func _enemy_pose(actor, dt: float, speed: float, contact: bool) -> void:
 	var bob = absf(sin(cycle)) * 0.028 * gait * (1.0 - weight * 0.62)
 	var roll = sin(cycle * 0.5) * gait * (0.018 + absf(float(p.accent)) * 0.025)
 	var lean = -load * 0.12 + release * 0.09 + settle * 0.1
-	var head_pose = _idle_head(p, t) * idle
+	var head_pose = _idle_head(p, t) * idle * (0.25 if attacking else 1.0)
 	var kind: String = p.gait
 	var breath = sin(t * (1.35 if weight > 0.7 else 1.9)) * 0.0035 * idle
 	match str(p.attack):
@@ -352,9 +377,16 @@ static func _enemy_pose(actor, dt: float, speed: float, contact: bool) -> void:
 	if kind == "slither": roll += sin(cycle * 0.5) * (0.012 + gait * 0.02); lean += sin(cycle * 0.5) * 0.015 * gait
 	if kind == "float": bob = 0.13 + sin(t * 1.6) * (0.055 + float(p.stride) * 0.15); roll += sin(t * 0.89) * float(p.accent) * 0.12
 	if not rig.wings.is_empty(): bob += 0.1 + sin(t * 2.0) * 0.045
+	# Gait rocking: two pitch beats per stride (heavier animals rock less), with the head
+	# countering it so the eyes stay level, as real animals do.
+	var rock := sin(cycle * 2.0 + 0.6) * 0.022 * gait * (1.0 - weight * 0.55)
+	if not actor.model.has_meta("steer_store"): actor.model.set_meta("steer_store", {})
+	var turn := steer(actor.model.get_meta("steer_store"), float(actor.model.rotation.y) - float(actor.model.get_meta("choreo_yaw", 0.0)), gait, dt, not rig.wings.is_empty() or kind == "float")
+	head_pose.x -= rock * 0.8
+	head_pose.y += turn.y * (0.3 if attacking else 1.0)
 	_place(actor.model, Vector3(0, bob - sin(settle * PI) * (0.025 + weight * 0.02), 0))
-	actor.model.rotation.x = lean
-	actor.model.rotation.z = roll
+	actor.model.rotation.x = lean + rock + turn.z
+	actor.model.rotation.z = roll + turn.x
 	actor.model.scale = actor.rest_scale * Vector3(1.0 + load * 0.018 - breath * 0.25, 1.0 - load * 0.025 + breath, 1.0 + load * 0.018)
 	head_pose.z -= roll * 0.45
 	_rotate(actor.head, head_pose)
@@ -362,7 +394,7 @@ static func _enemy_pose(actor, dt: float, speed: float, contact: bool) -> void:
 	for i in range(actor.arms.size()):
 		var side = -1.0 if i % 2 == 0 else 1.0
 		var arm_pose = Vector3(-sin(cycle + i * PI) * float(p.stride) * 0.78 * gait, 0, side * (0.035 + absf(float(p.accent)) * 0.09)) + _arm_recovery(p, settle, i)
-		if actor.windup > 0.0: arm_pose = _arm_tell(p, progress, i)
+		if actor.windup > 0.0 and not choreo: arm_pose = _arm_tell(p, progress, i)
 		elif str(p.idle) == "beater_wind": arm_pose.y = sin(t * 2.2 + i * PI) * 0.13 * idle
 		elif kind == "stalk": arm_pose.x += sin(t * 1.23 + i) * 0.035 * idle; arm_pose.z += side * 0.035 * idle
 		_rotate(actor.arms[i], arm_pose)
@@ -371,12 +403,13 @@ static func _enemy_pose(actor, dt: float, speed: float, contact: bool) -> void:
 
 	var secondary_release = release
 	var secondary_settle = settle
-	if actor.windup <= 0.0 and (settle > 0.0 or actor.charge_time > 0.0) and not contact:
+	if actor.windup <= 0.0 and (settle > 0.0 or actor.charge_time > 0.0) and not contact and not choreo:
 		secondary_release = 1.0 if actor.charge_time > 0.0 else settle
 		secondary_settle = settle * (1.0 - settle)
 	_wings(rig, p, t, gait, load, secondary_release, true, secondary_settle)
 	_secondary(rig, p, t, gait, load, secondary_release, secondary_settle)
-	Attacks.apply(actor, progress, settle, contact)
+	if choreo: Choreo.apply(actor, rig, dt, contact)
+	else: Attacks.apply(actor, progress, settle, contact)
 	if not contact: enemy_hurt_pose(actor)
 
 
