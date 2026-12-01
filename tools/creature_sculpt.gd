@@ -540,6 +540,22 @@ func plate(rows: Array, thickness: float, painter: int, opts: Dictionary = {}) -
 		if opts.get("flat_paint", false): _flat_ranges.append(Vector2i(first, _i.size()))
 
 
+## A closed surface skinned through hand-shaped rings (each a PackedVector3Array with the same
+## count, running round the same way), with optional tip points closing each end. For forms
+## no tube or loft can give, like a head with a jaw angle, cheekbones and eye sockets. It casts
+## no solid of its own: add occluders inside it for culling and baked occlusion.
+func surface(rings: Array, painter: int, opts: Dictionary = {}) -> void:
+	var first := _i.size()
+	var alongs: Array = []; var ridges: Array = []
+	for r in rings.size():
+		alongs.append(float(r) / maxf(rings.size() - 1, 1))
+		var w: Array = []; w.resize((rings[r] as PackedVector3Array).size()); w.fill(0.0)
+		ridges.append(w)
+	_cur = -1
+	_skin(rings, opts.get("tip0"), opts.get("tip1"), painter, alongs, ridges)
+	if opts.get("facets", false): _facets.append(Vector2i(first, _i.size()))
+
+
 ## A solid with no surface of its own (something the mesh sits on, like the head under a
 ## hat): it hides the parts buried in it and casts the baked occlusion.
 func occluder(center: Vector3, radii: Vector3) -> void:

@@ -625,3 +625,34 @@ body kit (`tools/townsfolk_kit.gd`, `tools/sculpt_townsfolk.gd`), baked by
 - **Gloves are clothing.** Smiths and guards wear leather gauntlets, the Scrappers grey
   cloth gloves: a fitted glove over a slightly larger hand, and a flared cuff standing proud
   of the sleeve with a darker turned edge. They are no longer paint on bare hands.
+
+### Faces
+
+- **The head is one hand-shaped surface.** It is built from rows of sections (half width,
+  centre depth, front and back depth, and how square the front is), not stacked ellipses,
+  so it has a real jaw angle, chin, cheekbones and temples. It follows average adult
+  proportions: the eyes at half the head's height, and the face in thirds (hairline to brow,
+  brow to the base of the nose, the base to the chin), with the mouth a third of the way
+  down the last.
+  - A relief field carves eye sockets under a brow ridge and raises the cheekbones, the
+    muzzle and the chin. It also hollows the cheeks below the cheekbones and the temples.
+  - The nose is a ridged bridge from between the eyes to a rounded tip, with nostril wings.
+    The upper lip has its bow, the lower lip is fuller, and a dark line runs between them.
+  - The eyes sit in the sockets with upper and lower lids, and the ears have a rim. The
+    skin warms slightly over the cheeks and nose and darkens a shade in the sockets.
+- **Sex and race change the build, not just the size.**
+  - Men have squarer jaws, a stronger brow and chin, and hollower cheeks. Women have
+    narrower jaws and chins, a soft brow, higher cheek fullness, fuller lips and arched
+    brows.
+  - Orcs have a heavy jaw, a muzzle and a low brow. Dwarves have a big nose and a strong
+    brow. Elves have a narrow chin, high cheekbones and a slightly longer face. Smallfolk
+    have round, full cheeks and a short face.
+- **Hair and beards are laid over the skull itself.** The scalp is built over the head's
+  own surface. Its hairline runs across the top of the upper third, round the temples, down
+  in front of the ears and over them to the nape, with a softer line and lower temples for
+  long, tied-back hair. So hair fits every head exactly, with no gaps or flicker at the
+  forehead.
+  - Beards are one sheet over the jaw, chin and lower cheeks, from the sideburns down to
+    the mouth corners. Full beards hang below the chin. The moustache sits between the
+    nose and the lip, so the mouth always shows.
+

@@ -267,79 +267,240 @@ func hp(x: float, y: float, z: float) -> Vector3:
 	return k.p("Head") + Vector3(x, y, z) * HS
 
 
+## The head's build for this race and sex: the skull and face as rows of hand-set sections
+## (after average adult proportions: eyes at half the head's height, the face in thirds from
+## hairline to brow, brow to the nose's base, the base to the chin, the mouth a third of the
+## way down the last), and how strongly the brow, cheekbones, cheek hollows and chin stand.
+var _F := {}
+
+
+func face_build() -> Dictionary:
+	if not _F.is_empty(): return _F
+	var f := {"jaw": 1.0, "chin": 1.0, "muzzle": 1.0, "long": 1.0, "nose": 1.0, "brow": 0.006, "cheek": 0.005, "cheek_y": 0.084,
+		"hollow": -0.0035, "chin_amp": 0.006, "chin_w": 0.02, "square": 2.75, "lips": 1.0, "temple": 1.0}
+	match race:
+		"orc": f.jaw = 1.24; f.chin = 1.15; f.muzzle = 1.12; f.brow = 0.014; f.nose = 1.2; f.chin_amp = 0.008; f.square = 2.9; f.cheek = 0.004
+		"dwarf": f.jaw = 1.1; f.brow = 0.01; f.nose = 1.45; f.cheek = 0.007; f.long = 0.95; f.hollow = -0.001
+		"elf": f.jaw = 0.86; f.chin = 0.82; f.cheek = 0.008; f.cheek_y = 0.09; f.hollow = -0.0025; f.long = 1.04; f.nose = 0.92; f.brow = 0.003; f.chin_amp = 0.004
+		"smallfolk": f.jaw = 0.92; f.chin = 0.85; f.cheek = 0.009; f.cheek_y = 0.078; f.hollow = 0.0; f.long = 0.9; f.nose = 0.95; f.brow = 0.003
+	if female:
+		f.jaw *= 0.88; f.chin *= 0.84; f.brow *= 0.3; f.cheek += 0.0015; f.hollow *= 0.3; f.chin_amp *= 0.7; f.chin_w = 0.013
+		f.square = 2.35; f.nose *= 0.88; f.lips = 1.25; f.temple = 0.6
+	# Rows of the skull and face: height, half width, centre depth, depth in front of the centre,
+	# depth behind it, and how square the front is (2 round .. 3 boxy).
+	var rows := [[0.0, 0.022, 0.062, 0.02, 0.016, 2.4], [0.012, 0.038, 0.05, 0.036, 0.032, 2.6], [0.026, 0.05, 0.036, 0.052, 0.05, 2.7],
+		[0.042, 0.06, 0.022, 0.068, 0.058, 2.7], [0.058, 0.065, 0.012, 0.08, 0.07, 2.6], [0.074, 0.071, 0.004, 0.09, 0.09, 2.5],
+		[0.09, 0.077, 0.0, 0.092, 0.1, 2.4], [0.104, 0.081, -0.002, 0.091, 0.105, 2.4], [0.118, 0.084, -0.004, 0.096, 0.107, 2.4],
+		[0.132, 0.086, -0.005, 0.098, 0.108, 2.3], [0.15, 0.086, -0.006, 0.096, 0.108, 2.2], [0.168, 0.083, -0.007, 0.095, 0.104, 2.1],
+		[0.186, 0.075, -0.008, 0.084, 0.095, 2.1], [0.202, 0.062, -0.009, 0.068, 0.08, 2.1], [0.216, 0.042, -0.01, 0.042, 0.054, 2.1],
+		[0.225, 0.02, -0.01, 0.02, 0.026, 2.1]]
+	for r in rows:
+		var y: float = r[0]
+		r[0] = fy(y, f)
+		r[1] = float(r[1]) * lerpf(f.jaw, 1.0, smoothstep(0.04, 0.095, y)) * lerpf(f.chin, 1.0, smoothstep(0.0, 0.035, y)) * (0.97 if female and y > 0.1 else 1.0)
+		r[3] = float(r[3]) * lerpf(f.muzzle, 1.0, smoothstep(0.05, 0.1, y))
+		if y < 0.07: r[5] = lerpf(f.square, float(r[5]), smoothstep(0.03, 0.07, y))
+	f.rows = rows
+	_F = f
+	return f
+
+
+## Heights below the eyes stretch or shrink with the face's length.
+func fy(y: float, f: Dictionary = {}) -> float:
+	var long: float = (f if not f.is_empty() else face_build()).long
+	return y if y >= 0.104 else 0.104 - (0.104 - y) * long
+
+
+func _row(y: float) -> Array:
+	var rows: Array = face_build().rows
+	if y <= float(rows[0][0]): return rows[0]
+	for i in range(rows.size() - 1):
+		var a: Array = rows[i]; var b: Array = rows[i + 1]
+		if y <= float(b[0]):
+			var t := (y - float(a[0])) / (float(b[0]) - float(a[0]))
+			t = t * t * (3.0 - 2.0 * t)
+			var out := [y]
+			for j in range(1, 6): out.append(lerpf(a[j], b[j], t))
+			return out
+	return rows[-1]
+
+
+## The bumps and hollows of the face, out from the surface, at (x, y) in head units.
+func _relief(x: float, y: float) -> float:
+	var f := face_build()
+	var g := func (u: float, v: float) -> float: return exp(-(u * u + v * v))
+	var ax := absf(x)
+	var d := 0.0
+	d += -0.011 * g.call((ax - 0.034) / 0.02, (y - 0.108) / 0.014)
+	d += float(f.brow) * exp(-pow(x / 0.05, 4.0)) * g.call(0.0, (y - 0.127) / 0.009)
+	d += float(f.cheek) * g.call((ax - 0.056) / 0.018, (y - float(f.cheek_y)) / 0.014)
+	d += float(f.hollow) * g.call((ax - 0.05) / 0.016, (y - fy(0.056)) / 0.014)
+	d += 0.006 * g.call(x / 0.03, (y - fy(0.05)) / 0.02)
+	d += float(f.chin_amp) * g.call(x / float(f.chin_w), (y - fy(0.014)) / 0.012)
+	d += -0.004 * float(f.temple) * g.call((ax - 0.074) / 0.012, (y - 0.138) / 0.02)
+	return d
+
+
+## A point on the head at angle theta round it (0 straight ahead, + to the right) and height y,
+## in head units; with relief, the face's bumps and hollows.
+func head_point(theta: float, y: float, relief := true) -> Vector3:
+	var r := _row(y)
+	var s := sin(theta); var c := cos(theta)
+	var hw: float = r[1]; var zc: float = r[2]
+	var n: float = r[5] if c >= 0.0 else 2.1
+	var depth: float = r[3] if c >= 0.0 else r[4]
+	var x := signf(s) * hw * pow(absf(s), 2.0 / n)
+	var z := zc + signf(c) * depth * pow(absf(c), 2.0 / n)
+	var q := Vector3(x, y, z)
+	if relief:
+		var out := Vector3(x / (hw * hw), 0, (z - zc) / (depth * depth)).normalized()
+		q += out * _relief(x, y) * smoothstep(-0.05, 0.35, c)
+	return q
+
+
+## The face's surface at (x, y), lifted out by `lift` (head units), as a point in the rig.
+func face_at(x: float, y: float, lift := 0.0, relief := true) -> Vector3:
+	var lo := 0.0; var hi := PI * 0.5
+	var r := _row(y)
+	var target := clampf(absf(x), 0.0, float(r[1]) * 0.999)
+	for i in 18:
+		var mid := (lo + hi) * 0.5
+		if absf(head_point(mid, y, false).x) < target: lo = mid
+		else: hi = mid
+	var th := (lo + hi) * 0.5 * signf(x)
+	var q := head_point(th, y, relief)
+	var q2 := head_point(th + 0.01, y, relief); var q3 := head_point(th, y + 0.004, relief)
+	var n := (q3 - q).cross(q2 - q).normalized()
+	if n.z < 0.0: n = -n
+	return hp(q.x, q.y, q.z) + n * lift * HS
+
+
 func head(skin_paint: int, lips_tone := Color(0.93, 0.76, 0.72)) -> void:
 	k.on("rigid", ["Head"])
-	var sk := skin_paint
-	var jaw := 1.0; var brow := 0.0; var nose := 1.0; var chin := 1.0; var cheek := 1.0; var face_long := 1.0
-	match race:
-		"orc": jaw = 1.3; brow = 0.008; nose = 1.25; chin = 1.2; face_long = 1.04
-		"dwarf": jaw = 1.1; nose = 1.5; brow = 0.004
-		"elf": jaw = 0.86; nose = 0.92; cheek = 1.04; chin = 0.85; face_long = 1.06
-		"smallfolk": jaw = 0.9; cheek = 1.1; chin = 0.85; face_long = 0.9
-	if female: jaw *= 0.9; brow *= 0.3; chin *= 0.88; nose *= 0.9
-	var v := func (x: float, y: float, z: float) -> Vector3: return Vector3(x, y, z) * HS
-	# The cranium, then the face lofted up from the chin: each section is half width, how far
-	# the face comes forward of the head's centre line, and how far back the jaw goes.
-	k.s.blob(hp(0, 0.125, -0.005), v.call(0.09, 0.1, 0.102), sk, {"lat": 12, "lon": 20})
-	var ys := [-0.004, 0.02, 0.045, 0.075, 0.105, 0.135, 0.16]
-	var secs := [Vector3(0.036 * chin, 0.064, 0.03), Vector3(0.058 * jaw, 0.072, 0.05), Vector3(0.07 * jaw, 0.076, 0.065),
-		Vector3(0.078 * cheek, 0.074, 0.075), Vector3(0.085, 0.062, 0.08), Vector3(0.086, 0.073, 0.085), Vector3(0.07, 0.055, 0.07)]
-	var pts: Array = []; var ss: Array = []
-	for i in ys.size():
-		pts.append(hp(0, float(ys[i]) * face_long + (1.0 - face_long) * 0.1, 0.022)); ss.append((secs[i] as Vector3) * HS)
-	k.s.loft(pts, ss, sk, {"sides": 16, "per": 2, "up": Vector3.FORWARD, "shape": 2.25, "cap_len": 0.5})
-	if brow > 0.0:
-		k.s.tube([hp(-0.05, 0.128, 0.088), hp(0, 0.132, 0.1), hp(0.05, 0.128, 0.088)], [0.012 + brow, 0.013 + brow, 0.012 + brow], sk, {"sides": 8, "per": 2})
-	# Nose: bridge to a rounded tip and two nostril wings.
-	k.s.tube([hp(0, 0.114, 0.093), hp(0, 0.09, 0.103 + 0.004 * nose), hp(0, 0.074, 0.111 + 0.007 * nose)], [0.0075 * nose * HS, 0.009 * nose * HS, 0.0115 * nose * HS], sk, {"sides": 10, "per": 2})
-	k.s.blob(hp(0, 0.07, 0.102 + 0.004 * nose), v.call(0.017, 0.009, 0.011) * nose, sk, {"lat": 5, "lon": 10})
-	# Mouth: soft lips a touch rosier than the skin, a dark line between.
-	var lip := k.paint(lips_tone, SKIN)
-	k.s.tube([hp(-0.019, 0.047, 0.094), hp(0, 0.049, 0.099), hp(0.019, 0.047, 0.094)], [0.0025 * HS, 0.0038 * HS, 0.0025 * HS], lip, {"sides": 6, "per": 2})
-	k.s.tube([hp(-0.016, 0.043, 0.093), hp(0, 0.04, 0.098), hp(0.016, 0.043, 0.093)], [0.0025 * HS, 0.0045 * HS, 0.0025 * HS], lip, {"sides": 6, "per": 2})
-	# Ears.
+	var f := face_build()
+	var hd0 := k.p("Head")
+	var scale := HS
+	var woman := female
+	# Skin with a little warmth on the cheeks, nose and lips, and the eye sockets a shade deeper.
+	var sk := k.paint(func (p: Vector3, n: Vector3, v: float, w: float) -> Color:
+		var q := (p - hd0) / scale
+		var base := 0.96 + 0.04 * Sculpt.noise(p * 30.0)
+		var ax := absf(q.x)
+		var sock := exp(-(pow((ax - 0.034) / 0.022, 2.0) + pow((q.y - 0.112) / 0.016, 2.0)))
+		var warm := exp(-(pow((ax - 0.052) / 0.02, 2.0) + pow((q.y - 0.078) / 0.018, 2.0))) * (0.07 if woman else 0.04)
+		warm += exp(-(pow(q.x / 0.012, 2.0) + pow((q.y - 0.078) / 0.014, 2.0))) * 0.04 * clampf(q.z * 10.0, 0.0, 1.0)
+		var t := base * (1.0 - 0.1 * sock)
+		return Color(t, t * (1.0 - warm), t * (1.0 - warm * 1.2)), SKIN)
+	# The skull and face in one surface.
+	var sides := 28
+	var rings: Array = []
+	var rows: Array = face_build().rows
+	var ys: Array = []
+	for r in rows: ys.append(r[0])
+	# Extra rows through the eyes, nose and mouth, where the face's detail is.
+	for y in [fy(0.034), fy(0.05), fy(0.066), fy(0.082), 0.097, 0.111, 0.125, 0.141]: ys.append(y)
+	ys.sort()
+	for y in ys:
+		var ring := PackedVector3Array()
+		for j in sides:
+			var b := 2.0 * j / sides - 1.0
+			var th := PI * signf(b) * pow(absf(b), 1.3)
+			var q := head_point(th, y)
+			ring.append(hp(q.x, q.y, q.z))
+		rings.append(ring)
+	k.s.surface(rings, sk, {"tip0": hp(0, float(ys[0]) - 0.004, float(rows[0][2])), "tip1": hp(0, 0.229, -0.011)})
+	k.s.occluder(hp(0, 0.14, -0.01), Vector3(0.078, 0.075, 0.09) * HS)
+	k.s.occluder(hp(0, fy(0.06), 0.03), Vector3(0.05 * f.jaw, 0.045, 0.05) * HS)
+	# Nose: a bridge from between the eyes, narrow and ridged, to a rounded tip, with the wings
+	# of the nostrils either side.
+	var nz: float = f.nose
+	var root := face_at(0, 0.12, -0.002)
+	var tip_y := fy(0.075)
+	var tip := face_at(0, tip_y, 0.0, false) + Vector3(0, 0, 0.022 * nz * HS)
+	var mid := face_at(0, 0.098, 0.0, false) + Vector3(0, 0, 0.011 * nz * HS)
+	k.s.loft([root, mid, tip], [Vector3(0.007, 0.008, 0.004) * HS, Vector3(0.008 * nz, 0.01, 0.006) * HS, Vector3(0.01 * nz, 0.012, 0.007) * HS], sk,
+		{"sides": 10, "per": 2, "up": Vector3.FORWARD, "shape": 1.8, "cap_len": 0.3})
+	k.s.blob(tip + Vector3(0, -0.002, -0.004) * HS, Vector3(0.0125, 0.011, 0.011) * nz * HS, sk, {"lat": 5, "lon": 10})
 	for side in [-1.0, 1.0]:
+		var wing := face_at(side * 0.013 * nz, fy(0.072), 0.004)
+		k.s.blob(wing, Vector3(0.009, 0.0075, 0.009) * nz * HS, sk, {"lat": 4, "lon": 8})
+	# Mouth: a shaped upper lip with its bow, a fuller lower lip, and the dark line between.
+	var lip := k.paint(lips_tone, SKIN)
+	var my := fy(0.046)
+	var lf: float = f.lips
+	var up: Array = []; var ur: Array = []
+	for i in 7:
+		var x := lerpf(-0.023, 0.023, i / 6.0)
+		var bow := 0.0015 * exp(-pow((absf(x) - 0.006) / 0.004, 2.0)) - 0.001 * exp(-pow(x / 0.003, 2.0))
+		var rr := (0.0012 + 0.0028 * lf * (1.0 - pow(absf(x) / 0.023, 2.0)))
+		up.append(face_at(x, my + 0.0035 + bow, rr * 0.4)); ur.append(rr * HS)
+	k.s.tube(up, ur, lip, {"sides": 6, "per": 1})
+	var low: Array = []; var lr: Array = []
+	for i in 5:
+		var x := lerpf(-0.019, 0.019, i / 4.0)
+		var rr := (0.0012 + 0.0042 * lf * (1.0 - pow(absf(x) / 0.019, 2.0)))
+		low.append(face_at(x, my - 0.004 - 0.001 * (1.0 - absf(x) / 0.019), rr * 0.35)); lr.append(rr * HS)
+	k.s.tube(low, lr, lip, {"sides": 6, "per": 1})
+	var line := fixed(Color(0.36, 0.2, 0.18))
+	k.s.tube([face_at(-0.024, my + 0.001, 0.001), face_at(0, my, 0.003), face_at(0.024, my + 0.001, 0.001)], [0.0008 * HS, 0.0013 * HS, 0.0008 * HS], line, {"sides": 4, "per": 2})
+	# Ears, set back on the sides between the brow and the nose's base.
+	for side in [-1.0, 1.0]:
+		var ey := 0.096
+		var ex: float = float(_row(ey)[1])
 		if race == "elf":
-			k.s.tube([hp(side * 0.083, 0.088, 0.0), hp(side * 0.1, 0.125, -0.02), hp(side * 0.13, 0.185, -0.05)], [0.016 * HS, 0.012 * HS, 0.002], sk, {"sides": 6, "per": 2, "flat": 0.45, "side": Vector3(0, 0, 1)})
+			k.s.tube([hp(side * (ex - 0.004), 0.088, -0.004), hp(side * (ex + 0.014), 0.125, -0.024), hp(side * (ex + 0.045), 0.185, -0.054)], [0.016 * HS, 0.012 * HS, 0.002], sk, {"sides": 6, "per": 2, "flat": 0.45, "side": Vector3(0, 0, 1)})
 		elif race == "orc":
-			k.s.tube([hp(side * 0.085, 0.092, -0.005), hp(side * 0.106, 0.112, -0.02), hp(side * 0.122, 0.132, -0.03)], [0.018 * HS, 0.013 * HS, 0.002], sk, {"sides": 6, "per": 2, "flat": 0.45, "side": Vector3(0, 0, 1)})
+			k.s.tube([hp(side * (ex - 0.002), 0.092, -0.01), hp(side * (ex + 0.02), 0.112, -0.025), hp(side * (ex + 0.036), 0.132, -0.035)], [0.018 * HS, 0.013 * HS, 0.002], sk, {"sides": 6, "per": 2, "flat": 0.45, "side": Vector3(0, 0, 1)})
 		else:
 			var big := 1.15 if race == "smallfolk" else 1.0
-			k.s.blob(hp(side * 0.088, 0.095, 0.0), v.call(0.012, 0.03, 0.021) * big, sk, {"lat": 5, "lon": 8})
-	# Eyes: a white with iris, pupil and a glint, under an upper lid.
+			var tilt := Basis(Vector3.RIGHT, -0.22) * Basis(Vector3.UP, side * 0.35)
+			k.s.blob(hp(side * (ex + 0.003), ey, -0.008), Vector3(0.009, 0.029, 0.019) * big * HS, sk, {"lat": 5, "lon": 9, "basis": tilt})
+			# The rim of the ear.
+			var rim: Array = []; var rr2: Array = []
+			for j in 7:
+				var a := lerpf(-0.4, PI + 0.2, j / 6.0)
+				rim.append(hp(side * (ex + 0.007), ey + cos(a) * 0.027 * big, -0.008 - sin(a) * 0.017 * big)); rr2.append(0.0032 * HS)
+			k.s.tube(rim, rr2, sk, {"sides": 5, "per": 1})
+	# Eyes: a white with iris, pupil and a glint, set in the socket under an upper lid.
 	var white := fixed(Color(0.93, 0.91, 0.87))
 	var iris := fixed(eye_color)
 	var pupil := fixed(Color(0.04, 0.035, 0.03))
 	var shine := fixed(Color(1, 1, 1))
-	var er := 0.0158 * (1.1 if race in ["elf", "smallfolk"] else 1.0)
+	var er := 0.0158 * (1.1 if race in ["elf", "smallfolk"] else 1.0) * (1.04 if female else 1.0)
+	var v := func (x: float, y: float, z: float) -> Vector3: return Vector3(x, y, z) * HS
 	for side in [-1.0, 1.0]:
-		var c := hp(side * 0.033, 0.104, 0.084)
+		var c := face_at(side * 0.034, 0.106, 0.0, false) - Vector3(0, 0, er * 0.62 * HS)
 		k.s.blob(c, v.call(er, er, er), white, {"lat": 6, "lon": 10})
 		k.s.blob(c + v.call(0, 0, er * 0.83), v.call(er * 0.6, er * 0.6, er * 0.22), iris, {"lat": 4, "lon": 10})
 		k.s.blob(c + v.call(0, 0, er * 0.95), v.call(er * 0.3, er * 0.32, er * 0.1), pupil, {"lat": 3, "lon": 8})
 		k.s.blob(c + v.call(side * -0.004, 0.004, er * 1.02), v.call(er * 0.12, er * 0.12, er * 0.05), shine, {"lat": 2, "lon": 4})
-		# Upper lid over the top quarter of the eye, with a dark lash line along its edge.
 		var tilt := Basis(Vector3.FORWARD, side * -0.1 if race != "elf" else side * 0.16)
 		k.s.blob(c + v.call(0, er * 0.8, er * 0.02), v.call(er * 1.16, er * 0.45, er * 1.1), sk, {"lat": 5, "lon": 12, "basis": tilt})
+		# A soft lower lid.
+		k.s.tube([c + tilt * v.call(-er * 0.95, -er * 0.35, er * 0.5), c + tilt * v.call(0, -er * 0.78, er * 0.72), c + tilt * v.call(er * 0.95, -er * 0.35, er * 0.5)],
+			[0.0016 * HS, 0.0024 * HS, 0.0016 * HS], sk, {"sides": 5, "per": 2})
 		var lash := fixed(Color(0.12, 0.08, 0.06))
 		var lw := 0.0026 if female else 0.0016
-		var lid: Array = []; var lr: Array = []
+		var lid: Array = []; var lr2: Array = []
 		for j in 5:
 			var a := lerpf(-1.25, 1.25, j / 4.0)
-			lid.append(c + tilt * v.call(sin(a) * er * 1.05, er * 0.42 + cos(a) * er * 0.12, cos(a) * er * 0.98)); lr.append(lw * HS * (0.6 + 0.4 * cos(a)))
-		k.s.tube(lid, lr, lash, {"sides": 5, "per": 2})
+			lid.append(c + tilt * v.call(sin(a) * er * 1.05, er * 0.42 + cos(a) * er * 0.12, cos(a) * er * 0.98)); lr2.append(lw * HS * (0.6 + 0.4 * cos(a)))
+		k.s.tube(lid, lr2, lash, {"sides": 5, "per": 2})
 	if race == "orc":
 		var tusk := fixed(Color("#e6d9b8"))
 		for side in [-1.0, 1.0]:
-			k.s.tube([hp(side * 0.03, 0.036, 0.09), hp(side * 0.034, 0.055, 0.103), hp(side * 0.031, 0.068, 0.101)], [0.0065 * HS, 0.0045 * HS, 0.0012], tusk, {"sides": 6, "per": 2})
+			var base := face_at(side * 0.027, my - 0.006, 0.003)
+			k.s.tube([base, base + v.call(side * 0.003, 0.018, 0.01), base + v.call(side * 0.001, 0.03, 0.009)], [0.0065 * HS, 0.0045 * HS, 0.0012], tusk, {"sides": 6, "per": 2})
 
 
-## Eyebrows in the hair colour.
+## Eyebrows in the hair colour, lying on the brow ridge.
 func brows(thick := 1.0) -> void:
 	k.on("rigid", ["Head"])
 	var hr := slot(HAIR, 0.85)
+	var arch := 0.003 if female else 0.0
 	for side in [-1.0, 1.0]:
-		k.s.tube([hp(side * 0.013, 0.127, 0.101), hp(side * 0.033, 0.132, 0.102), hp(side * 0.055, 0.125, 0.092)], [0.004 * thick * HS, 0.0048 * thick * HS, 0.0028 * thick * HS], hr, {"sides": 5, "per": 2, "flat": 0.55, "side": Vector3.FORWARD})
+		k.s.tube([face_at(side * 0.012, 0.127, 0.002), face_at(side * 0.033, 0.132 + arch, 0.003), face_at(side * 0.055, 0.125 + arch * 0.5, 0.002)],
+			[0.004 * thick * HS, 0.0048 * thick * HS, 0.0028 * thick * HS], hr, {"sides": 5, "per": 2, "flat": 0.55, "side": Vector3.FORWARD})
 
 
 ## A head wrapped in cloth (a balaclava): the skull and a plain, flattened face with no
@@ -1152,7 +1313,8 @@ func piece(spec: Dictionary, kind: String, style: String) -> ArrayMesh:
 	var hr := sc.add_painter(hair_tone); slots[hr] = HAIR
 	# The skull under the piece: shades the roots of hair and the inside of hats, and hides
 	# any of the piece buried in it.
-	sc.occluder(hp(0, 0.125, -0.005), Vector3(0.094, 0.104, 0.106) * HS)
+	sc.occluder(hp(0, 0.14, -0.01), Vector3(0.078, 0.075, 0.09) * HS)
+	sc.occluder(hp(0, fy(0.06), 0.03), Vector3(0.05 * float(face_build().jaw), 0.045, 0.05) * HS)
 	match kind:
 		"hair": _hair(style, hr)
 		"beard": _beard(style, hr)
@@ -1167,27 +1329,50 @@ func piece(spec: Dictionary, kind: String, style: String) -> ArrayMesh:
 	return out
 
 
-## The basic cap of hair over the crown, back and sides, leaving the face clear.
-func _cap(hr: int, fullness := 1.0, low := 0.0) -> void:
-	var sc := k.s
-	sc.blob(hp(0, 0.142 - low * 0.02, -0.022), Vector3(0.097, 0.102, 0.113) * fullness * HS, hr, {"lat": 12, "lon": 20, "lump": 0.04})
+## A point a little off the head's surface: angle round the head, height, and how far out.
+func scalp_point(theta: float, y: float, lift: float) -> Vector3:
+	var q := head_point(theta, y)
+	var q2 := head_point(theta + 0.02, y); var q3 := head_point(theta, y + 0.004)
+	var n := (q3 - q).cross(q2 - q).normalized()
+	if n.dot(q - Vector3(0, 0.11, -0.01)) < 0.0: n = -n
+	return hp(q.x, q.y, q.z) + n * lift * HS
 
 
-## A soft hairline over the forehead, from temple to temple, a little lower at the temples and
-## parted at the middle: it brings the hair down to a natural height and hides the edge where
-## the cap of hair meets the brow.
-func _hairline(hr: int, drop := 1.0) -> void:
-	var sc := k.s
-	for side in [-1.0, 1.0]:
-		var pts: Array = []; var rr: Array = []
-		for i in 6:
-			var t := i / 5.0
-			var a: float = side * lerpf(0.06, 1.2, t)
-			var y := 0.198 - (0.01 + 0.048 * pow(t, 1.25)) * drop
-			var lift := 1.0 - pow((y - 0.125) / 0.1, 2.0)
-			var r := sqrt(maxf(lift, 0.05))
-			pts.append(hp(sin(a) * 0.094 * r, y, -0.005 + cos(a) * 0.104 * r + 0.002)); rr.append((0.022 - 0.008 * t) * HS)
-		sc.tube(pts, rr, hr, {"sides": 6, "per": 2, "flat": 0.72, "side": Vector3(0, 0.35, 1).normalized()})
+## The cap of hair, laid over the skull itself so it fits it exactly, with a clean hairline:
+## across the forehead at the top of the face's upper third, round the temples, down in front of
+## the ears as sideburns, over the ears and down to the nape. `soft` gives the rounder line and
+## lower temples of long, tied-back hair.
+func _cap(hr: int, fullness := 1.0, low := 0.0, soft := false) -> void:
+	var f := 0.188 - low * 0.02
+	var line := [[0.0, f], [0.45, f - 0.002], [0.8, f - 0.008], [1.05, 0.15], [1.22, 0.112], [1.36, 0.106], [1.47, 0.128], [1.68, 0.136],
+		[1.95, 0.108], [2.3, 0.078], [2.8, 0.06], [PI, 0.056]]
+	if soft:
+		line = [[0.0, f - 0.004], [0.5, f - 0.01], [0.85, f - 0.026], [1.1, 0.14], [1.28, 0.118], [1.4, 0.118], [1.5, 0.13], [1.68, 0.136],
+			[1.95, 0.108], [2.3, 0.078], [2.8, 0.06], [PI, 0.056]]
+	var at := func (a: float) -> float:
+		for i in range(line.size() - 1):
+			if a <= float(line[i + 1][0]):
+				var t := (a - float(line[i][0])) / (float(line[i + 1][0]) - float(line[i][0]))
+				return lerpf(line[i][1], line[i + 1][1], t * t * (3.0 - 2.0 * t))
+		return float(line[-1][1])
+	var thick := 0.006 + 0.25 * maxf(fullness - 0.98, 0.0)
+	var lift := func (y: float) -> float: return thick * (1.0 + 0.9 * smoothstep(0.15, 0.225, y))
+	var cols := 32; var rows := 8
+	var rings: Array = []
+	for r in rows:
+		var ring := PackedVector3Array()
+		for j in cols:
+			var b := 2.0 * j / cols - 1.0
+			var th := PI * signf(b) * pow(absf(b), 1.2)
+			var h: float = at.call(absf(th))
+			var y: float; var l: float
+			if r == 0: y = h; l = -0.002
+			elif r == 1: y = h; l = lift.call(h) * 0.75
+			else:
+				y = lerpf(h + 0.01, 0.222, pow(float(r - 2) / (rows - 3), 0.9)); l = lift.call(y)
+			ring.append(scalp_point(th, y, l))
+		rings.append(ring)
+	k.s.surface(rings, hr, {"tip1": hp(0, 0.229 + thick * 1.9, -0.011)})
 
 
 func _hair(style: String, hr: int) -> void:
@@ -1208,8 +1393,7 @@ func _hair(style: String, hr: int) -> void:
 				if d.z > 0.35 and d.y < 0.55: continue
 				sc.blob(hp(0, 0.14, -0.02) + d * 0.1 * HS, Vector3.ONE * 0.03 * HS, hr, {"lat": 4, "lon": 6})
 		"long", "waves":
-			_cap(hr)
-			_hairline(hr)
+			_cap(hr, 1.0, 0.0, true)
 			# Hair falls behind the shoulders in a soft curtain.
 			sc.loft([hp(0, -0.12, -0.075), hp(0, 0.0, -0.085), hp(0, 0.1, -0.075), hp(0, 0.2, -0.04)],
 				[Vector3(0.11, 0.025, 0.03), Vector3(0.105, 0.03, 0.04), Vector3(0.1, 0.06, 0.05), Vector3(0.07, 0.04, 0.03)], hr,
@@ -1217,21 +1401,17 @@ func _hair(style: String, hr: int) -> void:
 			for side in [-1.0, 1.0]:
 				sc.tube([hp(side * 0.08, 0.17, 0.02), hp(side * 0.095, 0.08, 0.0), hp(side * 0.1, -0.03, -0.02)], [0.022, 0.024, 0.016], hr, {"sides": 8, "per": 2, "flat": 0.6, "side": Vector3(side, 0, 0)})
 		"bun":
-			_cap(hr, 0.98)
-			_hairline(hr, 0.8)
+			_cap(hr, 0.98, 0.0, true)
 			sc.blob(hp(0, 0.2, -0.1), Vector3(0.048, 0.044, 0.044), hr, {"lat": 6, "lon": 10, "lump": 0.1})
 		"low_bun":
-			_cap(hr, 0.98)
-			_hairline(hr, 0.8)
+			_cap(hr, 0.98, 0.0, true)
 			sc.blob(hp(0, 0.07, -0.12), Vector3(0.05, 0.042, 0.04), hr, {"lat": 6, "lon": 10, "lump": 0.1})
 		"ponytail":
-			_cap(hr, 0.98)
-			_hairline(hr, 0.8)
+			_cap(hr, 0.98, 0.0, true)
 			sc.blob(hp(0, 0.15, -0.115), Vector3(0.024, 0.024, 0.02), hr, {"lat": 4, "lon": 8})
 			sc.tube([hp(0, 0.15, -0.12), hp(0, 0.09, -0.15), hp(0, -0.02, -0.14), hp(0, -0.1, -0.12)], [0.026, 0.032, 0.026, 0.006], hr, {"sides": 8, "per": 2})
 		"braids":
-			_cap(hr, 0.99)
-			_hairline(hr, 0.9)
+			_cap(hr, 0.99, 0.0, true)
 			for side in [-1.0, 1.0]:
 				var top := hp(side * 0.085, 0.09, -0.04)
 				for j in 6:
@@ -1261,41 +1441,57 @@ func _hair(style: String, hr: int) -> void:
 
 func _beard(style: String, hr: int) -> void:
 	var sc := k.s
-	var jaw: float = {"dwarf": 1.1, "elf": 0.86, "smallfolk": 0.9}.get(race, 1.0)
-	# The beard grows along the jaw from one sideburn round the chin to the other, under the
-	# lips, so the mouth still shows; a moustache sits over the top lip.
-	var line := [Vector3(-0.087, 0.1, 0.004), Vector3(-0.081, 0.062, 0.034), Vector3(-0.064, 0.026, 0.064), Vector3(-0.036, 0.006, 0.083),
-		Vector3(0, -0.002, 0.09), Vector3(0.036, 0.006, 0.083), Vector3(0.064, 0.026, 0.064), Vector3(0.081, 0.062, 0.034), Vector3(0.087, 0.1, 0.004)]
-	var thick := {"short": 0.55, "full": 1.0, "long": 1.0, "braided": 1.0}.get(style, 0.0) as float
+	var my := fy(0.046)
+	# The beard grows along the jaw from one sideburn round the chin to the other, below the
+	# lower lip so the mouth shows; the moustache sits between the nose and the top lip.
+	var thick := {"short": 0.5, "full": 1.0, "long": 1.0, "braided": 1.0}.get(style, 0.0) as float
 	if thick > 0.0:
-		var pts: Array = []; var rr: Array = []
-		for i in line.size():
-			var q: Vector3 = line[i]
-			var mid := 1.0 - absf(i - 4.0) / 4.0
-			pts.append(hp(q.x * jaw, q.y, q.z)); rr.append((0.011 + 0.017 * mid) * thick * HS)
-		sc.tube(pts, rr, hr, {"sides": 8, "per": 2, "lump": 0.05})
-		sc.tube([hp(-0.042, 0.048, 0.092), hp(-0.02, 0.06, 0.106), hp(0, 0.063, 0.109), hp(0.02, 0.06, 0.106), hp(0.042, 0.048, 0.092)],
-			[0.005 * HS, 0.009 * HS, 0.01 * HS, 0.009 * HS, 0.005 * HS], hr, {"sides": 6, "per": 2})
+		# One sheet over the jaw, chin and lower cheeks: its top edge runs from the sideburns
+		# down across the cheeks to the corners of the mouth and under the lower lip; it wraps
+		# under the jaw and, when full, hangs a little below the chin.
+		var rows: Array = []
+		var n_rows := 6
+		for r in n_rows:
+			var row: Array = []
+			var t := float(r) / (n_rows - 1)
+			for j in 17:
+				var th := lerpf(-1.36, 1.36, j / 16.0)
+				var a := absf(th)
+				var top := lerpf(fy(0.034), 0.108, smoothstep(0.3, 1.2, a))
+				var bottom := fy(0.004) - 0.01 * (1.0 - smoothstep(0.0, 1.2, a))
+				var y := lerpf(top, bottom, t)
+				var lift := (0.0035 + 0.007 * thick) * smoothstep(0.0, 0.25, t) * (1.0 - 0.4 * smoothstep(1.0, 1.36, a)) + 0.001
+				var q := scalp_point(th, y, lift)
+				if r == n_rows - 1 and thick > 0.7: q += Vector3(0, -0.028 * (1.0 - a / 1.6), 0.006) * HS
+				row.append(q)
+			rows.append(row)
+		sc.plate(rows, 0.004 * HS, hr, {"out": Vector3(0, 0, 1)})
+	if style in ["short", "full", "long", "braided", "moustache", "goatee"]:
+		var mo: Array = []; var mr: Array = []
+		for i in 7:
+			var x := lerpf(-0.03, 0.03, i / 6.0)
+			var droop := 0.012 * pow(absf(x) / 0.03, 2.0)
+			var r := 0.0045 + 0.0045 * (1.0 - pow(absf(x) / 0.03, 2.0))
+			mo.append(face_at(x, my + 0.011 - droop, r * 0.5)); mr.append(r * HS)
+		sc.tube(mo, mr, hr, {"sides": 6, "per": 1})
 	match style:
-		"full":
-			sc.blob(hp(0, -0.012, 0.074), Vector3(0.05 * jaw, 0.04, 0.038) * HS, hr, {"lat": 6, "lon": 12, "lump": 0.06})
 		"long", "braided":
 			var length := 0.17 if style == "long" else 0.13
-			sc.loft([hp(0, 0.02, 0.07), hp(0, -0.03, 0.08), hp(0, -0.03 - length * 0.5, 0.075), hp(0, -0.03 - length, 0.06)],
-				[Vector3(0.062 * jaw, 0.035, 0.03), Vector3(0.058 * jaw, 0.04, 0.035), Vector3(0.042, 0.03, 0.028), Vector3(0.012, 0.01, 0.01)] , hr,
+			var top := face_at(0, fy(0.02), 0.0)
+			var dn := Vector3(0, -1, 0.12).normalized()
+			sc.loft([top + Vector3(0, 0.02, -0.01) * HS, top + dn * 0.03 * HS, top + dn * length * 0.55 * HS, top + dn * length * HS],
+				[Vector3(0.06, 0.03, 0.02), Vector3(0.056, 0.035, 0.026), Vector3(0.04, 0.026, 0.022), Vector3(0.012, 0.01, 0.01)], hr,
 				{"sides": 12, "per": 2, "up": Vector3.FORWARD, "lump": 0.06, "cap0": false})
 			if style == "braided":
 				for i in 4:
-					sc.blob(hp(0, -0.17 - i * 0.03, 0.058 - i * 0.004), Vector3(0.018, 0.02, 0.018) * (1.0 - i * 0.12) * HS, hr, {"lat": 4, "lon": 7})
+					sc.blob(top + dn * (length + 0.01 + i * 0.03) * HS, Vector3(0.018, 0.02, 0.018) * (1.0 - i * 0.12) * HS, hr, {"lat": 4, "lon": 7})
 				var ring := k.s.add_painter(func (p, n, v, w): return Color(0.8, 0.72, 0.5))
-				sc.tube([hp(-0.02, -0.162, 0.058), hp(0, -0.157, 0.076), hp(0.02, -0.162, 0.058)], [0.006, 0.006, 0.006], ring, {"sides": 5, "per": 1})
+				var rc := top + dn * (length + 0.002) * HS
+				sc.tube([rc + Vector3(-0.02, 0, 0) * HS, rc + Vector3(0, 0, 0.018) * HS, rc + Vector3(0.02, 0, 0) * HS], [0.006, 0.006, 0.006], ring, {"sides": 5, "per": 1})
 		"goatee":
-			sc.blob(hp(0, 0.012, 0.088), Vector3(0.024, 0.032, 0.02) * HS, hr, {"lat": 5, "lon": 8})
-			sc.tube([hp(-0.03, 0.054, 0.098), hp(0, 0.062, 0.109), hp(0.03, 0.054, 0.098)], [0.005 * HS, 0.008 * HS, 0.005 * HS], hr, {"sides": 6, "per": 2})
-			sc.tube([hp(-0.03, 0.054, 0.098), hp(-0.022, 0.03, 0.094), hp(-0.012, 0.016, 0.092)], [0.005 * HS, 0.006 * HS, 0.006 * HS], hr, {"sides": 5, "per": 1})
-			sc.tube([hp(0.03, 0.054, 0.098), hp(0.022, 0.03, 0.094), hp(0.012, 0.016, 0.092)], [0.005 * HS, 0.006 * HS, 0.006 * HS], hr, {"sides": 5, "per": 1})
-		"moustache":
-			sc.tube([hp(-0.05, 0.042, 0.09), hp(-0.022, 0.06, 0.106), hp(0, 0.063, 0.109), hp(0.022, 0.06, 0.106), hp(0.05, 0.042, 0.09)], [0.004 * HS, 0.01 * HS, 0.011 * HS, 0.01 * HS, 0.004 * HS], hr, {"sides": 6, "per": 2})
+			sc.blob(face_at(0, fy(0.018), 0.006), Vector3(0.022, 0.03, 0.014) * HS, hr, {"lat": 5, "lon": 8})
+			for side in [-1.0, 1.0]:
+				sc.tube([face_at(side * 0.026, my + 0.004, 0.003), face_at(side * 0.02, my - 0.012, 0.004), face_at(side * 0.01, fy(0.026), 0.005)], [0.004 * HS, 0.005 * HS, 0.005 * HS], hr, {"sides": 5, "per": 1})
 
 
 func _hat(style: String, slots: Dictionary) -> void:
