@@ -631,6 +631,7 @@ func _process(dt: float) -> void:
 				art_materials[key].next_pass.set_shader_parameter("world_time", elapsed)
 	var players = get_tree().get_nodes_in_group("player")
 	var nearby_player: Node3D = players[0] if not players.is_empty() else null
+	if nearby_player != null and atlas != null: AtlasGrass.track(nearby_player.global_position)
 
 	for resident in residents:
 		if is_instance_valid(resident):
@@ -1617,18 +1618,30 @@ func flower_mesh(variant: int = 0) -> ArrayMesh:
 	return art_meshes[key]
 
 func fern_mesh() -> ArrayMesh:
+	## A shuttlecock fern: seven fronds rise from the crown, arch over and droop at the tip.
+	## Paired leaflets shrink toward both ends and tilt up from the rib, so each frond
+	## has a shallow V cross-section and reads as a fern from low and high cameras alike.
 	if not art_meshes.has("fern"):
 		var faces: Array[PackedVector3Array] = []
-		for i in range(6):
-			var a = float(i) / 6 * TAU
+		for i in range(7):
+			var a = float(i) / 7 * TAU + sin(i * 1.7) * 0.25
 			var axis = Vector3(cos(a), 0, sin(a))
 			var across = Vector3(-sin(a), 0, cos(a))
-			for j in range(1, 5):
-				var t = float(j) / 5
-				var p = axis * t * 0.9 + Vector3.UP * sin(t * PI * 0.8) * 0.58
-				var width = sin(t * PI) * 0.22
+			var reach = 0.62 + 0.12 * sin(i * 2.3)
+			var rise = 0.5 + 0.1 * cos(i * 1.9)
+			var rib = func(t: float) -> Vector3:
+				return axis * reach * t + Vector3.UP * (sin(t * PI * 0.62) * rise - t * t * 0.18)
+			for j in range(1, 8):
+				var t = float(j) / 8.0
+				var p: Vector3 = rib.call(t)
+				var ahead: Vector3 = rib.call(minf(t + 0.07, 1.0))
+				var along = (ahead - p).normalized()
+				var width = sin(pow(t, 0.8) * PI) * 0.12 + 0.015
 				for side in [-1.0, 1.0]:
-					faces.append(PackedVector3Array([p - axis * 0.14, p + across * side * width + axis * 0.14, p + axis * 0.12]))
+					var tip = p + across * side * width + along * 0.05 + Vector3.UP * width * 0.45
+					faces.append(PackedVector3Array([p - along * 0.045, tip, p + along * 0.05]))
+			var end: Vector3 = rib.call(1.0)
+			faces.append(PackedVector3Array([rib.call(0.875) - across * 0.02, rib.call(0.875) + across * 0.02, end]))
 		art_meshes.fern = B._flat_geometry(faces)
 	return art_meshes.fern
 

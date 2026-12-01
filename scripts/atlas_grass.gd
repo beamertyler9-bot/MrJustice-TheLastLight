@@ -6,8 +6,8 @@ const ROAD = preload("res://scripts/road_surface.gd")
 const REGION = preload("res://scripts/regional_ground.gd")
 const SITES = preload("res://scripts/region_sites.gd")
 const REACH := [70.0, 105.0, 135.0]
-const DRAW_NEAR := [0.5, 0.79, 1.0]
-const DRAW_MID := [0.16, 0.25, 0.33]
+const DRAW_NEAR := [0.45, 0.72, 1.0]
+const DRAW_MID := [0.12, 0.18, 0.24]
 const GRASSY := [9, 10, 11, 14, 15]
 static var _near_mesh: ArrayMesh
 static var _mid_mesh: ArrayMesh
@@ -31,7 +31,7 @@ static func start(world, key: Vector2i, chunk: Node3D) -> Dictionary:
 
 static func step(world, job: Dictionary) -> bool:
 	const MASK_COUNT := 256
-	const TOTAL_COUNT := MASK_COUNT * 5
+	const TOTAL_COUNT := MASK_COUNT * 7
 	var mask: PackedByteArray = job.mask
 	var buffer: PackedFloat32Array = job.buffer
 	var origin := Vector2(job.key) * 48.0
@@ -60,6 +60,8 @@ static func step(world, job: Dictionary) -> bool:
 		var layer := i / MASK_COUNT - 1
 		var sub := Vector2(layer % 2, layer / 2)
 		var uv := (sub + Vector2(rng.randf_range(0.14, 0.86), rng.randf_range(0.14, 0.86))) * 0.5
+		# Two extra clumps per cell fill the gaps between the four quadrant clumps.
+		if layer >= 4: uv = Vector2(rng.randf(), rng.randf())
 
 		var shift := Vector2((x + z) % 2, (x + z / 2) % 2) * 0.5
 		uv = (uv + shift).posmod(1.0)
@@ -75,8 +77,8 @@ static func step(world, job: Dictionary) -> bool:
 			var base := Color(REGION.GRASS[biome - 9])
 			var tip := Color(REGION.MEADOW[biome - 9])
 			if biome == 9 or biome == 11:
-				base = base.lerp(Color("#6f8c34"), 0.65)
-				tip = tip.lerp(Color("#a8bc54"), 0.7)
+				base = base.lerp(Color("#5b7d2d"), 0.65)
+				tip = tip.lerp(Color("#8aa244"), 0.7)
 			job.biomes[biome] = [base, tip]
 		var palette: Array = job.biomes[biome]
 		var tint: Color = palette[0].lerp(palette[1], variation)
@@ -132,39 +134,70 @@ static func update(chunk: Node3D, position: Vector3, quality: int) -> void:
 
 static func _ensure_assets() -> void:
 	if _near_mesh != null: return
-	_near_mesh = _blades(4, true)
-	_mid_mesh = _blades(2, false)
+	_near_mesh = _clump(true)
+	_mid_mesh = _clump(false)
 	for reach in REACH:
 		var material := ShaderMaterial.new()
 		material.shader = preload("res://shaders/atlas_grass.gdshader")
 		material.set_shader_parameter("grass_distance", reach)
 		_materials.append(material)
 
-static func _blades(count: int, curved: bool) -> ArrayMesh:
+## Keeps the blades near the hero bending away as he walks through.
+static func track(position: Vector3) -> void:
+	for material in _materials: material.set_shader_parameter("bend_center", position)
+
+const BLADES := 11
+
+## One clump of thin, tapered, curved blades: the tallest stand in the middle and the
+## outer blades lean out, like a real tussock. Near clumps bend each blade along a curve
+## (three triangles); middle-distance clumps keep the same silhouettes as one triangle each.
+## UV.x runs across a blade (-1..1, for rounded normals), UV.y from root to tip;
+## UV2 holds the blade's root (the shader hashes it into a per-blade random for colour,
+## flutter and thinning).
+static func _clump(curved: bool) -> ArrayMesh:
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for i in count:
-		var forward := Vector3(cos(i * 2.39996), 0.0, sin(i * 2.39996))
-		var side := Vector3(-forward.z, 0.0, forward.x)
-		var root := forward * (0.09 + i * 0.029)
-		var height: float = [0.65, 0.83, 0.49, 0.57][i]
-		var wide := 0.057 + i * 0.007
-		var mid := root + forward * 0.11 + Vector3.UP * height * 0.56
-		var tip := root + forward * (0.26 + i * 0.055) + Vector3.UP * height
-		var left := root - side * wide
-		var right := root + side * wide
-		if curved:
-			var mid_left := mid - side * wide * 0.59
-			var mid_right := mid + side * wide * 0.59
-			_triangle(surface, [left, right, mid_left], [0.0, 0.0, 0.56])
-			_triangle(surface, [right, mid_right, mid_left], [0.0, 0.56, 0.56])
-			_triangle(surface, [mid_left, mid_right, tip], [0.56, 0.56, 1.0])
-		else:
-			_triangle(surface, [left, right, tip], [0.0, 0.0, 1.0])
-	surface.generate_normals()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7341
+	for i in BLADES:
+		var f := (float(i) + 0.5) / BLADES
+		var spin := i * 2.39996 + rng.randf_range(-0.3, 0.3)
+		var out := Vector3(cos(spin), 0.0, sin(spin))
+		var root := out * (0.03 + 0.3 * sqrt(f))
+		var height := lerpf(0.58, 0.32, f) * rng.randf_range(0.85, 1.12)
+		var face := spin + PI * 0.5 + rng.randf_range(-0.7, 0.7)
+		var side := Vector3(cos(face), 0.0, sin(face))
+		var lean := (out * lerpf(0.22, 0.6, f) + Vector3(rng.randf_range(-0.12, 0.12), 0.0, rng.randf_range(-0.12, 0.12))) * height
+		var wide := rng.randf_range(0.026, 0.036) * (1.0 if curved else 1.25)
+		var points: Array = []
+		var widths: Array = []
+		var heights: Array = []
+		for t in ([0.0, 0.5, 1.0] if curved else [0.0, 1.0]):
+			# A quadratic curve: straight up at the root, leaning over near the tip.
+			points.append(root + Vector3.UP * height * (t * (1.0 - 0.18 * t * t)) + lean * t * t)
+			widths.append(wide * (1.0 - pow(t, 1.6)))
+			heights.append(t)
+		var normal := side.cross(Vector3.UP).normalized()
+		for k in points.size() - 1:
+			var a: Vector3 = points[k]
+			var b: Vector3 = points[k + 1]
+			var wa: float = widths[k]
+			var wb: float = widths[k + 1]
+			var ta: float = heights[k]
+			var tb: float = heights[k + 1]
+			var corners := [[a - side * wa, -1.0, ta], [a + side * wa, 1.0, ta], [b - side * wb, -1.0, tb], [b + side * wb, 1.0, tb]]
+			if wb <= 0.0001:
+				_vertex(surface, corners[0], root, normal, side)
+				_vertex(surface, corners[1], root, normal, side)
+				_vertex(surface, [b, 0.0, tb], root, normal, side)
+			else:
+				for c in [0, 1, 2, 1, 3, 2]: _vertex(surface, corners[c], root, normal, side)
 	return surface.commit()
 
-static func _triangle(surface: SurfaceTool, points: Array, heights: Array) -> void:
-	for i in 3:
-		surface.set_uv(Vector2(0.0, heights[i]))
-		surface.add_vertex(points[i])
+static func _vertex(surface: SurfaceTool, corner: Array, root: Vector3, normal: Vector3, side: Vector3) -> void:
+	var across: float = corner[1]
+	surface.set_uv(Vector2(across, corner[2]))
+	surface.set_uv2(Vector2(root.x, root.z))
+	# Rounded normals: each blade reads as a slightly cupped leaf rather than a flat card.
+	surface.set_normal((normal + side * across * 0.6).normalized())
+	surface.add_vertex(corner[0])
