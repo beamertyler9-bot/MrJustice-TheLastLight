@@ -21,6 +21,10 @@ var _facets: Array = []
 var _owner := PackedInt32Array()
 var _solids: Array = []
 var _cur := -1
+## Skinned meshes tag each part with the bone group that moves it. Buried surfaces are only
+## removed against parts with the same tag, since differently moving parts can slide apart.
+var tag := -1
+var _tags := PackedInt32Array()
 
 ## Clean-topology switches. `adaptive` sizes each part's resolution to how big it is (a 3 mm
 ## whisker does not need ten sides) and drops rings along straight, even stretches; `cull`
@@ -184,7 +188,9 @@ func _skin(rings: Array, tip_start, tip_end, painter: int, alongs: Array, ridges
 		end_index = _v.size(); _v.append(tip_end); _along.append(1.0); _ridge.append(0.0); _painter.append(painter)
 	while _owner.size() < _v.size(): _owner.append(-1)
 	for k in range(start_index if start_index >= 0 else first, _v.size()): _owner[k] = _cur
+	if _cur >= 0: _solids[_cur]["tag"] = tag
 	_cur = -1
+	_pad_tags()
 	for k in range(rings.size() - 1):
 		for j in range(sides):
 			var j2 := (j + 1) % sides
@@ -196,6 +202,11 @@ func _skin(rings: Array, tip_start, tip_end, painter: int, alongs: Array, ridges
 		if start_index >= 0: _i.append_array(PackedInt32Array([start_index, first + j, first + j2]))
 		var last := first + (rings.size() - 1) * sides
 		if end_index >= 0: _i.append_array(PackedInt32Array([last + j, end_index, last + j2]))
+
+
+## Vertices added directly (sheets, membranes) take the current tag.
+func _pad_tags() -> void:
+	while _tags.size() < _v.size(): _tags.append(tag)
 
 
 ## A smooth limb along a path. Options: sides, per (smoothing steps per segment), flat (squash
@@ -589,11 +600,13 @@ func _visible_triangles() -> PackedByteArray:
 	var keep := PackedByteArray(); keep.resize(_i.size() / 3); keep.fill(1)
 	if not cull or _solids.is_empty(): return keep
 	while _owner.size() < _v.size(): _owner.append(-1)
+	_pad_tags()
 	var buried: Array = []; buried.resize(_v.size())
 	for k in range(_v.size()):
 		var hits: Array = []
 		for s in range(_solids.size()):
 			if s == _owner[k]: continue
+			if int(_solids[s].get("tag", -1)) != _tags[k]: continue
 			if _inside(_solids[s], _v[k]): hits.append(s)
 		buried[k] = hits
 	for t in range(0, _i.size(), 3):
@@ -625,15 +638,16 @@ func _drop_hidden() -> void:
 	_facets = nf
 	# Compact the vertices so nothing unused is stored.
 	var remap := PackedInt32Array(); remap.resize(_v.size()); remap.fill(-1)
-	var nv := PackedVector3Array(); var na := PackedFloat32Array(); var nr := PackedFloat32Array(); var np := PackedInt32Array(); var no := PackedInt32Array()
+	var nv := PackedVector3Array(); var na := PackedFloat32Array(); var nr := PackedFloat32Array(); var np := PackedInt32Array(); var no := PackedInt32Array(); var nt := PackedInt32Array()
 	while _owner.size() < _v.size(): _owner.append(-1)
+	_pad_tags()
 	for k in range(ni.size()):
 		var old := ni[k]
 		if remap[old] < 0:
 			remap[old] = nv.size()
-			nv.append(_v[old]); na.append(_along[old]); nr.append(_ridge[old]); np.append(_painter[old]); no.append(_owner[old])
+			nv.append(_v[old]); na.append(_along[old]); nr.append(_ridge[old]); np.append(_painter[old]); no.append(_owner[old]); nt.append(_tags[old])
 		ni[k] = remap[old]
-	_v = nv; _along = na; _ridge = nr; _painter = np; _owner = no; _i = ni
+	_v = nv; _along = na; _ridge = nr; _painter = np; _owner = no; _tags = nt; _i = ni
 
 
 ## Bakes everything added so far into one mesh, moved so `origin` (in the same space the

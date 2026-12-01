@@ -538,3 +538,50 @@ the Bellkeeper (51.9k → 30.0k), the Riftback (38.1k → 19.6k), the Hollow Hou
 
 Every scene's rig bindings were checked to still resolve (125/125). The Bellkeeper fight and
 the wildlife probe were run in game with no errors.
+
+## NPC pass: townsfolk, the Scrappers and the Dissonance
+
+Every townsperson, the three Scrapper bandits and their leader, the Dissonance, now share one
+body kit (`tools/townsfolk_kit.gd`, `tools/sculpt_townsfolk.gd`), baked by
+`tools/bake_townsfolk.gd` and `tools/bake_bandits.gd`.
+
+- **Real proportions with a light fantasy lean.** The bodies are built on the residents'
+  motion-capture skeleton, so the idle, talk and walk clips still drive them, and each race
+  scales the skeleton itself. Humans are about 7.5 heads tall. Elves have longer legs and
+  necks, narrow shoulders and pointed ears. Dwarves are about 5 heads tall, broad and short
+  in the leg. Orcs have heavy shoulders and arms, a big jaw, tusks and swept-back ears.
+  Smallfolk have a large head and hands, short legs and bare feet. Women use the women's
+  skeleton and clips: narrower shoulders, wider hips, a smaller jaw and brow.
+- **Faces read at a distance.** The face is lofted up from the chin to the brow, with a
+  bridged nose and tip, two lips, ears, eyes (white, iris, pupil and glint) under an upper
+  lid with a lash line, and brows. Hair and beards follow real cuts: crop, swept, curls, mop,
+  long, waves, bun, low bun, ponytail, braids, top knot, mohawk and fringe, plus full,
+  braided, long, short, goatee and moustache beards. Hats are a straw hat, coif, kerchief,
+  flat cap, baker's cap, wizard hat, hood and kettle helm.
+- **Clothes are layered as worn.** The base layer is a shirt and trousers, or a skirt. Over it
+  go a coat or tunic with an opening, tails cut to the right length, quilting, tabard or
+  bodice. Then the accessories: belts, aprons with ties, stoles, cowls with a hood lying back,
+  satchel straps, scarves, bandoliers, pauldrons, bracers, gloves and shin wraps. Skirts are
+  folded tubes that move with the thighs, so legs no longer push through them.
+- **One mesh, any colours.** Each body is one skinned mesh. Its vertices carry shading in
+  their colour and weights for eight palette slots (skin, hair, three cloths, trim, leather,
+  metal) in two custom channels. `shaders/townsfolk.gdshader` mixes the palette in, with a
+  soft two-band light, a rim and a little shine. So 70 bodies (5 races × 2 sexes × 7 outfits:
+  work, smith, apron, merchant, robe, guard, traveller) and 79 head pieces dress every NPC in
+  the game. `scripts/townsfolk.gd` picks the body, hair, beard, hat and colours from each
+  resident's id, role, region and name. Names decide sex where they say it ("Auntie",
+  "Master"). Bodies are about 4–6k triangles and head pieces a few hundred.
+- **The Scrappers keep their identity.** They wear black and red with the split white-and-
+  black mask. The mask is now a shaped face plate with a ridge over the nose, dark eye holes
+  (the black side ringed in red) and a red sound wave across the mouth. It is tied on with
+  the gang's red rag, knotted at the back with two tails. The purple gang badge is seated on
+  the new chest.
+  - The **scout** is lean, in a short coat with a scarf, shin wraps and a satchel strap.
+  - The **bruiser** is bulky, in a quilted red jerkin with steel pauldrons, bracers and a
+    bandolier, and has a mohawk.
+  - The **slinger** wears a long coat and a hood, with a bandolier of stone pouches.
+  - The **Dissonance** wears a bone-white mask with purple marks under a hood, a tall collar
+    and a floor-length coat with purple sound lines glowing down it.
+
+  All the game's pose sockets, weapons, the sling and the speaker staff are kept, so their
+  fights are unchanged. Each is about 9.5–10.5k triangles in all.

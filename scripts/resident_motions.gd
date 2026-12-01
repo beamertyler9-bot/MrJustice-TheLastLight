@@ -49,7 +49,7 @@ static func library_for(model_id: String, player: AnimationPlayer, skeleton: Ske
 	var facing: Vector3 = Basis(root_rest * pelvis_local).z
 	var model_yaw := atan2(facing.x, facing.z)
 	var pelvis_rest: Vector3 = skeleton.get_bone_rest(pelvis).origin
-	var female := model_id in FEMALE_MODELS
+	var female := model_id in FEMALE_MODELS or model_id.ends_with("_f")
 	# Two rig conventions ship with the townsfolk: most have a 180-degree root, three do not.
 	# Clips were baked separately against each, so pick the matching set.
 	var unflipped := absf(skeleton.get_bone_rest(root_bone).basis.get_euler().y) < 0.5
