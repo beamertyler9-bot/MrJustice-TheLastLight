@@ -617,3 +617,11 @@ body kit (`tools/townsfolk_kit.gd`, `tools/sculpt_townsfolk.gd`), baked by
     moustache, so the mouth shows. Long-haired men always have at least a short beard.
 - **Shoes** have darker soles. The neck no longer pokes through the chest when the head
   nods.
+- **Hair sits at a natural height.** Head pieces were built in the head bone's own frame, and
+  the women's rig turns its head bone differently from the men's, so hair on women tipped
+  back and showed a tall forehead. Pieces are now built in the rig's axes about the head and
+  turned back by each wearer's own head-bone rest turn. Long hair, buns, ponytails and
+  braids also get a soft parted hairline down to the temples.
+- **Gloves are clothing.** Smiths and guards wear leather gauntlets, the Scrappers grey
+  cloth gloves: a fitted glove over a slightly larger hand, and a flared cuff standing proud
+  of the sleeve with a darker turned edge. They are no longer paint on bare hands.

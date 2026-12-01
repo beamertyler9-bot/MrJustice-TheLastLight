@@ -154,6 +154,8 @@ static func dress(parent: Node3D, l: Dictionary) -> Node3D:
 	var skeleton: Skeleton3D = rig.find_children("*", "Skeleton3D", true, false)[0]
 	(skeleton.get_node("Body") as MeshInstance3D).material_override = mat
 	var head := BoneAttachment3D.new(); head.name = "HeadPieces"; head.bone_name = "Head"; skeleton.add_child(head)
+	# Pieces are modelled in the rig's axes about the head; undo this rig's head bone rest turn.
+	var unturn := Transform3D(skeleton.get_bone_global_rest(skeleton.find_bone("Head")).basis.inverse(), Vector3.ZERO)
 	for kind in ["hair", "beard", "hat"]:
 		var style: String = l.get(kind, "")
 		if style == "": continue
@@ -161,6 +163,7 @@ static func dress(parent: Node3D, l: Dictionary) -> Node3D:
 		if not _pieces.has(piece_path): _pieces[piece_path] = load(piece_path) if ResourceLoader.exists(piece_path) else null
 		if _pieces[piece_path] == null: continue
 		var mi := MeshInstance3D.new(); mi.name = kind.capitalize(); mi.mesh = _pieces[piece_path]; mi.material_override = mat
+		mi.transform = unturn
 		head.add_child(mi)
 	rig.set_meta("look", l)
 	return rig

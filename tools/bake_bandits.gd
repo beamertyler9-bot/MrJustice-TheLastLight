@@ -56,6 +56,7 @@ func _initialize() -> void:
 		for pc in c.pieces:
 			var mesh: ArrayMesh = Design.new().piece(spec, pc[0], pc[1])
 			var pm := MeshInstance3D.new(); pm.name = str(pc[1]).capitalize().replace(" ", ""); pm.mesh = mesh; pm.material_override = mat
+			pm.transform = Transform3D(skeleton.get_bone_global_rest(skeleton.find_bone("Head")).basis.inverse(), Vector3.ZERO)
 			head.add_child(pm); pm.owner = scene
 			tris += mesh.surface_get_arrays(0)[Mesh.ARRAY_INDEX].size() / 3
 		person.free()

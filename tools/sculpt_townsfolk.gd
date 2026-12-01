@@ -180,6 +180,33 @@ func _cuffs(side: float, o: Dictionary, sleeve_r: float) -> void:
 		k.s.tube(ring, rr, slot(int(e[1]), 0.88), {"sides": 4, "per": 1, "flat": 0.5, "side": axis, "cap0": false, "cap1": false})
 
 
+## Glove leather or cloth: a little darker at the knuckles and seams.
+func glove_paint(which: int, tone := 1.0) -> int:
+	var f := func (p: Vector3, n: Vector3, v: float, w: float) -> Color:
+		var t := tone * (0.9 + 0.06 * Sculpt.noise(p * 60.0) - 0.08 * v)
+		return Color(t, t, t)
+	return k.paint(f, which)
+
+
+## The cuff of a glove: a turned-back gauntlet round the wrist (from `from`, 0 shoulder ..
+## 1 wrist), standing a little proud of the sleeve, with a stitched band at its top edge.
+func _glove_cuff(side: float, which: int, from: float, sleeve_r := 1.0, tone := 1.0) -> void:
+	var sx := "L" if side > 0 else "R"
+	var sh := k.p("Upperarm_" + sx); var wr := k.p("Hand_" + sx)
+	var axis := (wr - sh).normalized()
+	k.on("chain", ["Lowerarm_" + sx, "Hand_" + sx], 0.03)
+	var pts: Array = []; var rr: Array = []
+	for i in 4:
+		var t := lerpf(from, 1.0, i / 3.0)
+		var flare := lerpf(1.0, 0.0, i / 3.0)
+		pts.append(sh.lerp(wr, t)); rr.append(arm_radius(t, sleeve_r) + 0.006 + 0.012 * flare * flare)
+	pts.append(wr + axis * 0.012); rr.append(arm_radius(1.0, sleeve_r) + 0.004)
+	var shade := func (p: Vector3, n: Vector3, v: float, w: float) -> Color:
+		var t := tone * (0.86 + 0.06 * Sculpt.noise(p * 50.0) - 0.12 * smoothstep(0.12, 0.0, v))
+		return Color(t, t, t)
+	k.s.tube(pts, rr, k.paint(shade, which), {"sides": 12, "per": 1, "cap0": false, "cap1": false})
+
+
 ## A hand: palm, a mitten of four fingers along the index bones, and a thumb.
 func hand(side: float, paint: int, size := 1.0) -> void:
 	var sx := "L" if side > 0 else "R"
@@ -578,7 +605,6 @@ func banded_sleeve(side: float, o: Dictionary) -> int:
 		mix[CLOTH_A] = float(mix.get(CLOTH_A, 0.0)) + c1 * (1.0 - c2)
 		var end_slot := SKIN
 		if bracer and along > 0.62: end_slot = METAL
-		elif gloves and along > 0.8: end_slot = LEATHER
 		mix[end_slot] = float(mix.get(end_slot, 0.0)) + c2
 		if bracer:
 			var b := smoothstep(0.62, 0.64, along) * (1.0 - smoothstep(0.93, 0.95, along))
@@ -622,7 +648,11 @@ func dress(name: String) -> void:
 	for side in [-1.0, 1.0]:
 		arm(side, banded_sleeve(side, o), 1.1 if o.get("quilted", false) else 1.0)
 		_cuffs(side, o, 1.1 if o.get("quilted", false) else 1.0)
-		hand(side, slot(LEATHER) if o.get("gloves", false) else sk, 1.0 if female else 1.06)
+		if o.get("gloves", false):
+			hand(side, glove_paint(LEATHER), (1.0 if female else 1.06) * 1.08)
+			_glove_cuff(side, LEATHER, 0.74, 1.1 if o.get("quilted", false) else 1.0)
+		else:
+			hand(side, sk, 1.0 if female else 1.06)
 		if lower == "trousers": leg(side, cloth(CLOTH_B))
 		else: leg(side, slot(SKIN, 0.95), 0.72)
 		if o.get("bare_feet", false): boot(side, sk, 0.0)
@@ -842,7 +872,8 @@ func _scrapper(o: Dictionary) -> void:
 	torso(garment(o), 0.006, chest)
 	for side in [-1.0, 1.0]:
 		arm(side, banded_sleeve(side, o), float(o.get("arms", 1.2)))
-		hand(side, slot(CLOTH_A, 0.8), 1.15)
+		hand(side, glove_paint(CLOTH_A, 0.8), 1.2)
+		_glove_cuff(side, CLOTH_A, 0.9, float(o.get("arms", 1.2)), 0.8)
 		leg(side, folds_on_leg(side), float(o.get("legs", 1.25)))
 		_gang_boot(side, float(o.get("boots", 0.42)))
 	var tails: float = o.get("tails", 0.0)
@@ -1127,7 +1158,10 @@ func piece(spec: Dictionary, kind: String, style: String) -> ArrayMesh:
 		"beard": _beard(style, hr)
 		"hat": _hat(style, slots)
 	var mat := ShaderMaterial.new(); mat.shader = load("res://shaders/townsfolk.gdshader")
-	var out := Kit.rigid_mesh(sc, slots, k.G["Head"], mat)
+	# Pieces keep the rig's own axes (x left, y up, z forward) about the head bone, not the head
+	# bone's turn, which differs between the men's and women's rigs; whoever wears a piece turns
+	# it back by their own head bone's rest turn (see Townsfolk.dress).
+	var out := Kit.rigid_mesh(sc, slots, Transform3D(Basis.IDENTITY, k.p("Head")), mat)
 	Sculpt.adaptive = true
 	Sculpt.occlusion = 0.0
 	return out
@@ -1137,6 +1171,23 @@ func piece(spec: Dictionary, kind: String, style: String) -> ArrayMesh:
 func _cap(hr: int, fullness := 1.0, low := 0.0) -> void:
 	var sc := k.s
 	sc.blob(hp(0, 0.142 - low * 0.02, -0.022), Vector3(0.097, 0.102, 0.113) * fullness * HS, hr, {"lat": 12, "lon": 20, "lump": 0.04})
+
+
+## A soft hairline over the forehead, from temple to temple, a little lower at the temples and
+## parted at the middle: it brings the hair down to a natural height and hides the edge where
+## the cap of hair meets the brow.
+func _hairline(hr: int, drop := 1.0) -> void:
+	var sc := k.s
+	for side in [-1.0, 1.0]:
+		var pts: Array = []; var rr: Array = []
+		for i in 6:
+			var t := i / 5.0
+			var a: float = side * lerpf(0.06, 1.2, t)
+			var y := 0.198 - (0.01 + 0.048 * pow(t, 1.25)) * drop
+			var lift := 1.0 - pow((y - 0.125) / 0.1, 2.0)
+			var r := sqrt(maxf(lift, 0.05))
+			pts.append(hp(sin(a) * 0.094 * r, y, -0.005 + cos(a) * 0.104 * r + 0.002)); rr.append((0.022 - 0.008 * t) * HS)
+		sc.tube(pts, rr, hr, {"sides": 6, "per": 2, "flat": 0.72, "side": Vector3(0, 0.35, 1).normalized()})
 
 
 func _hair(style: String, hr: int) -> void:
@@ -1158,6 +1209,7 @@ func _hair(style: String, hr: int) -> void:
 				sc.blob(hp(0, 0.14, -0.02) + d * 0.1 * HS, Vector3.ONE * 0.03 * HS, hr, {"lat": 4, "lon": 6})
 		"long", "waves":
 			_cap(hr)
+			_hairline(hr)
 			# Hair falls behind the shoulders in a soft curtain.
 			sc.loft([hp(0, -0.12, -0.075), hp(0, 0.0, -0.085), hp(0, 0.1, -0.075), hp(0, 0.2, -0.04)],
 				[Vector3(0.11, 0.025, 0.03), Vector3(0.105, 0.03, 0.04), Vector3(0.1, 0.06, 0.05), Vector3(0.07, 0.04, 0.03)], hr,
@@ -1166,16 +1218,20 @@ func _hair(style: String, hr: int) -> void:
 				sc.tube([hp(side * 0.08, 0.17, 0.02), hp(side * 0.095, 0.08, 0.0), hp(side * 0.1, -0.03, -0.02)], [0.022, 0.024, 0.016], hr, {"sides": 8, "per": 2, "flat": 0.6, "side": Vector3(side, 0, 0)})
 		"bun":
 			_cap(hr, 0.98)
+			_hairline(hr, 0.8)
 			sc.blob(hp(0, 0.2, -0.1), Vector3(0.048, 0.044, 0.044), hr, {"lat": 6, "lon": 10, "lump": 0.1})
 		"low_bun":
 			_cap(hr, 0.98)
+			_hairline(hr, 0.8)
 			sc.blob(hp(0, 0.07, -0.12), Vector3(0.05, 0.042, 0.04), hr, {"lat": 6, "lon": 10, "lump": 0.1})
 		"ponytail":
 			_cap(hr, 0.98)
+			_hairline(hr, 0.8)
 			sc.blob(hp(0, 0.15, -0.115), Vector3(0.024, 0.024, 0.02), hr, {"lat": 4, "lon": 8})
 			sc.tube([hp(0, 0.15, -0.12), hp(0, 0.09, -0.15), hp(0, -0.02, -0.14), hp(0, -0.1, -0.12)], [0.026, 0.032, 0.026, 0.006], hr, {"sides": 8, "per": 2})
 		"braids":
 			_cap(hr, 0.99)
+			_hairline(hr, 0.9)
 			for side in [-1.0, 1.0]:
 				var top := hp(side * 0.085, 0.09, -0.04)
 				for j in 6:
