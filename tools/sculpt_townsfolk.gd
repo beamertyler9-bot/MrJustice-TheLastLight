@@ -35,6 +35,8 @@ var eye_color := Color("#4a3322")
 var arm_r := 0.066
 ## The torso's sections as built: [height, centre depth, Vector3(half width, back, front)].
 var torso_rows: Array = []
+## The torso's own vertices, to lay layers on its real surface.
+var torso_verts := PackedVector3Array()
 var shade := Color(1, 1, 1)
 
 
@@ -120,7 +122,9 @@ func torso(paint: int, extra := 0.0, chest := 1.0) -> void:
 	torso_rows = []
 	for i in pts.size(): torso_rows.append([(pts[i] as Vector3).y, (pts[i] as Vector3).z, secs[i]])
 	k.on("chain", ["Pelvis", "Spine_01", "Spine_02", "Spine_03", "Neck_01"], 0.07)
+	var first := k.s._v.size()
 	k.s.loft(pts, secs, paint, {"sides": 22, "per": 3, "up": Vector3.FORWARD, "shape": 2.15, "cap_len": 0.4})
+	torso_verts = k.s._v.slice(first)
 
 
 ## Neck: a short column into the head.
@@ -571,7 +575,7 @@ func trouser_leg(side: float) -> int:
 
 ## A ring of cloth round the base of the neck (a shirt collar or a neckline's hem).
 func collar(which: int, r := 0.062, thick := 0.011, drop := 0.0) -> void:
-	k.on("chain", ["Spine_03", "Neck_01"], 0.03)
+	k.on("chain", ["Pelvis", "Spine_01", "Spine_02", "Spine_03", "Neck_01"], 0.07)
 	var nk := k.p("Neck_01")
 	var pts: Array = []; var rr: Array = []
 	for i in 17:
@@ -604,15 +608,19 @@ func folds(which: int, tone := 1.0) -> int:
 
 ## A skirt, or the long tail of a tunic, coat or robe: a flared, folded tube from the waist
 ## down, carried by the pelvis and easing onto the thighs further down.
-func skirt(paint: int, from_y: float, to_y: float, flare := 1.25, n_folds := 9, depth := 0.05) -> void:
+func skirt(paint: int, from_y: float, to_y: float, flare := 1.25, n_folds := 9, depth := 0.05, room := 0.0) -> void:
 	k.on("skirt", ["Pelvis", "Thigh_L", "Thigh_R"])
 	var pel := k.p("Pelvis")
-	var top := (0.15 if female else 0.168) * W + 0.012
+	var top := (0.15 if female else 0.168) * W + 0.012 + room
 	var pts: Array = []; var rr: Array = []
+	# Long skirts hang a little behind the hips and deeper front to back, so a stride stays
+	# inside them.
+	var long := (from_y - to_y) > 0.6
 	for i in 6:
 		var t := float(i) / 5.0
-		pts.append(Vector3(0, lerpf(from_y, to_y, t), pel.z + 0.004 + t * 0.012)); rr.append(top * lerpf(1.0, flare, pow(t, 1.15)))
-	k.s.tube(pts, rr, paint, {"sides": n_folds * 3, "per": 2, "flat": 0.66, "side": Vector3.FORWARD, "ridges": n_folds, "ridge": depth, "cap0": false, "cap1": false})
+		var z := pel.z + 0.004 + t * 0.012 - (0.018 if long else 0.012) * t
+		pts.append(Vector3(0, lerpf(from_y, to_y, t), z)); rr.append(top * lerpf(1.0, flare, pow(t, 1.15)))
+	k.s.tube(pts, rr, paint, {"sides": n_folds * 3, "per": 2, "flat": 0.78 if long else 0.72, "side": Vector3.FORWARD, "ridges": n_folds, "ridge": depth, "cap0": false, "cap1": false})
 
 
 # --- Whole people -------------------------------------------------------------------
@@ -698,7 +706,7 @@ func torso_point(y: float, a: float) -> Vector3:
 
 ## A hemmed edge round the neckline, so the line between cloth and skin is clean.
 func _neckline_hem(which: int) -> void:
-	k.on("chain", ["Spine_03", "Neck_01"], 0.03)
+	k.on("chain", ["Pelvis", "Spine_01", "Spine_02", "Spine_03", "Neck_01"], 0.07)
 	var nk := k.p("Neck_01")
 	var pts: Array = []; var rr: Array = []
 	for i in 25:
@@ -719,10 +727,12 @@ func _neckline_hem(which: int) -> void:
 func garment(o: Dictionary) -> int:
 	var nk := k.p("Neck_01"); var waist := k.p("Spine_01").y
 	var coat: int = o.get("coat", -1)
-	var open: float = o.get("open", 0.0)
+	# Openings, tabards and bodices are built as their own layers now (see _coat_front,
+	# _tabard, _bodice); only the Scrappers' torn opening is still painted.
+	var open: float = o.get("open", 0.0) if o.get("masked", false) else 0.0
 	var low_slot := CLOTH_B if str(o.get("lower", "trousers")) == "trousers" else (coat if coat >= 0 else CLOTH_A)
 	var quilted: bool = o.get("quilted", false)
-	var tabard: int = o.get("tabard", -1)
+	var tabard := -1
 	var bodice: bool = o.get("bodice", false)
 	var shade := func (p: Vector3, n: Vector3, v: float, w: float) -> Color:
 		var t := 0.94 + 0.05 * Sculpt.noise(p * 25.0)
@@ -734,7 +744,7 @@ func garment(o: Dictionary) -> int:
 		var low := smoothstep(waist + 0.01, waist - 0.01, p.y) if str(o.get("lower", "")) == "trousers" else 0.0
 		var outer := 0.0
 		if bodice:
-			outer = smoothstep(waist - 0.03, waist - 0.01, p.y) * (1.0 - smoothstep(nk.y - 0.13, nk.y - 0.11, p.y))
+			outer = 0.0
 		elif coat >= 0:
 			# The opening widens towards the neck, showing the shirt in a V.
 			var gap := open * smoothstep(waist - 0.1, nk.y, p.y)
@@ -830,24 +840,18 @@ func dress(name: String) -> void:
 		else:
 			hand(side, sk, 1.0 if female else 1.06)
 		if lower == "trousers": leg(side, cloth(CLOTH_B))
-		else: leg(side, slot(SKIN, 0.95), 0.72)
+		else: leg(side, slot(SKIN, 0.95), 0.56)
 		if o.get("bare_feet", false): boot(side, sk, 0.0)
 		else: boot(side, slot(LEATHER), float(o.get("boots", 0.4)))
 	# Skirts, robes and the hanging tails of coats and tunics.
 	var tails: float = o.get("tails", 0.0)
-	if lower == "skirt": skirt(folds(CLOTH_B), waist + 0.03, ankle + 0.01, 1.75, 10, 0.06)
-	elif lower == "robe": skirt(folds(o.coat), waist + 0.03, ankle - 0.02, 1.6, 9, 0.05)
+	if lower == "skirt": skirt(folds(CLOTH_B), waist + 0.03, ankle + 0.01, 1.75, 10, 0.06, 0.014)
+	elif lower == "robe": skirt(folds(o.coat), waist + 0.03, ankle - 0.02, 1.6, 9, 0.05, 0.014)
+	if lower in ["skirt", "robe"]: _waistband(waist + 0.03, CLOTH_B if lower == "skirt" else int(o.coat))
 	if tails > 0.0 and lower == "trousers":
 		var hem := lerpf(waist, ankle, tails)
-		var tail_paint := folds(o.coat if o.coat >= 0 else CLOTH_A)
-		if o.has("tabard"):
-			var tb: int = o.tabard
-			var f := func (p: Vector3, n: Vector3, v: float, w: float) -> Color: return Color(0.94, 0.94, 0.94) * (0.86 + 0.1 * (0.5 + 0.5 * w))
-			var sp := func (p: Vector3, n: Vector3, v: float, w: float) -> Dictionary:
-				var t := smoothstep(0.095 * W, 0.085 * W, absf(p.x))
-				return {tb: t, o.coat: 1.0 - t}
-			tail_paint = k.paint(f, sp)
-		skirt(tail_paint, waist + 0.01, hem, 1.2 + tails * 0.4, 8, 0.04)
+		# Room over the hips, so the thighs stay inside the tails as they swing.
+		skirt(folds(o.coat if o.coat >= 0 else CLOTH_A), waist + 0.01, hem, 1.2 + tails * 0.4, 8, 0.04, TAIL_ROOM)
 	# Wide bell sleeves on robes.
 	if o.get("wide", false):
 		for side in [-1.0, 1.0]:
@@ -855,19 +859,13 @@ func dress(name: String) -> void:
 			var el := k.p("Lowerarm_" + sx); var wr := k.p("Hand_" + sx)
 			k.on("chain", ["Lowerarm_" + sx, "Hand_" + sx], 0.04)
 			k.s.tube([el.lerp(wr, 0.1), el.lerp(wr, 0.6), wr + (wr - el).normalized() * 0.03], [0.05 * W, 0.075 * W, 0.1 * W], folds(o.coat), {"sides": 18, "per": 2, "ridges": 6, "ridge": 0.06, "cap0": false, "cap1": false})
-	if o.get("bodice", false):
-		k.on("chain", ["Pelvis", "Spine_01", "Spine_02", "Spine_03", "Neck_01"], 0.07)
-		var lace := slot(TRIM)
-		var s3 := k.p("Spine_03")
-		for i in 4:
-			var y := lerpf(waist + 0.04, s3.y - 0.07, i / 3.0)
-			var z := front_z(y) + 0.008
-			k.s.tube([Vector3(-0.022, y, z), Vector3(0.022, y + 0.018, z)], [0.0028, 0.0028], lace, {"sides": 4, "per": 1})
+	if o.get("bodice", false): _bodice(int(o.coat))
+	if float(o.get("open", 0.0)) > 0.0: _coat_front(o)
+	if o.has("tabard"): _tabard(int(o.tabard), lerpf(waist, ankle, float(o.get("tails", 0.4))), 1.2 + float(o.get("tails", 0.4)) * 0.4)
 	var belt_slot: int = o.get("belt", -1)
 	if o.has("sash"): belt_slot = o.sash
 	if belt_slot >= 0: belt(waist + 0.01, 0.02 if lower == "trousers" else 0.014, belt_slot)
 	if o.has("apron"): _apron(str(o.apron))
-	if o.has("tabard"): _tabard_badge()
 	if o.has("stole"): _stole(int(o.stole))
 	if o.has("cowl"): _cowl(int(o.cowl), o.get("hood", false))
 	if o.get("strap", false): _strap()
@@ -878,7 +876,6 @@ func dress(name: String) -> void:
 	if o.get("wraps", false): _wraps()
 	if o.get("glow_seams", false): _glow_seams()
 	var top_slot: int = CLOTH_A if (o.get("bodice", false) or int(o.get("coat", -1)) < 0 or float(o.get("open", 0.0)) > 0.0) else int(o.coat)
-	if o.has("tabard") and not o.get("quilted", false): top_slot = int(o.tabard)
 	_neckline_hem(top_slot)
 	if o.get("neckerchief", false): collar(TRIM, 0.066, 0.016, 0.03)
 
@@ -894,13 +891,35 @@ func _apron(kind: String) -> void:
 	# Bib on the chest, then the skirt of the apron to the knee.
 	if leather or female:
 		var top := s3.y - (0.02 if leather else 0.06)
-		panel([[waist - 0.01, 0.13 * W, front_z(waist) + 0.012], [lerpf(waist, top, 0.5), 0.12 * W, front_z(lerpf(waist, top, 0.5)) + 0.012], [top, 0.1 * W, front_z(top) + 0.01]], ap, "torso")
+		var bz := front_z(waist) + (0.042 if female else 0.012)
+		panel([[waist - 0.01, 0.13 * W, bz], [lerpf(waist, top, 0.5), 0.12 * W, maxf(front_z(lerpf(waist, top, 0.5)) + 0.014, lerpf(bz, front_z(top) + 0.012, 0.5))], [top, 0.1 * W, front_z(top) + 0.012]], ap, "torso")
 		var nk := k.p("Neck_01")
-		k.on("chain", ["Spine_03", "Neck_01"], 0.04)
+		k.on("chain", ["Pelvis", "Spine_01", "Spine_02", "Spine_03", "Neck_01"], 0.07)
+		k.on("chain", ["Pelvis", "Spine_01", "Spine_02", "Spine_03", "Neck_01"], 0.07)
 		for side in [-1.0, 1.0]:
-			k.s.tube([Vector3(side * 0.085 * W, top, front_z(top) + 0.01), Vector3(side * 0.06, nk.y - 0.01, nk.z + 0.03), Vector3(side * 0.05, nk.y - 0.005, nk.z - 0.04), Vector3(side * 0.07, s3.y - 0.05, s3.z - 0.1 * W)], [0.009, 0.009, 0.009, 0.009], ap, {"sides": 4, "per": 2, "flat": 0.4, "side": Vector3.UP})
+			# Up from the bib, over the shoulder by the neck, and crossing the back to the waist.
+			var path: Array = [Vector3(side * 0.085 * W, top, front_z(top) + 0.01), Vector3(side * 0.06, nk.y - 0.01, nk.z + 0.03), Vector3(side * 0.05, nk.y - 0.004, nk.z - 0.035)]
+			for i in 5:
+				var t := (i + 1) / 5.0
+				var x := lerpf(side * 0.055, -side * 0.12 * W, t)
+				var y := lerpf(nk.y - 0.06, waist + 0.02, t)
+				path.append(torso_at(x, y, 0.006, true))
+			var rr: Array = []
+			for q in path: rr.append(0.009)
+			k.s.tube(path, rr, ap, {"sides": 4, "per": 2, "flat": 0.4, "side": Vector3.UP})
 	var bottom := knee + (0.02 if leather else 0.08)
-	panel([[bottom, 0.18 * W, front_z(waist) + 0.06], [lerpf(bottom, waist, 0.5), 0.165 * W, front_z(waist) + 0.035], [waist, 0.15 * W, front_z(waist) + 0.014]], ap, "skirt")
+	if female:
+		# Over a long skirt: follow the skirt's front as it flares.
+		var waist2 := waist + 0.03; var ankle := k.p("Foot_L").y + 0.01
+		var front := func (y: float) -> float:
+			var pel := k.p("Pelvis")
+			var t := clampf((y - waist2) / (ankle - waist2), 0.0, 1.0)
+			var top := 0.15 * W + 0.012 + 0.014
+			return pel.z + 0.004 + t * 0.012 - 0.018 * t + top * lerpf(1.0, 1.75, pow(t, 1.15)) * 0.78 + 0.06 * 0.5 + 0.012
+		var mid := lerpf(bottom, waist, 0.5)
+		panel([[bottom, 0.19 * W, front.call(bottom)], [mid, 0.175 * W, front.call(mid)], [waist, 0.15 * W, front.call(waist2) + 0.004]], ap, "skirt")
+	else:
+		panel([[bottom, 0.18 * W, front_z(waist) + 0.06], [lerpf(bottom, waist, 0.5), 0.165 * W, front_z(waist) + 0.035], [waist, 0.15 * W, front_z(waist) + 0.014]], ap, "skirt")
 	# Ties at the back of the waist.
 	if not leather:
 		k.on("rigid", ["Pelvis"])
@@ -909,11 +928,188 @@ func _apron(kind: String) -> void:
 		k.s.tube([Vector3(0.02, waist, pel.z - 0.1 * W), Vector3(0.035, waist - 0.1, pel.z - 0.11 * W)], [0.012, 0.008], ap, {"sides": 4, "per": 1, "flat": 0.3, "side": Vector3.FORWARD})
 
 
-## The badge on a guard's tabard.
-func _tabard_badge() -> void:
+## A point on the torso's surface at (x, y), front or back, lifted off it by `lift`.
+func torso_at(x: float, y: float, lift := 0.0, back := false) -> Vector3:
+	var lo := 0.0; var hi := PI * 0.5
+	for i in 16:
+		var mid := (lo + hi) * 0.5
+		if absf(torso_point(y, mid).x) < absf(x): lo = mid
+		else: hi = mid
+	var a := (lo + hi) * 0.5 * signf(x)
+	if back: a = (signf(x) * PI - a) if x != 0.0 else PI
+	var q := torso_point(y, a)
+	var c := Vector3(0, y, lerpf(float(torso_rows[0][1]), float(torso_rows[-1][1]), 0.5))
+	var n := Vector3(q.x, 0, q.z - c.z).normalized()
+	# The body swells past the torso's sections in places (between them, and where the tops
+	# of the arms cross the shoulder blades): stand clear of everything built so far nearby,
+	# moving only in depth so the layer's edges stay straight.
+	var out := 0.0
+	var sgn := signf(q.z - c.z) if absf(q.z - c.z) > 0.001 else (-1.0 if back else 1.0)
+	for v in k.s._v:
+		if absf(v.y - y) > 0.045 or absf(v.x - q.x) > 0.03: continue
+		out = maxf(out, (v.z - c.z) * sgn)
+	var z := c.z + sgn * maxf(out, (q.z - c.z) * sgn)
+	return Vector3(q.x + n.x * lift * 0.3, y, z + sgn * lift)
+
+
+## How much wider than the hips the tails of coats and tunics hang.
+const TAIL_ROOM := 0.024
+
+
+## Pushes a point on the torso straight out from its middle until it clears everything built
+## so far nearby, then lifts it by `lift`.
+func clear_of(q: Vector3, cz: float, lift: float, cap := 0.045, dy := 0.03) -> Vector3:
+	var d := Vector2(q.x, q.z - cz)
+	var dir := d.normalized()
+	var reach := d.length()
+	for v in k.s._v:
+		if absf(v.y - q.y) > dy: continue
+		var e := Vector2(v.x, v.z - cz)
+		if e.length() > 0.0001 and e.normalized().dot(dir) > 0.97 and e.length() < d.length() + cap: reach = maxf(reach, e.length())
+	return Vector3(dir.x * (reach + lift), q.y, cz + dir.y * (reach + lift))
+
+
+## Front (or back) depth of hanging coat tails (see skirt()) at height y.
+func skirt_front(y: float, from_y: float, to_y: float, flare: float, back := false) -> float:
+	var pel := k.p("Pelvis")
+	var top := (0.15 if female else 0.168) * W + 0.012 + TAIL_ROOM
+	var t := clampf((y - from_y) / (to_y - from_y), 0.0, 1.0)
+	var r := top * lerpf(1.0, flare, pow(t, 1.15)) * 0.66 + (0.036 if back else 0.024)
+	return pel.z + 0.004 + t * 0.012 + (-r if back else r)
+
+
+## The gathered waistband at the top of a skirt or robe, covering the tops of its folds.
+func _waistband(y: float, which: int) -> void:
 	k.on("chain", ["Pelvis", "Spine_01", "Spine_02", "Spine_03", "Neck_01"], 0.07)
-	var y := k.p("Spine_02").y + 0.02
-	k.s.blob(Vector3(0, y, front_z(y) + 0.012 + 0.012), Vector3(0.045, 0.05, 0.006), slot(TRIM), {"lat": 3, "lon": 10})
+	var cz := lerpf(float(torso_rows[0][1]), float(torso_rows[-1][1]), 0.5)
+	var yy := y - 0.052
+	var pts: Array = []; var rr: Array = []
+	for i in 25:
+		var a := TAU * i / 24.0
+		pts.append(clear_of(torso_point(yy, a), cz, 0.006, 0.09, 0.018)); rr.append(0.017)
+	k.s.tube(pts, rr, slot(which, 0.82), {"sides": 4, "per": 1, "flat": 0.4, "side": Vector3.UP, "cap0": false, "cap1": false})
+
+
+## A finished edge: a fine cord along a path of points.
+func _piping(pts: Array, which: int, r := 0.0035, tone := 0.9) -> void:
+	var rr: Array = []
+	for q in pts: rr.append(r)
+	k.s.tube(pts, rr, slot(which, tone), {"sides": 4, "per": 1})
+
+
+## The open front of a coat: the shirt showing in a V from the neck to the chest, buttoned,
+## with a facing of trim down each edge of the coat.
+func _coat_front(o: Dictionary) -> void:
+	var nk := k.p("Neck_01"); var waist := k.p("Spine_01").y
+	k.on("chain", ["Pelvis", "Spine_01", "Spine_02", "Spine_03", "Neck_01"], 0.07)
+	var open: float = o.open
+	var top := nk.y - 0.02; var low := waist + 0.02
+	var half := func (y: float) -> float: return lerpf(0.006, open * 1.25, clampf((y - low) / (top - low), 0.0, 1.0))
+	var rows: Array = []
+	for r in 6:
+		var y := lerpf(top, low, r / 5.0)
+		var hw: float = half.call(y)
+		var row: Array = []
+		for u in [-1.0, -0.5, 0.0, 0.5, 1.0]: row.append(torso_at(u * hw, y, 0.006))
+		rows.append(row)
+	k.s.plate(rows, 0.004, slot(CLOTH_A, 0.95), {"out": Vector3(0, 0, 1)})
+	for i in 3:
+		var y := lerpf(low + 0.03, top - 0.05, i / 2.0)
+		k.s.blob(torso_at(0, y, 0.008), Vector3(0.006, 0.006, 0.004), slot(METAL, 0.8), {"lat": 3, "lon": 6})
+	for side in [-1.0, 1.0]:
+		var face: Array = []
+		for r in 6:
+			var y := lerpf(top + 0.01, low - 0.02, r / 5.0)
+			var x0: float = half.call(y) + 0.002
+			var wdt := lerpf(0.032, 0.012, r / 5.0)
+			face.append([torso_at(side * x0, y, 0.007), torso_at(side * (x0 + wdt), y, 0.007)])
+		k.s.plate(face, 0.005, slot(TRIM, 0.92), {"out": Vector3(0, 0, 1)})
+
+
+## A guard's tabard: a panel of cloth front and back from the shoulders to below the hem of
+## the coat, edged with trim, with a shield badge on the chest.
+func _tabard(which: int, hem: float, flare: float) -> void:
+	var nk := k.p("Neck_01"); var waist := k.p("Spine_01").y
+	var top := nk.y - 0.062; var bottom := hem - 0.03
+	var hw := 0.092 * W
+	var cloth := folds(which, 0.98)
+	for back in [false, true]:
+		var rows: Array = []
+		var ys: Array = []
+		for r in 5: ys.append(lerpf(top, waist, r / 4.0))
+		for r in range(1, 4): ys.append(lerpf(waist, bottom, r / 3.0))
+		for y in ys:
+			var row: Array = []
+			for u in [-1.0, -0.5, 0.0, 0.5, 1.0]:
+				if y >= waist: row.append(torso_at(u * hw, y, 0.013, back))
+				else:
+					var z := skirt_front(y, waist + 0.01, hem, flare, back)
+					row.append(Vector3(u * hw * lerpf(1.0, 1.08, (waist - y) / (waist - bottom)), y, z + (-0.004 if back else 0.004)))
+			rows.append(row)
+		var out := Vector3(0, 0, -1 if back else 1)
+		k.on("chain", ["Pelvis", "Spine_01", "Spine_02", "Spine_03", "Neck_01"], 0.07)
+		k.s.plate(rows.slice(0, 5), 0.005, cloth, {"out": out})
+		k.on("skirt", ["Pelvis", "Thigh_L", "Thigh_R"])
+		k.s.plate(rows.slice(4), 0.005, cloth, {"out": out})
+		k.on("chain", ["Pelvis", "Spine_01", "Spine_02", "Spine_03", "Neck_01"], 0.07)
+		for col in [0, 4]:
+			var edge: Array = []
+			for r in rows: edge.append((r[col] as Vector3) + out * 0.002)
+			_piping(edge, TRIM, 0.004)
+		var top_edge: Array = []
+		for q in rows[0]: top_edge.append((q as Vector3) + out * 0.002)
+		_piping(top_edge, TRIM, 0.004)
+		k.on("skirt", ["Pelvis", "Thigh_L", "Thigh_R"])
+		var hem_edge: Array = []
+		for q in rows[-1]: hem_edge.append((q as Vector3) + out * 0.002)
+		_piping(hem_edge, TRIM, 0.004)
+	k.on("chain", ["Pelvis", "Spine_01", "Spine_02", "Spine_03", "Neck_01"], 0.07)
+	var y0 := k.p("Spine_02").y + 0.05
+	var sh: Array = []
+	for r in 4:
+		var t := r / 3.0
+		var y := y0 - t * 0.07
+		var w := 0.034 * (1.0 - pow(t, 2.2)) + 0.003
+		sh.append([torso_at(-w, y, 0.015), torso_at(0, y, 0.017), torso_at(w, y, 0.015)])
+	k.s.plate(sh, 0.004, slot(TRIM, 0.95), {"out": Vector3(0, 0, 1), "facets": true})
+	k.s.blob(torso_at(0, y0 - 0.03, 0.02), Vector3(0.012, 0.014, 0.004), slot(METAL, 0.95), {"lat": 3, "lon": 6})
+
+
+## A laced bodice over the shirt, from the waist to under the bust, with a hemmed top edge and
+## cord laced criss-cross up the front.
+func _bodice(which: int) -> void:
+	var waist := k.p("Spine_01").y; var s3 := k.p("Spine_03")
+	var top := s3.y - 0.06; var bottom := waist - 0.025
+	k.on("chain", ["Pelvis", "Spine_01", "Spine_02", "Spine_03", "Neck_01"], 0.07)
+	var cloth := k.paint(func (p, n, v, w): return Color(1, 1, 1) * (0.92 + 0.05 * Sculpt.noise(p * 25.0)), which)
+	var cz := lerpf(float(torso_rows[0][1]), float(torso_rows[-1][1]), 0.5)
+	var rings: Array = []
+	var cols := 28
+	for r in 6:
+		var y: float; var lift := 0.008
+		if r == 0: y = bottom; lift = -0.002
+		elif r == 5: y = top; lift = -0.002
+		else: y = lerpf(bottom, top, (r - 1) / 3.0)
+		var ring := PackedVector3Array()
+		for j in cols:
+			var a := TAU * j / cols
+			var yy := y - (0.02 * pow(maxf(cos(a), 0.0), 2.0) if r >= 3 else 0.0) * float(r - 2) / 3.0
+			ring.append(clear_of(torso_point(yy, a), cz, lift))
+		rings.append(ring)
+	k.s.surface(rings, cloth)
+	var hem: Array = []
+	for j in cols + 1:
+		var a := TAU * j / cols
+		var yy := top - 0.02 * pow(maxf(cos(a), 0.0), 2.0)
+		hem.append(clear_of(torso_point(yy, a), cz, 0.008))
+	_piping(hem, which, 0.005, 0.75)
+	for start in [-1.0, 1.0]:
+		var lace: Array = []
+		for i in 7:
+			var y := lerpf(bottom + 0.02, top - 0.035, i / 6.0)
+			var side: float = start if i % 2 == 0 else -start
+			lace.append(torso_at(side * 0.016, y, 0.009))
+		_piping(lace, TRIM, 0.0024, 1.0)
 
 
 ## A stole or shawl: a broad band lying round the back of the neck and hanging down the front
@@ -928,13 +1124,16 @@ func _stole(which: int) -> void:
 			var y := lerpf(nk.y - 0.09, waist - 0.06, i / 3.0)
 			pts.append(Vector3(side * (0.085 - i * 0.004) * W, y, front_z(y) + 0.012))
 		var rr: Array = []
-		for i in pts.size(): rr.append(0.05 * W)
-		k.s.tube(pts, rr, paint, {"sides": 6, "per": 2, "flat": 0.2, "side": Vector3(0, 0, 1), "cap0": false})
+		for i in pts.size(): rr.append(0.068 * W)
+		k.s.tube(pts, rr, paint, {"sides": 6, "per": 2, "flat": 0.16, "side": Vector3(0, 0, 1), "cap0": false})
+		# A fringe of trim across the end.
+		var end: Vector3 = pts[-1]
+		_piping([end + Vector3(-0.06 * W, -0.004, 0.004), end + Vector3(0.06 * W, -0.004, 0.004)], TRIM, 0.006, 0.95)
 
 
 ## A thick cowl of cloth round the neck, with the hood lying back between the shoulders.
 func _cowl(which: int, hood: bool) -> void:
-	k.on("chain", ["Spine_03", "Neck_01"], 0.04)
+	k.on("chain", ["Pelvis", "Spine_01", "Spine_02", "Spine_03", "Neck_01"], 0.07)
 	var nk := k.p("Neck_01")
 	var paint := folds(which)
 	var pts: Array = []; var rr: Array = []
@@ -944,31 +1143,39 @@ func _cowl(which: int, hood: bool) -> void:
 		pts.append(Vector3(sin(a) * 0.088 * W, nk.y - 0.012 - front * 0.035, nk.z + cos(a) * 0.08 * W + 0.006)); rr.append(0.03 * W)
 	k.s.tube(pts, rr, paint, {"sides": 8, "per": 2, "cap0": false, "cap1": false})
 	if hood:
-		k.on("chain", ["Spine_02", "Spine_03", "Neck_01"], 0.05)
+		k.on("chain", ["Pelvis", "Spine_01", "Spine_02", "Spine_03", "Neck_01"], 0.07)
 		k.s.blob(Vector3(0, nk.y - 0.05, nk.z - 0.11 * W), Vector3(0.09, 0.08, 0.045) * W, paint, {"lat": 7, "lon": 12})
 
 
 ## A satchel strap from the shoulder across the chest to a bag at the hip.
 func _strap() -> void:
 	k.on("chain", ["Pelvis", "Spine_01", "Spine_02", "Spine_03", "Neck_01"], 0.07)
-	var s3 := k.p("Spine_03"); var waist := k.p("Spine_01").y
+	var s3 := k.p("Spine_03"); var waist := k.p("Spine_01").y; var nk := k.p("Neck_01")
 	var lt := slot(LEATHER, 0.9)
-	var a := Vector3(0.12 * W, s3.y + 0.03, s3.z); var b := Vector3(-0.15 * W, waist - 0.02, 0.0)
-	var pts: Array = []; var rr: Array = []
+	# Over the right shoulder, across the chest to the left hip, lying on the cloth.
+	var pts: Array = [Vector3(0.085 * W, nk.y - 0.012, nk.z - 0.01)]
+	var rr: Array = [0.012]
 	for i in 7:
 		var t := i / 6.0
-		var p := a.lerp(b, t)
-		var zf := front_z(p.y) + 0.012
-		pts.append(Vector3(p.x, p.y, zf * (1.0 - absf(p.x) / (0.3 * W)) + 0.0)); rr.append(0.012)
+		var x := lerpf(0.105 * W, -0.15 * W, t)
+		var y := lerpf(s3.y + 0.035, waist - 0.005, t)
+		pts.append(torso_at(x, y, 0.009)); rr.append(0.012)
 	k.s.tube(pts, rr, lt, {"sides": 4, "per": 1, "flat": 0.35, "side": Vector3.FORWARD})
+	# The satchel hangs on the left hip, clear of any coat tails, with its flap and buckle.
 	k.on("skirt", ["Pelvis", "Thigh_L", "Thigh_R"])
-	k.s.loft([Vector3(-0.19 * W, waist - 0.16, 0.0), Vector3(-0.19 * W, waist - 0.02, 0.0)], [Vector3(0.03, 0.07, 0.07), Vector3(0.03, 0.065, 0.065)], lt, {"sides": 8, "per": 1, "up": Vector3.RIGHT, "shape": 3.0, "cap_len": 0.3})
+	var bx := -(0.2 * W + 0.05)
+	var pel := k.p("Pelvis")
+	k.s.loft([Vector3(bx, waist - 0.17, pel.z + 0.01), Vector3(bx, waist - 0.03, pel.z + 0.01)], [Vector3(0.022, 0.07, 0.07), Vector3(0.022, 0.066, 0.066)], lt,
+		{"sides": 8, "per": 1, "up": Vector3.RIGHT, "shape": 3.0, "cap_len": 0.3})
+	k.s.plate([[Vector3(bx - 0.024, waist - 0.03, pel.z - 0.05), Vector3(bx - 0.024, waist - 0.03, pel.z + 0.07)],
+		[Vector3(bx - 0.026, waist - 0.1, pel.z - 0.05), Vector3(bx - 0.026, waist - 0.1, pel.z + 0.07)]], 0.004, slot(LEATHER, 0.75), {"out": Vector3(-1, 0, 0)})
+	k.s.blob(Vector3(bx - 0.03, waist - 0.095, pel.z + 0.01), Vector3(0.004, 0.012, 0.01), slot(METAL, 0.8), {"lat": 3, "lon": 6})
 
 
 ## A scarf wound round the neck with a tail hanging over one shoulder.
 func _scarf(which: int) -> void:
 	_cowl(which, false)
-	k.on("chain", ["Spine_02", "Spine_03", "Neck_01"], 0.05)
+	k.on("chain", ["Pelvis", "Spine_01", "Spine_02", "Spine_03", "Neck_01"], 0.07)
 	var nk := k.p("Neck_01")
 	k.s.tube([Vector3(0.05, nk.y - 0.03, nk.z - 0.07 * W), Vector3(0.09, nk.y - 0.12, nk.z - 0.11 * W), Vector3(0.1, nk.y - 0.28, nk.z - 0.12 * W)], [0.035, 0.032, 0.028], folds(which), {"sides": 6, "per": 2, "flat": 0.3, "side": Vector3.FORWARD})
 
@@ -987,7 +1194,7 @@ func _bandolier() -> void:
 
 ## A tall stiff collar standing up round the back of the neck.
 func _high_collar() -> void:
-	k.on("chain", ["Spine_03", "Neck_01"], 0.03)
+	k.on("chain", ["Pelvis", "Spine_01", "Spine_02", "Spine_03", "Neck_01"], 0.07)
 	var nk := k.p("Neck_01")
 	var pts: Array = []; var rr: Array = []
 	for i in 11:
@@ -1054,7 +1261,9 @@ func _scrapper(o: Dictionary) -> void:
 		_gang_boot(side, float(o.get("boots", 0.42)))
 	var tails: float = o.get("tails", 0.0)
 	if tails > 0.0:
-		_open_tails(lerpf(waist, ankle, tails), int(o.get("lining", CLOTH_C)), 0.2 if kind == "bruiser" else 0.26, 1.25 + tails * 0.35)
+		_open_tails(lerpf(waist, ankle, tails), int(o.get("lining", CLOTH_C)), 0.2 if kind == "bruiser" else 0.26, 1.25 + tails * 0.35, CLOTH_B if kind == "bruiser" else TRIM)
+	_gang_cuffs(CLOTH_B if kind == "bruiser" else TRIM, float(o.get("arms", 1.2)))
+	if kind == "bruiser": _back_harness(chest)
 	_standing_collar(int(o.get("lining", CLOTH_C)), chest, kind == "dissonance")
 	_shirt_v(chest, kind != "bruiser")
 	if kind == "bruiser":
@@ -1111,7 +1320,7 @@ func _gang_boot(side: float, top: float) -> void:
 
 
 ## A coat's skirts, open at the front: a thick sheet round the hips and legs, lined inside.
-func _open_tails(hem_y: float, lining: int, gap := 0.26, flare := 1.4) -> void:
+func _open_tails(hem_y: float, lining: int, gap := 0.26, flare := 1.4, edge := -1) -> void:
 	var waist := k.p("Spine_01").y; var pel := k.p("Pelvis")
 	var c := Vector3(0, 0, pel.z)
 	var top := 0.168 * W + 0.03
@@ -1135,7 +1344,58 @@ func _open_tails(hem_y: float, lining: int, gap := 0.26, flare := 1.4) -> void:
 			var fold := 1.0 + 0.045 * sin(a * 7.0) * t
 			row.append(c + Vector3(sin(a) * rad * fold, y, cos(a) * rad * 0.78 * fold))
 		rows.append(row)
-	k.s.plate(rows, 0.012, paint, {"out": Vector3(0, 0, -1)})
+	# A vent up the back from the hem, so the skirts part as he strides.
+	var vent := 0
+	for j in 19:
+		if absf(float(j) - 9.0) < 0.5: vent = j
+	var left: Array = []; var right: Array = []
+	for row in rows:
+		left.append((row as Array).slice(0, vent + 1)); right.append((row as Array).slice(vent))
+	var split_at := 3
+	k.s.plate(rows.slice(0, split_at + 1), 0.012, paint, {"out": Vector3(0, 0, -1)})
+	k.s.plate(left.slice(split_at), 0.012, paint, {"out": Vector3(0, 0, -1)})
+	k.s.plate(right.slice(split_at), 0.012, paint, {"out": Vector3(0, 0, -1)})
+	# Piping in the trim colour down both front edges and round the hem.
+	if edge >= 0:
+		var e0: Array = []; var e1: Array = []; var hem: Array = []
+		for row in rows:
+			e0.append((row as Array)[0]); e1.append((row as Array)[-1])
+		for q in rows[-1]: hem.append((q as Vector3) + Vector3(0, -0.002, 0))
+		_piping(e0, edge, 0.005, 0.9); _piping(e1, edge, 0.005, 0.9); _piping(hem, edge, 0.005, 0.9)
+
+
+## Turned-back cuffs at the end of each sleeve.
+func _gang_cuffs(which: int, sleeve_r: float) -> void:
+	for side in [-1.0, 1.0]:
+		var sx := "L" if side > 0 else "R"
+		var sh := k.p("Upperarm_" + sx); var wr := k.p("Hand_" + sx)
+		var axis := (wr - sh).normalized()
+		k.on("chain", ["Lowerarm_" + sx, "Hand_" + sx], 0.03)
+		var a := axis.cross(Vector3.FORWARD).normalized(); var b := axis.cross(a).normalized()
+		var pts: Array = []; var rr: Array = []
+		for t in [0.83, 0.89, 0.93]:
+			pts.append(sh.lerp(wr, t)); rr.append(arm_radius(t, sleeve_r) + 0.01 + (0.004 if t > 0.9 else 0.0))
+		k.s.tube(pts, rr, slot(which, 0.85), {"sides": 12, "per": 1, "cap0": false, "cap1": false})
+		var ring: Array = []; var r2: Array = []
+		for i in 13:
+			var ang := TAU * i / 12.0
+			ring.append(sh.lerp(wr, 0.93) + (a * cos(ang) + b * sin(ang)) * (arm_radius(0.93, sleeve_r) + 0.014)); r2.append(0.0045)
+		k.s.tube(ring, r2, slot(which, 0.7), {"sides": 4, "per": 1, "cap0": false, "cap1": false})
+
+
+## Leather straps crossing the back from the shoulders to the belt (the bruiser's harness).
+func _back_harness(chest: float) -> void:
+	k.on("chain", ["Pelvis", "Spine_01", "Spine_02", "Spine_03", "Neck_01"], 0.07)
+	var nk := k.p("Neck_01"); var waist := k.p("Spine_01").y
+	for side in [-1.0, 1.0]:
+		var path: Array = []
+		for i in 6:
+			var t := i / 5.0
+			path.append(torso_at(lerpf(side * 0.11 * W * chest, -side * 0.1 * W, t), lerpf(nk.y - 0.05, waist + 0.02, t), 0.008, true))
+		var rr: Array = []
+		for q in path: rr.append(0.015)
+		k.s.tube(path, rr, slot(LEATHER, 0.7), {"sides": 4, "per": 2, "flat": 0.3, "side": Vector3(0, 0, 1)})
+	k.s.blob(torso_at(0, lerpf(nk.y - 0.05, waist + 0.02, 0.5), 0.018, true), Vector3(0.022, 0.022, 0.008), slot(METAL, 0.8), {"lat": 3, "lon": 8})
 
 
 ## A tall collar standing up round the back and sides of the neck, flaring out, open at the
@@ -1147,7 +1407,7 @@ func _standing_collar(lining: int, chest: float, tall := false) -> void:
 		var inside := smoothstep(0.15, -0.15, n.dot(Vector3(p.x - c.x, 0, p.z - c.z).normalized()))
 		return {CLOTH_C: 1.0 - inside, lining: inside}
 	var paint := k.paint(func (p, n, v, w): return Color(0.9, 0.9, 0.9) * (0.95 + 0.05 * Sculpt.noise(p * 30.0)), split)
-	k.on("chain", ["Spine_03", "Neck_01"], 0.04)
+	k.on("chain", ["Pelvis", "Spine_01", "Spine_02", "Spine_03", "Neck_01"], 0.07)
 	var h := 0.11 if tall else 0.085
 	var rows: Array = []
 	for r in 3:
@@ -1166,7 +1426,7 @@ func _standing_collar(lining: int, chest: float, tall := false) -> void:
 ## and a red lapel down the left side of it (the right side carries the baldric).
 func _shirt_v(chest: float, lapel: bool) -> void:
 	var nk := k.p("Neck_01"); var s1 := k.p("Spine_01"); var s2 := k.p("Spine_02")
-	k.on("chain", ["Spine_01", "Spine_02", "Spine_03", "Neck_01"], 0.05)
+	k.on("chain", ["Pelvis", "Spine_01", "Spine_02", "Spine_03", "Neck_01"], 0.07)
 	var top := nk.y - 0.025; var low := lerpf(s1.y, s2.y, 0.35)
 	var half := func (y: float) -> float: return lerpf(0.004, 0.064 * chest, clampf((y - low) / (top - low), 0.0, 1.0))
 	var pt := func (x: float, y: float, lift: float) -> Vector3: return Vector3(x, y, chest_z(x, y, chest) + lift)
@@ -1226,7 +1486,7 @@ func _bruiser_plates(chest: float) -> void:
 	for side in [-1.0, 1.0]:
 		_shoulder_plate(side, chest, 1.45, TRIM)
 	var s2 := k.p("Spine_02"); var s3 := k.p("Spine_03")
-	k.on("chain", ["Spine_02", "Spine_03", "Neck_01"], 0.05)
+	k.on("chain", ["Pelvis", "Spine_01", "Spine_02", "Spine_03", "Neck_01"], 0.07)
 	var red := slot(TRIM, 0.8)
 	var pt := func (x: float, y: float) -> Vector3: return Vector3(x, y, chest_z(x, y, chest) + 0.014)
 	var rows: Array = []
@@ -1258,7 +1518,7 @@ func _torn_shirt(chest: float) -> void:
 func _gang_belt(kind: String) -> void:
 	var waist := k.p("Spine_01").y
 	var pel := k.p("Spine_01")
-	k.on("chain", ["Pelvis", "Spine_01", "Spine_02"], 0.07)
+	k.on("chain", ["Pelvis", "Spine_01", "Spine_02", "Spine_03", "Neck_01"], 0.07)
 	var lt := slot(LEATHER, 0.85)
 	var rx := 0.168 * W + 0.03; var rz := 0.1 * W + 0.03
 	var pts: Array = []; var rr: Array = []

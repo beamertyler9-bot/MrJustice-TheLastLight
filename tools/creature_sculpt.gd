@@ -28,6 +28,8 @@ var _tags := PackedInt32Array()
 ## Faceted ranges whose faces each take one colour (the painter is asked at the face's centre),
 ## so a colour split runs crisply along an edge instead of smearing across a face.
 var _flat_ranges: Array = []
+## Triangle ranges never dropped as buried (thin layers laid on a surface, like plates).
+var _never_cull: Array = []
 ## After commit(): which sculpt vertex each mesh vertex came from (faceted corners are copies).
 var source_of := PackedInt32Array()
 
@@ -535,6 +537,7 @@ func plate(rows: Array, thickness: float, painter: int, opts: Dictionary = {}) -
 	for q in rings[-1]: tip1 += q
 	_cur = -1
 	_skin(rings, tip0 / rings[0].size(), tip1 / rings[-1].size(), painter, alongs, ridges)
+	_never_cull.append(Vector2i(first, _i.size()))
 	if opts.get("facets", false):
 		_facets.append(Vector2i(first, _i.size()))
 		if opts.get("flat_paint", false): _flat_ranges.append(Vector2i(first, _i.size()))
@@ -715,7 +718,11 @@ func _visible_triangles() -> PackedByteArray:
 			if int(_solids[s].get("tag", -1)) != _tags[k]: continue
 			if _inside(_solids[s], _v[k]): hits.append(s)
 		buried[k] = hits
+	var safe := {}
+	for r: Vector2i in _never_cull:
+		for t in range(r.x, r.y, 3): safe[t] = true
 	for t in range(0, _i.size(), 3):
+		if safe.has(t): continue
 		var ha: Array = buried[_i[t]]
 		if ha.is_empty(): continue
 		var hb: Array = buried[_i[t + 1]]; var hc: Array = buried[_i[t + 2]]

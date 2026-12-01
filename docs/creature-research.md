@@ -664,3 +664,29 @@ body kit (`tools/townsfolk_kit.gd`, `tools/sculpt_townsfolk.gd`), baked by
 - **Kettle helms sit on the new skull.** The brim rides just above the brows, so the eyes
   show. Long beards taper to a soft point.
 
+### Clothing pass
+
+- **Layers are real geometry, not paint.** Coat openings, guards' tabards and women's
+  bodices used to be painted on the body; now each is its own layer laid on the body's real
+  surface. That surface is found from everything already built, so arms crossing the
+  shoulder blades or the loft swelling between its sections never show through. Thin
+  layers are never culled as buried.
+  - **Coats** open over a buttoned shirt with a facing of trim down each edge.
+  - **Tabards** hang front and back from the shoulders to below the coat, edged with trim on
+    every side, with a shield badge on the chest.
+  - **Bodices** are a fitted layer with a hemmed top and cord laced criss-cross up the
+    front.
+- **Skirts, robes and coat tails fit the walk.** Long skirts hang a little behind the hips
+  and deeper front to back, with slimmer legs underneath, so a stride stays inside them.
+  Tunic and coat tails have room over the hips. A gathered waistband covers the tops of the
+  folds.
+- **Details:**
+  - Apron straps cross the back to the waist ties.
+  - Women's aprons follow the flare of the skirt.
+  - Satchels hang clear of the tails, with a flap and buckle.
+  - Stoles are broad, with a trimmed end.
+- **The Scrappers' coats** have red cuffs turned back at the wrists and red piping down the
+  front edges and round the hem, and the coat skirts have a back vent. The bruiser's red
+  jacket is a deeper red, with a leather harness crossing his back. The black cloth is a
+  shade lighter, so its folds read.
+

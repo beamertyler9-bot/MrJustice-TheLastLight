@@ -10,13 +10,13 @@ const SHADER := preload("res://shaders/townsfolk.gdshader")
 
 const CAST := {
 	"scrapper_scout": {"outfit": "scrapper_scout", "bulk": 1.12, "pieces": [["hat", "scrapper_mask"], ["hat", "rag_cap"]],
-		"palette": {"skin": "#c99a78", "hair": "#141214", "cloth_a": "#77767a", "cloth_b": "#1b1a1d", "cloth_c": "#222125", "trim": "#b5211b", "leather": "#4a3122", "metal": "#4c4e55"}},
+		"palette": {"skin": "#c99a78", "hair": "#141214", "cloth_a": "#77767a", "cloth_b": "#1b1a1d", "cloth_c": "#2a292e", "trim": "#b5211b", "leather": "#4a3122", "metal": "#4c4e55"}},
 	"scrapper_bruiser": {"outfit": "scrapper_bruiser", "bulk": 1.32, "pieces": [["hat", "scrapper_mask"], ["hat", "rag_band"], ["hat", "spikes"]],
-		"palette": {"skin": "#b98564", "hair": "#121012", "cloth_a": "#77767a", "cloth_b": "#1b1a1d", "cloth_c": "#a8221c", "trim": "#b5211b", "leather": "#4a3122", "metal": "#4c4e55"}},
+		"palette": {"skin": "#b98564", "hair": "#121012", "cloth_a": "#77767a", "cloth_b": "#1b1a1d", "cloth_c": "#921f1a", "trim": "#b5211b", "leather": "#4a3122", "metal": "#4c4e55"}},
 	"scrapper_slinger": {"outfit": "scrapper_slinger", "bulk": 1.1, "pieces": [["hat", "scrapper_mask"], ["hat", "pointed_hood"]],
-		"palette": {"skin": "#d1a585", "hair": "#1a1416", "cloth_a": "#77767a", "cloth_b": "#1b1a1d", "cloth_c": "#222125", "trim": "#b5211b", "leather": "#4a3122", "metal": "#4c4e55"}},
+		"palette": {"skin": "#d1a585", "hair": "#1a1416", "cloth_a": "#77767a", "cloth_b": "#1b1a1d", "cloth_c": "#2a292e", "trim": "#b5211b", "leather": "#4a3122", "metal": "#4c4e55"}},
 	"dissonance": {"outfit": "dissonance", "bulk": 1.2, "pieces": [["hat", "dissonance_mask"], ["hat", "swept_spikes"]],
-		"palette": {"skin": "#d8c8bc", "hair": "#0f0e11", "cloth_a": "#6e6d72", "cloth_b": "#18171a", "cloth_c": "#1d1c20", "trim": "#b5211b", "leather": "#3a2a20", "metal": "#4c4e55"}},
+		"palette": {"skin": "#d8c8bc", "hair": "#0f0e11", "cloth_a": "#6e6d72", "cloth_b": "#18171a", "cloth_c": "#252428", "trim": "#b5211b", "leather": "#3a2a20", "metal": "#4c4e55"}},
 }
 ## Old visuals to drop (by node name), unless they are part of a weapon.
 const DROP := ["NPCBody", "FittedSkinnedCostume", "FittedHeadwear", "BanditBody", "BanditHead", "BootBuckle", "BeltBuckle", "HarnessClasp"]
