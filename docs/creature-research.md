@@ -571,17 +571,49 @@ body kit (`tools/townsfolk_kit.gd`, `tools/sculpt_townsfolk.gd`), baked by
   the game. `scripts/townsfolk.gd` picks the body, hair, beard, hat and colours from each
   resident's id, role, region and name. Names decide sex where they say it ("Auntie",
   "Master"). Bodies are about 4–6k triangles and head pieces a few hundred.
-- **The Scrappers keep their identity.** They wear black and red with the split white-and-
-  black mask. The mask is now a shaped face plate with a ridge over the nose, dark eye holes
-  (the black side ringed in red) and a red sound wave across the mouth. It is tied on with
-  the gang's red rag, knotted at the back with two tails. The purple gang badge is seated on
-  the new chest.
-  - The **scout** is lean, in a short coat with a scarf, shin wraps and a satchel strap.
-  - The **bruiser** is bulky, in a quilted red jerkin with steel pauldrons, bracers and a
-    bandolier, and has a mohawk.
-  - The **slinger** wears a long coat and a hood, with a bandolier of stone pouches.
-  - The **Dissonance** wears a bone-white mask with purple marks under a hood, a tall collar
-    and a floor-length coat with purple sound lines glowing down it.
+- **The Scrappers follow their original designs**, rebuilt cleanly. All of them are men,
+  built heavy: a broad chest and shoulders, thick sleeves, baggy trousers, big hands and
+  boots.
+  - **The head** is wrapped in a black balaclava. Over it sits the gang mask, a tall shield
+    shape cut in flat facets with a ridge down the middle. It is split light grey and black
+    with a crisp edge. The light side has a white slit eye in a black rim, slanting towards
+    the nose. The dark side has the red sound wave where the other eye would be.
+  - **The coat** is black with a tall standing collar lined in red. A red lapel runs down
+    the left of the opening, and the torn grey shirt shows in a ragged V. There is a riveted
+    iron plate on the left shoulder and a leather baldric with an iron buckle across the
+    chest. The wide belt has a square buckle and pouches; the torn shirt ends hang below it.
+    The coat's skirts are open at the front and lined in red. The trousers are baggy and
+    black, and the boots are big and brown with thick soles and turned-down cuffs.
+  - The **scout** wears the red rag as a cap knotted over the right ear, with a hip-length
+    coat.
+  - The **bruiser** wears a red armoured jacket with two big riveted pauldrons and a chest
+    plate. He has a red headband and a crest of black spikes.
+  - The **slinger** has a knee-length coat and a tall pointed hood framing the mask.
+  - The **Dissonance** wears an all-black mask with an iron jaw guard and three breathing
+    slots, and black hair swept back in spikes. His coat reaches the calves, and he carries
+    purple tonic vials on his belt.
 
   All the game's pose sockets, weapons, the sling and the speaker staff are kept, so their
-  fights are unchanged. Each is about 9.5–10.5k triangles in all.
+  fights are unchanged. Each is about 7.8–8.7k triangles in all.
+
+### Polish pass
+
+- **Crisp edges where materials meet.** A new sculpt part, the `plate`, is a thin shaped
+  sheet with closed edges. It builds the masks, collars, lapels, armour, buckles, torn cloth
+  and open coat skirts. Faceted parts can take one colour per face, so a split such as the
+  mask's runs exactly along an edge instead of smearing across a face.
+  - **Necklines** are a soft egg round the base of the neck, with extra rows of the torso
+    there and a hem along the edge. Men get a close round neck and women a scooped one.
+  - **Sleeve ends** get a turned cuff at the end of each coat and shirt sleeve.
+- **Baked ambient occlusion.** Short probes from each vertex test the other solid parts, so
+  creases darken softly: where limbs meet the body, under belts and collars, inside hoods,
+  and at the roots of hair (the skull is added as an invisible occluder for head pieces).
+  The bodies also fall gently darker towards the feet. Cloth and skin are matte in the
+  shader, with a little sheen left for leather, hair and metal.
+- **More grown-up men.** Men's shoulders and hands are a little broader. Work tunics,
+  guards' coats and travellers' coats are cut at mid-thigh and have real sleeves, instead of
+  knee-length shifts over shirtsleeves.
+  - **Beards** now follow the jaw from sideburn to sideburn under the lips, with a separate
+    moustache, so the mouth shows. Long-haired men always have at least a short beard.
+- **Shoes** have darker soles. The neck no longer pokes through the chest when the head
+  nods.

@@ -9,14 +9,14 @@ const Design = preload("res://tools/sculpt_townsfolk.gd")
 const SHADER := preload("res://shaders/townsfolk.gdshader")
 
 const CAST := {
-	"scrapper_scout": {"outfit": "scrapper_scout", "bulk": 0.92, "pieces": [["hat", "scrapper_mask"], ["hair", "crop"]],
-		"palette": {"skin": "#c99a78", "hair": "#1c1a1a", "cloth_a": "#4a4646", "cloth_b": "#1d1c1f", "cloth_c": "#26242a", "trim": "#a3241f", "leather": "#3a2a22", "metal": "#5a5a5e"}},
-	"scrapper_bruiser": {"outfit": "scrapper_bruiser", "bulk": 1.3, "pieces": [["hat", "scrapper_mask"], ["hair", "mohawk"]],
-		"palette": {"skin": "#b98564", "hair": "#141214", "cloth_a": "#2c2a2e", "cloth_b": "#1d1c1f", "cloth_c": "#9c2420", "trim": "#a3241f", "leather": "#2e2420", "metal": "#4e4f55"}},
-	"scrapper_slinger": {"outfit": "scrapper_slinger", "bulk": 0.96, "pieces": [["hat", "scrapper_mask"], ["hat", "hood"]],
-		"palette": {"skin": "#d1a585", "hair": "#2a1e18", "cloth_a": "#3d3a3c", "cloth_b": "#1d1c1f", "cloth_c": "#1f1e23", "trim": "#a3241f", "leather": "#3a2a22", "metal": "#5a5a5e"}},
-	"dissonance": {"outfit": "dissonance", "bulk": 1.0, "pieces": [["hat", "dissonance_mask"], ["hat", "hood"]], "glow": 0.9,
-		"palette": {"skin": "#d8c8bc", "hair": "#111014", "cloth_a": "#2a2533", "cloth_b": "#15131a", "cloth_c": "#1a1720", "trim": "#7d4bb3", "leather": "#221c24", "metal": "#b07aff"}},
+	"scrapper_scout": {"outfit": "scrapper_scout", "bulk": 1.12, "pieces": [["hat", "scrapper_mask"], ["hat", "rag_cap"]],
+		"palette": {"skin": "#c99a78", "hair": "#141214", "cloth_a": "#77767a", "cloth_b": "#1b1a1d", "cloth_c": "#222125", "trim": "#b5211b", "leather": "#4a3122", "metal": "#4c4e55"}},
+	"scrapper_bruiser": {"outfit": "scrapper_bruiser", "bulk": 1.32, "pieces": [["hat", "scrapper_mask"], ["hat", "rag_band"], ["hat", "spikes"]],
+		"palette": {"skin": "#b98564", "hair": "#121012", "cloth_a": "#77767a", "cloth_b": "#1b1a1d", "cloth_c": "#a8221c", "trim": "#b5211b", "leather": "#4a3122", "metal": "#4c4e55"}},
+	"scrapper_slinger": {"outfit": "scrapper_slinger", "bulk": 1.1, "pieces": [["hat", "scrapper_mask"], ["hat", "pointed_hood"]],
+		"palette": {"skin": "#d1a585", "hair": "#1a1416", "cloth_a": "#77767a", "cloth_b": "#1b1a1d", "cloth_c": "#222125", "trim": "#b5211b", "leather": "#4a3122", "metal": "#4c4e55"}},
+	"dissonance": {"outfit": "dissonance", "bulk": 1.2, "pieces": [["hat", "dissonance_mask"], ["hat", "swept_spikes"]],
+		"palette": {"skin": "#d8c8bc", "hair": "#0f0e11", "cloth_a": "#6e6d72", "cloth_b": "#18171a", "cloth_c": "#1d1c20", "trim": "#b5211b", "leather": "#3a2a20", "metal": "#4c4e55"}},
 }
 ## Old visuals to drop (by node name), unless they are part of a weapon.
 const DROP := ["NPCBody", "FittedSkinnedCostume", "FittedHeadwear", "BanditBody", "BanditHead", "BootBuckle", "BeltBuckle", "HarnessClasp"]
@@ -42,7 +42,7 @@ func _initialize() -> void:
 			if str(n.name) in DROP or (n is MeshInstance3D and str(n.name).begins_with("CastSurface")) or (n is MeshInstance3D and str(n.name).begins_with("RedWorkSleeve")):
 				n.get_parent().remove_child(n); n.free(); dropped += 1
 		var skeleton: Skeleton3D = scene.get_node("NPCBodyRig/Armature/Skeleton3D")
-		var spec := {"race": "human", "female": false, "outfit": c.outfit, "bulk": c.bulk, "eyes": Color("#3a2a20")}
+		var spec := {"race": "human", "female": false, "outfit": c.outfit, "bulk": c.bulk, "head": 1.1, "eyes": Color("#3a2a20")}
 		var designer = Design.new()
 		var person: Node3D = designer.person(spec)
 		var body: MeshInstance3D = person.find_child("Body", true, false)
@@ -60,7 +60,7 @@ func _initialize() -> void:
 			tris += mesh.surface_get_arrays(0)[Mesh.ARRAY_INDEX].size() / 3
 		person.free()
 		_seat_insignia(scene, mi)
-		scene.set_meta("geometry_revision", "townsfolk-bandit-1")
+		scene.set_meta("geometry_revision", "townsfolk-bandit-2")
 		var packed := PackedScene.new(); packed.pack(scene)
 		print("BANDIT %s dropped=%d tris=%d %s" % [id, dropped, tris, error_string(ResourceSaver.save(packed, path, ResourceSaver.FLAG_COMPRESS))])
 		scene.free()

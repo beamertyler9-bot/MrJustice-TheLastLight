@@ -164,13 +164,23 @@ func mesh(material: Material) -> ArrayMesh:
 	var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
 	var n := verts.size()
+	# A gentle fall-off of light towards the feet, as under an open sky, so the eye goes to
+	# the face and the figure stands on the ground.
+	var colors: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+	var top := 0.0
+	for v in verts: top = maxf(top, v.y)
+	for i in n:
+		var g := lerpf(0.8, 1.0, smoothstep(0.0, top * 0.62, verts[i].y))
+		colors[i] = Color(colors[i].r * g, colors[i].g * g, colors[i].b * g, colors[i].a)
+	arrays[Mesh.ARRAY_COLOR] = colors
 	var bones := PackedInt32Array(); bones.resize(n * 4)
 	var weights := PackedFloat32Array(); weights.resize(n * 4)
 	var c0 := PackedFloat32Array(); c0.resize(n * 4)
 	var c1 := PackedFloat32Array(); c1.resize(n * 4)
 	s._pad_tags()
 	for k in n:
-		var w: Dictionary = weights_for(verts[k], s._tags[k])
+		var src := s.source_of[k]
+		var w: Dictionary = weights_for(verts[k], s._tags[src])
 		var pairs: Array = []
 		for b in w: pairs.append([float(w[b]), skeleton.find_bone(b)])
 		pairs.sort_custom(func (a, b): return a[0] > b[0])
@@ -182,9 +192,9 @@ func mesh(material: Material) -> ArrayMesh:
 				bones[k * 4 + j] = int(pairs[j][1]); weights[k * 4 + j] = float(pairs[j][0]) / maxf(total, 1e-6)
 			else:
 				bones[k * 4 + j] = 0; weights[k * 4 + j] = 0.0
-		var spec = regions.get(s._painter[k], -1)
+		var spec = regions.get(s._painter[src], -1)
 		var mix: Dictionary = {}
-		if spec is Callable: mix = (spec as Callable).call(verts[k], normals[k], s._along[k], s._ridge[k])
+		if spec is Callable: mix = (spec as Callable).call(verts[k], normals[k], s._along[src], s._ridge[src])
 		elif int(spec) >= 0: mix = {int(spec): 1.0}
 		_store(mix, c0, c1, k)
 	arrays[Mesh.ARRAY_BONES] = bones; arrays[Mesh.ARRAY_WEIGHTS] = weights
@@ -208,9 +218,10 @@ static func rigid_mesh(sc: Sculpt, painter_slots: Dictionary, frame: Transform3D
 	var c1 := PackedFloat32Array(); c1.resize(n * 4)
 	var inv := frame.affine_inverse()
 	for k in n:
-		var spec = painter_slots.get(sc._painter[k], -1)
+		var src := sc.source_of[k]
+		var spec = painter_slots.get(sc._painter[src], -1)
 		var mix: Dictionary = {}
-		if spec is Callable: mix = (spec as Callable).call(verts[k], normals[k], sc._along[k], sc._ridge[k])
+		if spec is Callable: mix = (spec as Callable).call(verts[k], normals[k], sc._along[src], sc._ridge[src])
 		elif int(spec) >= 0: mix = {int(spec): 1.0}
 		_store(mix, c0, c1, k)
 		verts[k] = inv * verts[k]; normals[k] = (inv.basis * normals[k]).normalized()

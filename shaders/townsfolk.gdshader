@@ -29,8 +29,9 @@ void fragment() {
 	vec3 base = COLOR.rgb * (pal + vec3(max(0.0, 1.0 - total)));
 	ALBEDO = base;
 	METALLIC = w1.w * 0.6;
-	ROUGHNESS = mix(0.82, 0.38, clamp(w1.w + w1.z * 0.25 + w0.y * 0.2, 0.0, 1.0));
-	SPECULAR = 0.25 + w1.w * 0.3;
+	// Cloth and skin are matte; leather and hair have a little sheen, metal more.
+	ROUGHNESS = mix(0.92, 0.38, clamp(w1.w + w1.z * 0.3 + w0.y * 0.25, 0.0, 1.0));
+	SPECULAR = 0.08 + w1.w * 0.4 + w1.z * 0.08;
 	EMISSION = metal.rgb * w1.w * metal_glow * COLOR.rgb;
 }
 

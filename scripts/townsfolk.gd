@@ -41,7 +41,7 @@ const HAIR_STYLES := {
 	"orc": {"m": ["topknot", "crop", "ponytail"], "f": ["topknot", "braids", "ponytail"]},
 	"smallfolk": {"m": ["curls", "mop"], "f": ["curls", "mop", "low_bun"]},
 }
-const BEARDS := {"human": ["", "", "short", "full", "goatee", "moustache"], "elf": [""], "dwarf": ["braided", "long", "full"],
+const BEARDS := {"human": ["", "short", "full", "goatee", "moustache", "short"], "elf": [""], "dwarf": ["braided", "long", "full"],
 	"orc": [""], "smallfolk": [""]}
 ## Dyes: [linen/shirt, lower, outer, trim, leather]
 const DYES := {
@@ -95,6 +95,8 @@ static func look(id: String, race: String, role: String, coat: Color, name := ""
 		"traveller": hat = "straw" if seed % 5 == 0 else ""
 		"work": hat = "flat_cap" if not female and seed % 5 == 1 else ("kerchief" if female and seed % 4 == 1 else "")
 	if hat in ["wizard", "helmet", "baker"] and hair in ["topknot", "silver_long"]: hair = "crop"
+	# Long-haired men keep a beard so they read as men at a distance.
+	if not female and race == "human" and beard == "" and hair in ["long", "ponytail"]: beard = "short"
 	if str(d.hair) == "silver_beard": hair = "silver_long"; beard = "" if female else "long"
 	if str(d.hair) in ["silver_bun", "dark_bun", "honey_curls"]: hair = {"silver_bun": "bun", "dark_bun": "bun", "honey_curls": "curls"}[str(d.hair)]
 	if str(d.hair) == "copper_braids": hair = "braids"

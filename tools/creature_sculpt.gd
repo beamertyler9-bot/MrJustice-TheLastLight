@@ -25,6 +25,11 @@ var _cur := -1
 ## removed against parts with the same tag, since differently moving parts can slide apart.
 var tag := -1
 var _tags := PackedInt32Array()
+## Faceted ranges whose faces each take one colour (the painter is asked at the face's centre),
+## so a colour split runs crisply along an edge instead of smearing across a face.
+var _flat_ranges: Array = []
+## After commit(): which sculpt vertex each mesh vertex came from (faceted corners are copies).
+var source_of := PackedInt32Array()
 
 ## Clean-topology switches. `adaptive` sizes each part's resolution to how big it is (a 3 mm
 ## whisker does not need ten sides) and drops rings along straight, even stretches; `cull`
@@ -35,6 +40,10 @@ static var cull := true
 ## How much the finished creature is scaled up in the game (parts are sculpted at one size
 ## and some creatures are shown many times bigger), so sizes are judged as seen.
 static var scale_hint := 1.0
+## Baked ambient occlusion: how much a vertex darkens when other parts crowd round it (0 off),
+## and how far it looks.
+static var occlusion := 0.0
+static var occlusion_reach := 0.085
 
 
 ## How big the creature finally appears: the largest scale any of its meshes is shown at,
@@ -213,6 +222,14 @@ func _pad_tags() -> void:
 ## across), side (which way the squash faces), ridges/ridge (bark grooves), twist, lump
 ## (noise bulges), cap0/cap1 (round the ends).
 func tube(points: Array, radii: Array, painter: int, opts: Dictionary = {}) -> void:
+	var first := _i.size()
+	_tube_skin(points, radii, painter, opts)
+	if opts.get("facets", false):
+		_facets.append(Vector2i(first, _i.size()))
+		if opts.get("flat_paint", false): _flat_ranges.append(Vector2i(first, _i.size()))
+
+
+func _tube_skin(points: Array, radii: Array, painter: int, opts: Dictionary = {}) -> void:
 	var smooth := _smooth_path(points, radii, int(opts.get("per", 3)))
 	var path: Array = smooth[0]; var rad: Array = smooth[1]
 	var flat: float = opts.get("flat", 1.0)
@@ -303,6 +320,14 @@ func tube(points: Array, radii: Array, painter: int, opts: Dictionary = {}) -> v
 ## and belly line follow their own curves. Options: sides, per, up (hint), shape (2 = ellipse,
 ## higher is boxier), cap0, cap1, cap_rings, cap_len, lump.
 func loft(points: Array, sections: Array, painter: int, opts: Dictionary = {}) -> void:
+	var first := _i.size()
+	_loft_skin(points, sections, painter, opts)
+	if opts.get("facets", false):
+		_facets.append(Vector2i(first, _i.size()))
+		if opts.get("flat_paint", false): _flat_ranges.append(Vector2i(first, _i.size()))
+
+
+func _loft_skin(points: Array, sections: Array, painter: int, opts: Dictionary = {}) -> void:
 	var sides: int = opts.get("sides", 14); var per: int = opts.get("per", 3)
 	var shape: float = opts.get("shape", 2.0); var lump: float = opts.get("lump", 0.0); var lump_freq: float = opts.get("lump_freq", 3.1)
 	var cap_len: float = opts.get("cap_len", 0.9); var cap_rings: int = opts.get("cap_rings", 3)
@@ -380,6 +405,14 @@ func loft(points: Array, sections: Array, painter: int, opts: Dictionary = {}) -
 
 ## A squashed sphere. Options: basis (turn it), lat/lon (detail), lump.
 func blob(center: Vector3, radii: Vector3, painter: int, opts: Dictionary = {}) -> void:
+	var first := _i.size()
+	_blob_skin(center, radii, painter, opts)
+	if opts.get("facets", false):
+		_facets.append(Vector2i(first, _i.size()))
+		if opts.get("flat_paint", false): _flat_ranges.append(Vector2i(first, _i.size()))
+
+
+func _blob_skin(center: Vector3, radii: Vector3, painter: int, opts: Dictionary = {}) -> void:
 	var lat: int = opts.get("lat", 7); var lon: int = opts.get("lon", 10)
 	var basis: Basis = opts.get("basis", Basis.IDENTITY)
 	var lump: float = opts.get("lump", 0.0)
@@ -405,6 +438,14 @@ func blob(center: Vector3, radii: Vector3, painter: int, opts: Dictionary = {}) 
 ## A shape spun round an axis: profile points are (radius, height), from top to bottom.
 ## Ends with radius 0 are closed.
 func lathe(center: Vector3, profile: Array, painter: int, opts: Dictionary = {}) -> void:
+	var first := _i.size()
+	_lathe_skin(center, profile, painter, opts)
+	if opts.get("facets", false):
+		_facets.append(Vector2i(first, _i.size()))
+		if opts.get("flat_paint", false): _flat_ranges.append(Vector2i(first, _i.size()))
+
+
+func _lathe_skin(center: Vector3, profile: Array, painter: int, opts: Dictionary = {}) -> void:
 	var widest := 0.0
 	for pr: Vector2 in profile: widest = maxf(widest, pr.x)
 	var sides: int = sides_for(widest, opts.get("sides", 14))
@@ -454,6 +495,55 @@ func rock(center: Vector3, radii: Vector3, painter: int, opts: Dictionary = {}) 
 	o["lat"] = o.get("lat", 5); o["lon"] = o.get("lon", 7); o["lump"] = o.get("lump", 0.35)
 	blob(center, radii, painter, o)
 	_facets.append(Vector2i(first, _i.size()))
+
+
+## A thin shaped sheet, for masks, plates, collars, lapels and the open tails of coats. `rows`
+## are lists of points (each the same length) across the sheet, one list per row; the sheet
+## gets `thickness` behind its front face and closed edges all round. Options: out (roughly
+## which way the front faces), facets and flat_paint (as for the other parts), along (how far
+## along each row is, for painters; defaults to the row fraction).
+func plate(rows: Array, thickness: float, painter: int, opts: Dictionary = {}) -> void:
+	var first := _i.size()
+	var out: Vector3 = opts.get("out", Vector3(0, 0, 1))
+	var n_rows := rows.size(); var cols: int = (rows[0] as Array).size()
+	var grid: Array = []
+	for r in rows: grid.append((r as Array).duplicate())
+	var normal_at := func (r: int, c: int) -> Vector3:
+		var du: Vector3 = (grid[r][mini(c + 1, cols - 1)] as Vector3) - (grid[r][maxi(c - 1, 0)] as Vector3)
+		var dv: Vector3 = (grid[mini(r + 1, n_rows - 1)][c] as Vector3) - (grid[maxi(r - 1, 0)][c] as Vector3)
+		return du.cross(dv)
+	var facing := 0.0
+	for r in n_rows:
+		for c in cols: facing += (normal_at.call(r, c) as Vector3).normalized().dot(out)
+	if facing < 0.0:
+		for r in n_rows: (grid[r] as Array).reverse()
+	var rings: Array = []; var alongs: Array = []; var ridges: Array = []
+	var along: Array = opts.get("along", [])
+	for r in n_rows:
+		var ring := PackedVector3Array(); var w: Array = []
+		var backs: Array = []
+		for c in cols:
+			var n: Vector3 = (normal_at.call(r, c) as Vector3).normalized()
+			ring.append(grid[r][c]); w.append(0.0)
+			backs.append((grid[r][c] as Vector3) - n * thickness)
+		backs.reverse()
+		for b in backs: ring.append(b); w.append(0.0)
+		rings.append(ring); ridges.append(w)
+		alongs.append(float(along[r]) if r < along.size() else float(r) / maxf(n_rows - 1, 1))
+	var tip0: Vector3 = Vector3.ZERO; var tip1: Vector3 = Vector3.ZERO
+	for q in rings[0]: tip0 += q
+	for q in rings[-1]: tip1 += q
+	_cur = -1
+	_skin(rings, tip0 / rings[0].size(), tip1 / rings[-1].size(), painter, alongs, ridges)
+	if opts.get("facets", false):
+		_facets.append(Vector2i(first, _i.size()))
+		if opts.get("flat_paint", false): _flat_ranges.append(Vector2i(first, _i.size()))
+
+
+## A solid with no surface of its own (something the mesh sits on, like the head under a
+## hat): it hides the parts buried in it and casts the baked occlusion.
+func occluder(center: Vector3, radii: Vector3) -> void:
+	_solids.append({"kind": 0, "c": center, "inv": Basis.IDENTITY, "r": radii * 0.92, "box": _box_around(center, radii), "tag": tag})
 
 
 func triangles() -> int:
@@ -636,6 +726,12 @@ func _drop_hidden() -> void:
 		var b := new_index[r.y / 3] if r.y / 3 < new_index.size() else count
 		if b > a: nf.append(Vector2i(a * 3, b * 3))
 	_facets = nf
+	var nfr: Array = []
+	for r: Vector2i in _flat_ranges:
+		var a := new_index[r.x / 3] if r.x / 3 < new_index.size() else count
+		var b := new_index[r.y / 3] if r.y / 3 < new_index.size() else count
+		if b > a: nfr.append(Vector2i(a * 3, b * 3))
+	_flat_ranges = nfr
 	# Compact the vertices so nothing unused is stored.
 	var remap := PackedInt32Array(); remap.resize(_v.size()); remap.fill(-1)
 	var nv := PackedVector3Array(); var na := PackedFloat32Array(); var nr := PackedFloat32Array(); var np := PackedInt32Array(); var no := PackedInt32Array(); var nt := PackedInt32Array()
@@ -663,16 +759,22 @@ func commit(material: Material, origin := Vector3.ZERO) -> ArrayMesh:
 		for k in range(3): normals[_i[t + k]] += n
 	var colors := PackedColorArray(); colors.resize(_v.size())
 	var verts := PackedVector3Array(); verts.resize(_v.size())
+	source_of = PackedInt32Array(); source_of.resize(_v.size())
 	for k in range(_v.size()):
 		var n := normals[k].normalized() if normals[k].length() > 0.0 else Vector3.UP
 		normals[k] = n
-		colors[k] = _painters[_painter[k]].call(_v[k], n, _along[k], _ridge[k])
 		verts[k] = _v[k] - origin
+		source_of[k] = k
+	var ao := _occlusion(normals)
+	for k in range(_v.size()):
+		colors[k] = _painters[_painter[k]].call(_v[k], normals[k], _along[k], _ridge[k]) * Color(ao[k], ao[k], ao[k], 1.0)
 	var indices := _i
 	if not _facets.is_empty():
 		# Faceted parts get their own corners, each lit by its face's own normal.
 		var flat := {}
 		for r in _facets:
+			for t in range(r.x, r.y, 3): flat[t] = false
+		for r in _flat_ranges:
 			for t in range(r.x, r.y, 3): flat[t] = true
 		indices = PackedInt32Array()
 		for t in range(0, _i.size(), 3):
@@ -681,11 +783,13 @@ func commit(material: Material, origin := Vector3.ZERO) -> ArrayMesh:
 				continue
 			var a := _v[_i[t]]; var b := _v[_i[t + 1]]; var c := _v[_i[t + 2]]
 			var n := (c - a).cross(b - a).normalized()
+			var centre := (a + b + c) / 3.0
 			for k in range(3):
 				var src := _i[t + k]
 				indices.append(verts.size())
-				verts.append(_v[src] - origin); normals.append(n)
-				colors.append(_painters[_painter[src]].call(_v[src], n, _along[src], _ridge[src]))
+				verts.append(_v[src] - origin); normals.append(n); source_of.append(src)
+				var at: Vector3 = centre if flat[t] else _v[src]
+				colors.append(_painters[_painter[src]].call(at, n, _along[src], _ridge[src]) * Color(ao[src], ao[src], ao[src], 1.0))
 	var arrays := []; arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = verts; arrays[Mesh.ARRAY_NORMAL] = normals
 	arrays[Mesh.ARRAY_COLOR] = colors; arrays[Mesh.ARRAY_INDEX] = indices
@@ -693,3 +797,41 @@ func commit(material: Material, origin := Vector3.ZERO) -> ArrayMesh:
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	mesh.surface_set_material(0, material)
 	return mesh
+
+
+## Baked ambient occlusion: for each vertex, a fan of short probes outward from the surface;
+## the more of them land inside other solid parts, the darker the vertex. Creases where an arm
+## meets the body, under a belt or collar, inside a hood or between fingers fall into soft shade.
+func _occlusion(normals: PackedVector3Array) -> PackedFloat32Array:
+	var out := PackedFloat32Array(); out.resize(_v.size()); out.fill(1.0)
+	if occlusion <= 0.0 or _solids.is_empty(): return out
+	var cell := 0.06
+	var grid := {}
+	for s in _solids.size():
+		var b: AABB = _solids[s].box
+		var lo := Vector3i((b.position / cell).floor()); var hi := Vector3i((b.end / cell).floor())
+		for x in range(lo.x, hi.x + 1):
+			for y in range(lo.y, hi.y + 1):
+				for z in range(lo.z, hi.z + 1):
+					var key := Vector3i(x, y, z)
+					if not grid.has(key): grid[key] = []
+					grid[key].append(s)
+	var steps := [0.22, 0.55, 1.0]
+	for k in range(_v.size()):
+		var n := normals[k]
+		var t := n.cross(Vector3.UP if absf(n.y) < 0.9 else Vector3.RIGHT).normalized(); var b := n.cross(t)
+		var dirs := [n, (n + t * 0.8).normalized(), (n - t * 0.8).normalized(), (n + b * 0.8).normalized(), (n - b * 0.8).normalized()]
+		var hit := 0.0; var total := 0.0
+		for d: Vector3 in dirs:
+			for st: float in steps:
+				var p := _v[k] + d * occlusion_reach * st
+				var wgt := 1.2 - st
+				total += wgt
+				var key := Vector3i((p / cell).floor())
+				if not grid.has(key): continue
+				for s in grid[key]:
+					if _inside(_solids[s], p):
+						hit += wgt
+						break
+		out[k] = 1.0 - occlusion * pow(hit / total, 0.6)
+	return out
