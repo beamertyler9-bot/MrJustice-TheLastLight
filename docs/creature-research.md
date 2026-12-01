@@ -690,3 +690,17 @@ body kit (`tools/townsfolk_kit.gd`, `tools/sculpt_townsfolk.gd`), baked by
   jacket is a deeper red, with a leather harness crossing his back. The black cloth is a
   shade lighter, so its folds read.
 
+### Topology pass
+
+Triangles were tallied by the part that made them (a `profile` switch in the sculpt kit),
+then sides and smoothing steps were cut wherever they didn't show. Mostly that meant fewer
+smoothing steps along limbs and the torso, fewer sides on small round parts (eyes, nose,
+ears, fingers, boots), three-sided piping and lashes, fewer curls, braid beads and beard
+columns, and a scalp cap with 24 columns.
+
+| | Before | After |
+|---|---|---|
+| Townsfolk bodies, average (max) | 10.2k (11.6k) | 7.5k (8.7k) |
+| Head pieces, average (max) | 520 (1,230) | 360 (680) |
+| Scrapper scout / bruiser / slinger / Dissonance | 8.7k / 10.0k / 8.8k / 9.4k | 7.1k / 8.5k / 7.2k / 7.8k |
+

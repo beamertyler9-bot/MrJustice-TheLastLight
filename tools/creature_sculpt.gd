@@ -45,6 +45,8 @@ static var scale_hint := 1.0
 ## Baked ambient occlusion: how much a vertex darkens when other parts crowd round it (0 off),
 ## and how far it looks.
 static var occlusion := 0.0
+## When set, triangles made are tallied by the function that asked for them.
+static var profile = null
 static var occlusion_reach := 0.085
 
 
@@ -186,6 +188,17 @@ func add_painter(painter: Callable) -> int:
 
 ## A grid of rings (each the same number of vertices) closed at either end by a tip vertex.
 func _skin(rings: Array, tip_start, tip_end, painter: int, alongs: Array, ridges: Array) -> void:
+	var before := _i.size()
+	_skin_impl(rings, tip_start, tip_end, painter, alongs, ridges)
+	if profile != null:
+		var who := "?"
+		for f in get_stack():
+			var src: String = f.source
+			if not src.ends_with("creature_sculpt.gd"): who = str(f.function) + (":" + str(f.line) if profile.has("_lines") else ""); break
+		profile[who] = int(profile.get(who, 0)) + (_i.size() - before) / 3
+
+
+func _skin_impl(rings: Array, tip_start, tip_end, painter: int, alongs: Array, ridges: Array) -> void:
 	var sides: int = rings[0].size()
 	var start_index := -1
 	if tip_start != null:

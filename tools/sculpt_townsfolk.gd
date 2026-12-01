@@ -123,7 +123,7 @@ func torso(paint: int, extra := 0.0, chest := 1.0) -> void:
 	for i in pts.size(): torso_rows.append([(pts[i] as Vector3).y, (pts[i] as Vector3).z, secs[i]])
 	k.on("chain", ["Pelvis", "Spine_01", "Spine_02", "Spine_03", "Neck_01"], 0.07)
 	var first := k.s._v.size()
-	k.s.loft(pts, secs, paint, {"sides": 22, "per": 3, "up": Vector3.FORWARD, "shape": 2.15, "cap_len": 0.4})
+	k.s.loft(pts, secs, paint, {"sides": 20, "per": 2, "up": Vector3.FORWARD, "shape": 2.15, "cap_len": 0.4})
 	torso_verts = k.s._v.slice(first)
 
 
@@ -144,7 +144,7 @@ func arm(side: float, paint: int, sleeve_r := 1.0) -> void:
 	arm_r = 0.058 * muscle * sleeve_r
 	k.on("chain", ["Clavicle_" + sx, "Upperarm_" + sx, "Lowerarm_" + sx, "Hand_" + sx], 0.045)
 	k.s.tube([cl.lerp(sh, 0.45) + Vector3(0, -0.012, 0), sh + Vector3(-side * 0.01, -0.004, 0), sh.lerp(el, 0.45), el, el.lerp(wr, 0.35), wr + Vector3(-side * 0.01, 0, 0)],
-		[0.066 * muscle * sleeve_r] + 		[0.058 * muscle * sleeve_r, 0.05 * muscle * sleeve_r, 0.04 * muscle * sleeve_r, 0.042 * muscle * sleeve_r, 0.03 * muscle * sleeve_r], paint, {"sides": 10, "per": 4, "cap0": false, "cap1": false})
+		[0.066 * muscle * sleeve_r] + 		[0.058 * muscle * sleeve_r, 0.05 * muscle * sleeve_r, 0.04 * muscle * sleeve_r, 0.042 * muscle * sleeve_r, 0.03 * muscle * sleeve_r], paint, {"sides": 9, "per": 2, "cap0": false, "cap1": false})
 
 
 ## How thick the arm is at `t` (0 shoulder .. 1 wrist), matching arm().
@@ -221,13 +221,13 @@ func hand(side: float, paint: int, size := 1.0) -> void:
 	var out := (i3 - i1).normalized()
 	k.on("rigid", ["Hand_" + sx])
 	k.s.loft([wr, wr.lerp(mid, 0.55), mid + out * 0.005], [Vector3(0.026, 0.014, 0.014) * hk, Vector3(0.036, 0.016, 0.016) * hk, Vector3(0.038, 0.013, 0.013) * hk], paint,
-		{"sides": 8, "per": 1, "up": Vector3.UP, "shape": 2.4, "cap0": false})
+		{"sides": 6, "per": 1, "up": Vector3.UP, "shape": 2.4, "cap0": false})
 	k.on("chain", ["Index_01_" + sx, "Index_02_" + sx, "Index_03_" + sx], 0.015)
 	var tip := i3 + out * 0.025 * hk
 	k.s.loft([mid, mid + (tip - mid) * 0.5 + Vector3(0, -0.006, 0), tip], [Vector3(0.036, 0.012, 0.012) * hk, Vector3(0.033, 0.011, 0.011) * hk, Vector3(0.027, 0.009, 0.009) * hk], paint,
-		{"sides": 8, "per": 1, "up": Vector3.UP, "shape": 2.6, "cap_len": 0.7})
+		{"sides": 6, "per": 1, "up": Vector3.UP, "shape": 2.6, "cap_len": 0.7})
 	k.on("chain", ["Thumb_01_" + sx, "Thumb_02_" + sx, "Thumb_03_" + sx], 0.012)
-	k.s.tube([wr.lerp(t1, 0.6), t1, t3 + (t3 - t1).normalized() * 0.012 * hk], [0.014 * hk, 0.012 * hk, 0.009 * hk], paint, {"sides": 6, "per": 1})
+	k.s.tube([wr.lerp(t1, 0.6), t1, t3 + (t3 - t1).normalized() * 0.012 * hk], [0.014 * hk, 0.012 * hk, 0.009 * hk], paint, {"sides": 5, "per": 1})
 
 
 ## One leg from hip to ankle.
@@ -251,17 +251,17 @@ func boot(side: float, paint: int, top := 0.4, bare := false) -> void:
 	k.on("chain", ["Foot_" + sx, "Ball_" + sx], 0.03)
 	k.s.loft([heel, Vector3(an.x, 0.05, an.z) + fwd * 0.03, Vector3(ball.x, 0.035, ball.z), toe],
 		[Vector3(0.042, 0.045, 0.035) * fk, Vector3(0.048, 0.055, 0.03) * fk, Vector3(0.05, 0.035, 0.02) * fk, Vector3(0.036, 0.022, 0.016) * fk], paint,
-		{"sides": 10, "per": 2, "up": Vector3.UP, "shape": 2.3})
+		{"sides": 8, "per": 1, "up": Vector3.UP, "shape": 2.3})
 	if not bare:
 		# A darker sole and heel under the shoe.
 		var sole := fixed(Color(0.2, 0.15, 0.12))
 		k.s.loft([heel + Vector3(0, -0.032, -0.004), Vector3(an.x, 0.012, an.z), Vector3(ball.x, 0.011, ball.z), toe + Vector3(0, -0.013, 0.006)],
 			[Vector3(0.044, 0.012, 0.012) * fk, Vector3(0.05, 0.012, 0.012) * fk, Vector3(0.052, 0.011, 0.011) * fk, Vector3(0.038, 0.01, 0.01) * fk], sole,
-			{"sides": 8, "per": 1, "up": Vector3.UP, "shape": 3.0, "cap_len": 0.4})
+			{"sides": 6, "per": 1, "up": Vector3.UP, "shape": 3.0, "cap_len": 0.4})
 	if top > 0.0 and not bare:
 		k.on("chain", ["Calf_" + sx, "Foot_" + sx], 0.04)
 		var up := an.lerp(kn, top)
-		k.s.tube([an + Vector3(0, -0.01, 0.0), an.lerp(up, 0.5), up], [0.052 * W * 1.05, 0.06 * W * 1.05, 0.066 * W * 1.05], paint, {"sides": 10, "per": 1, "cap1": false})
+		k.s.tube([an + Vector3(0, -0.01, 0.0), an.lerp(up, 0.5), up], [0.052 * W * 1.05, 0.06 * W * 1.05, 0.066 * W * 1.05], paint, {"sides": 8, "per": 1, "cap1": false})
 
 
 # --- Head ---------------------------------------------------------------------------
@@ -398,19 +398,19 @@ func head(skin_paint: int, lips_tone := Color(0.93, 0.76, 0.72)) -> void:
 		var t := base * (1.0 - 0.1 * sock)
 		return Color(t, t * (1.0 - warm), t * (1.0 - warm * 1.2)), SKIN)
 	# The skull and face in one surface.
-	var sides := 28
+	var sides := 22
 	var rings: Array = []
 	var rows: Array = face_build().rows
 	var ys: Array = []
 	for r in rows: ys.append(r[0])
 	# Extra rows through the eyes, nose and mouth, where the face's detail is.
-	for y in [fy(0.034), fy(0.05), fy(0.066), fy(0.082), 0.097, 0.111, 0.125, 0.141]: ys.append(y)
+	for y in [fy(0.05), fy(0.068), 0.097, 0.112]: ys.append(y)
 	ys.sort()
 	for y in ys:
 		var ring := PackedVector3Array()
 		for j in sides:
 			var b := 2.0 * j / sides - 1.0
-			var th := PI * signf(b) * pow(absf(b), 1.3)
+			var th := PI * signf(b) * pow(absf(b), 1.45)
 			var q := head_point(th, y)
 			ring.append(hp(q.x, q.y, q.z))
 		rings.append(ring)
@@ -425,30 +425,30 @@ func head(skin_paint: int, lips_tone := Color(0.93, 0.76, 0.72)) -> void:
 	var tip := face_at(0, tip_y, 0.0, false) + Vector3(0, 0, 0.022 * nz * HS)
 	var mid := face_at(0, 0.098, 0.0, false) + Vector3(0, 0, 0.011 * nz * HS)
 	k.s.loft([root, mid, tip], [Vector3(0.007, 0.008, 0.004) * HS, Vector3(0.0085 * nz, 0.01, 0.006) * HS, Vector3(0.0105 * nz, 0.012, 0.007) * HS], sk,
-		{"sides": 10, "per": 2, "up": Vector3.FORWARD, "shape": 1.8, "cap_len": 0.3})
-	k.s.blob(tip + Vector3(0, -0.002, -0.0045) * HS, Vector3(0.0112, 0.0098, 0.0098) * nz * HS, sk, {"lat": 5, "lon": 10})
+		{"sides": 7, "per": 1, "up": Vector3.FORWARD, "shape": 1.8, "cap_len": 0.3})
+	k.s.blob(tip + Vector3(0, -0.002, -0.0045) * HS, Vector3(0.0112, 0.0098, 0.0098) * nz * HS, sk, {"lat": 4, "lon": 8})
 	for side in [-1.0, 1.0]:
 		var wing := face_at(side * 0.013 * nz, fy(0.072), 0.004)
-		k.s.blob(wing, Vector3(0.009, 0.0075, 0.009) * nz * HS, sk, {"lat": 4, "lon": 8})
+		k.s.blob(wing, Vector3(0.009, 0.0075, 0.009) * nz * HS, sk, {"lat": 3, "lon": 6})
 	# Mouth: a shaped upper lip with its bow, a fuller lower lip, and the dark line between.
 	var lip := k.paint(lips_tone, SKIN)
 	var my := fy(0.046)
 	var lf: float = f.lips
 	var up: Array = []; var ur: Array = []
-	for i in 7:
-		var x := lerpf(-0.023, 0.023, i / 6.0)
+	for i in 5:
+		var x := lerpf(-0.023, 0.023, i / 4.0)
 		var bow := 0.0015 * exp(-pow((absf(x) - 0.006) / 0.004, 2.0)) - 0.001 * exp(-pow(x / 0.003, 2.0))
 		var rr := (0.0012 + 0.0028 * lf * (1.0 - pow(absf(x) / 0.023, 2.0)))
 		up.append(face_at(x, my + 0.0035 + bow, rr * 0.4)); ur.append(rr * HS)
-	k.s.tube(up, ur, lip, {"sides": 6, "per": 1})
+	k.s.tube(up, ur, lip, {"sides": 5, "per": 1})
 	var low: Array = []; var lr: Array = []
 	for i in 5:
 		var x := lerpf(-0.019, 0.019, i / 4.0)
 		var rr := (0.0012 + 0.0042 * lf * (1.0 - pow(absf(x) / 0.019, 2.0)))
 		low.append(face_at(x, my - 0.004 - 0.001 * (1.0 - absf(x) / 0.019), rr * 0.35)); lr.append(rr * HS)
-	k.s.tube(low, lr, lip, {"sides": 6, "per": 1})
+	k.s.tube(low, lr, lip, {"sides": 5, "per": 1})
 	var line := fixed(Color(0.36, 0.2, 0.18))
-	k.s.tube([face_at(-0.02, my + 0.001, 0.0), face_at(0, my, 0.003), face_at(0.02, my + 0.001, 0.0)], [0.0005 * HS, 0.0013 * HS, 0.0005 * HS], line, {"sides": 4, "per": 2})
+	k.s.tube([face_at(-0.02, my + 0.001, 0.0), face_at(0, my, 0.003), face_at(0.02, my + 0.001, 0.0)], [0.0005 * HS, 0.0013 * HS, 0.0005 * HS], line, {"sides": 3, "per": 1})
 	# Ears, set back on the sides between the brow and the nose's base.
 	for side in [-1.0, 1.0]:
 		var ey := 0.096
@@ -460,13 +460,13 @@ func head(skin_paint: int, lips_tone := Color(0.93, 0.76, 0.72)) -> void:
 		else:
 			var big := 1.15 if race == "smallfolk" else 1.0
 			var tilt := Basis(Vector3.RIGHT, -0.22) * Basis(Vector3.UP, side * 0.35)
-			k.s.blob(hp(side * (ex + 0.003), ey, -0.008), Vector3(0.009, 0.029, 0.019) * big * HS, sk, {"lat": 5, "lon": 9, "basis": tilt})
+			k.s.blob(hp(side * (ex + 0.003), ey, -0.008), Vector3(0.009, 0.029, 0.019) * big * HS, sk, {"lat": 4, "lon": 8, "basis": tilt})
 			# The rim of the ear.
 			var rim: Array = []; var rr2: Array = []
-			for j in 7:
-				var a := lerpf(-0.4, PI + 0.2, j / 6.0)
+			for j in 5:
+				var a := lerpf(-0.4, PI + 0.2, j / 4.0)
 				rim.append(hp(side * (ex + 0.007), ey + cos(a) * 0.027 * big, -0.008 - sin(a) * 0.017 * big)); rr2.append(0.0032 * HS)
-			k.s.tube(rim, rr2, sk, {"sides": 5, "per": 1})
+			k.s.tube(rim, rr2, sk, {"sides": 4, "per": 1})
 	# Eyes: a white with iris, pupil and a glint, set in the socket under an upper lid.
 	var white := fixed(Color(0.93, 0.91, 0.87))
 	var iris := fixed(eye_color)
@@ -476,22 +476,22 @@ func head(skin_paint: int, lips_tone := Color(0.93, 0.76, 0.72)) -> void:
 	var v := func (x: float, y: float, z: float) -> Vector3: return Vector3(x, y, z) * HS
 	for side in [-1.0, 1.0]:
 		var c := face_at(side * 0.034, 0.106, 0.0, false) - Vector3(0, 0, er * 0.62 * HS)
-		k.s.blob(c, v.call(er, er, er), white, {"lat": 6, "lon": 10})
-		k.s.blob(c + v.call(0, 0, er * 0.83), v.call(er * 0.6, er * 0.6, er * 0.22), iris, {"lat": 4, "lon": 10})
-		k.s.blob(c + v.call(0, 0, er * 0.95), v.call(er * 0.3, er * 0.32, er * 0.1), pupil, {"lat": 3, "lon": 8})
+		k.s.blob(c, v.call(er, er, er), white, {"lat": 5, "lon": 8})
+		k.s.blob(c + v.call(0, 0, er * 0.83), v.call(er * 0.6, er * 0.6, er * 0.22), iris, {"lat": 3, "lon": 8})
+		k.s.blob(c + v.call(0, 0, er * 0.95), v.call(er * 0.3, er * 0.32, er * 0.1), pupil, {"lat": 2, "lon": 6})
 		k.s.blob(c + v.call(side * -0.004, 0.004, er * 1.02), v.call(er * 0.12, er * 0.12, er * 0.05), shine, {"lat": 2, "lon": 4})
 		var tilt := Basis(Vector3.FORWARD, side * -0.1 if race != "elf" else side * 0.16)
-		k.s.blob(c + v.call(0, er * 0.8, er * 0.02), v.call(er * 1.16, er * 0.45, er * 1.1), sk, {"lat": 5, "lon": 12, "basis": tilt})
+		k.s.blob(c + v.call(0, er * 0.8, er * 0.02), v.call(er * 1.16, er * 0.45, er * 1.1), sk, {"lat": 4, "lon": 10, "basis": tilt})
 		# A soft lower lid.
 		k.s.tube([c + tilt * v.call(-er * 0.95, -er * 0.35, er * 0.5), c + tilt * v.call(0, -er * 0.78, er * 0.72), c + tilt * v.call(er * 0.95, -er * 0.35, er * 0.5)],
-			[0.0016 * HS, 0.0024 * HS, 0.0016 * HS], sk, {"sides": 5, "per": 2})
+			[0.0016 * HS, 0.0024 * HS, 0.0016 * HS], sk, {"sides": 4, "per": 1})
 		var lash := fixed(Color(0.12, 0.08, 0.06))
 		var lw := 0.0026 if female else 0.0016
 		var lid: Array = []; var lr2: Array = []
 		for j in 5:
 			var a := lerpf(-1.25, 1.25, j / 4.0)
 			lid.append(c + tilt * v.call(sin(a) * er * 1.05, er * 0.42 + cos(a) * er * 0.12, cos(a) * er * 0.98)); lr2.append(lw * HS * (0.6 + 0.4 * cos(a)))
-		k.s.tube(lid, lr2, lash, {"sides": 5, "per": 2})
+		k.s.tube(lid, lr2, lash, {"sides": 3, "per": 1})
 	if race == "orc":
 		# Tusks after a boar's: the lower canines, broad at the root, rising from the jaw outside
 		# the upper lip, curving up and out and turning back a little at the tip; stained at the
@@ -519,7 +519,7 @@ func brows(thick := 1.0) -> void:
 	var arch := 0.003 if female else 0.0
 	for side in [-1.0, 1.0]:
 		k.s.tube([face_at(side * 0.012, 0.127, 0.002), face_at(side * 0.033, 0.132 + arch, 0.003), face_at(side * 0.055, 0.125 + arch * 0.5, 0.002)],
-			[0.004 * thick * HS, 0.0048 * thick * HS, 0.0028 * thick * HS], hr, {"sides": 5, "per": 2, "flat": 0.55, "side": Vector3.FORWARD})
+			[0.004 * thick * HS, 0.0048 * thick * HS, 0.0028 * thick * HS], hr, {"sides": 4, "per": 1, "flat": 0.55, "side": Vector3.FORWARD})
 
 
 ## A head wrapped in cloth (a balaclava): the skull and a plain, flattened face with no
@@ -994,7 +994,7 @@ func _waistband(y: float, which: int) -> void:
 func _piping(pts: Array, which: int, r := 0.0035, tone := 0.9) -> void:
 	var rr: Array = []
 	for q in pts: rr.append(r)
-	k.s.tube(pts, rr, slot(which, tone), {"sides": 4, "per": 1})
+	k.s.tube(pts, rr, slot(which, tone), {"sides": 3, "per": 1})
 
 
 ## The open front of a coat: the shirt showing in a V from the neck to the chest, buttoned,
@@ -1084,7 +1084,7 @@ func _bodice(which: int) -> void:
 	var cloth := k.paint(func (p, n, v, w): return Color(1, 1, 1) * (0.92 + 0.05 * Sculpt.noise(p * 25.0)), which)
 	var cz := lerpf(float(torso_rows[0][1]), float(torso_rows[-1][1]), 0.5)
 	var rings: Array = []
-	var cols := 28
+	var cols := 20
 	for r in 6:
 		var y: float; var lift := 0.008
 		if r == 0: y = bottom; lift = -0.002
@@ -1304,13 +1304,13 @@ func _gang_boot(side: float, top: float) -> void:
 	k.on("chain", ["Foot_" + sx, "Ball_" + sx], 0.03)
 	k.s.loft([heel, Vector3(an.x, 0.075, an.z) + fwd * 0.03, Vector3(ball.x, 0.055, ball.z), toe],
 		[Vector3(0.056, 0.055, 0.045), Vector3(0.064, 0.07, 0.04), Vector3(0.066, 0.05, 0.03), Vector3(0.05, 0.03, 0.022)], lt,
-		{"sides": 10, "per": 2, "up": Vector3.UP, "shape": 2.6})
+		{"sides": 8, "per": 1, "up": Vector3.UP, "shape": 2.6})
 	k.s.loft([heel + Vector3(0, -0.04, -0.008) - fwd * 0.01, Vector3(an.x, 0.014, an.z), Vector3(ball.x, 0.014, ball.z), toe + Vector3(0, -0.028, 0.012)],
 		[Vector3(0.06, 0.014, 0.014), Vector3(0.068, 0.014, 0.014), Vector3(0.07, 0.014, 0.014), Vector3(0.055, 0.012, 0.012)], sole,
-		{"sides": 8, "per": 1, "up": Vector3.UP, "shape": 3.2, "cap_len": 0.4})
+		{"sides": 6, "per": 1, "up": Vector3.UP, "shape": 3.2, "cap_len": 0.4})
 	k.on("chain", ["Calf_" + sx, "Foot_" + sx], 0.04)
 	var up := an.lerp(kn, top)
-	k.s.tube([an + Vector3(0, 0.0, 0.0), an.lerp(up, 0.5), up], [0.066 * W, 0.07 * W, 0.074 * W], lt, {"sides": 12, "per": 1, "cap1": false})
+	k.s.tube([an + Vector3(0, 0.0, 0.0), an.lerp(up, 0.5), up], [0.066 * W, 0.07 * W, 0.074 * W], lt, {"sides": 9, "per": 1, "cap1": false})
 	# The cuff, folded down over the top.
 	var cuff: Array = []; var cr: Array = []
 	for i in 13:
@@ -1632,7 +1632,7 @@ func _cap(hr: int, fullness := 1.0, low := 0.0, soft := false) -> void:
 		return float(line[-1][1])
 	var thick := 0.006 + 0.25 * maxf(fullness - 0.98, 0.0)
 	var lift := func (y: float) -> float: return thick * (1.0 + 0.9 * smoothstep(0.15, 0.225, y))
-	var cols := 32; var rows := 8
+	var cols := 24; var rows := 6
 	var rings: Array = []
 	for r in rows:
 		var ring := PackedVector3Array()
@@ -1661,20 +1661,20 @@ func _hair(style: String, hr: int) -> void:
 			sc.blob(hp(0.01, 0.2, 0.035), Vector3(0.072, 0.045, 0.065) * HS, hr, {"lat": 7, "lon": 12, "basis": Basis(Vector3.FORWARD, 0.15)})
 		"curls", "mop":
 			_cap(hr, 1.02)
-			var n := 26 if style == "curls" else 20
+			var n := 18 if style == "curls" else 14
 			for i in n:
 				var a := TAU * fposmod(i * 0.618, 1.0); var el := lerpf(-0.25, 1.1, fposmod(i * 0.37, 1.0))
 				var d := Vector3(sin(a) * cos(el), sin(el), cos(a) * cos(el) * 1.1 - 0.15)
 				if d.z > 0.35 and d.y < 0.55: continue
-				sc.blob(hp(0, 0.14, -0.02) + d * 0.1 * HS, Vector3.ONE * 0.03 * HS, hr, {"lat": 4, "lon": 6})
+				sc.blob(hp(0, 0.14, -0.02) + d * 0.1 * HS, Vector3.ONE * 0.034 * HS, hr, {"lat": 3, "lon": 6})
 		"long", "waves":
 			_cap(hr, 1.0, 0.0, true)
 			# Hair falls behind the shoulders in a soft curtain.
 			sc.loft([hp(0, -0.12, -0.075), hp(0, 0.0, -0.085), hp(0, 0.1, -0.075), hp(0, 0.2, -0.04)],
 				[Vector3(0.11, 0.025, 0.03), Vector3(0.105, 0.03, 0.04), Vector3(0.1, 0.06, 0.05), Vector3(0.07, 0.04, 0.03)], hr,
-				{"sides": 12, "per": 2, "up": Vector3.FORWARD, "shape": 2.2, "lump": 0.12 if style == "waves" else 0.0})
+				{"sides": 10, "per": 1, "up": Vector3.FORWARD, "shape": 2.2, "lump": 0.12 if style == "waves" else 0.0})
 			for side in [-1.0, 1.0]:
-				sc.tube([hp(side * 0.08, 0.17, 0.02), hp(side * 0.095, 0.08, 0.0), hp(side * 0.1, -0.03, -0.02)], [0.022, 0.024, 0.016], hr, {"sides": 8, "per": 2, "flat": 0.6, "side": Vector3(side, 0, 0)})
+				sc.tube([hp(side * 0.08, 0.17, 0.02), hp(side * 0.095, 0.08, 0.0), hp(side * 0.1, -0.03, -0.02)], [0.022, 0.024, 0.016], hr, {"sides": 6, "per": 1, "flat": 0.6, "side": Vector3(side, 0, 0)})
 		"bun":
 			_cap(hr, 0.98, 0.0, true)
 			sc.blob(hp(0, 0.2, -0.1), Vector3(0.048, 0.044, 0.044), hr, {"lat": 6, "lon": 10, "lump": 0.1})
@@ -1684,14 +1684,14 @@ func _hair(style: String, hr: int) -> void:
 		"ponytail":
 			_cap(hr, 0.98, 0.0, true)
 			sc.blob(hp(0, 0.15, -0.115), Vector3(0.024, 0.024, 0.02), hr, {"lat": 4, "lon": 8})
-			sc.tube([hp(0, 0.15, -0.12), hp(0, 0.09, -0.15), hp(0, -0.02, -0.14), hp(0, -0.1, -0.12)], [0.026, 0.032, 0.026, 0.006], hr, {"sides": 8, "per": 2})
+			sc.tube([hp(0, 0.15, -0.12), hp(0, 0.09, -0.15), hp(0, -0.02, -0.14), hp(0, -0.1, -0.12)], [0.026, 0.032, 0.026, 0.006], hr, {"sides": 6, "per": 1})
 		"braids":
 			_cap(hr, 0.99, 0.0, true)
 			for side in [-1.0, 1.0]:
 				var top := hp(side * 0.085, 0.09, -0.04)
 				for j in 6:
 					var t := float(j) / 5.0
-					sc.blob(top + Vector3(side * 0.01, -0.035 * j, 0.012 * j) * HS, Vector3(0.02, 0.026, 0.02) * (1.0 - t * 0.25) * HS, hr, {"lat": 4, "lon": 7})
+					sc.blob(top + Vector3(side * 0.01, -0.035 * j, 0.012 * j) * HS, Vector3(0.02, 0.026, 0.02) * (1.0 - t * 0.25) * HS, hr, {"lat": 3, "lon": 6})
 		"topknot":
 			# Shaved sides, a thick knot of hair on top tied back.
 			sc.blob(hp(0, 0.16, -0.03), Vector3(0.07, 0.085, 0.1), hr, {"lat": 7, "lon": 12})
@@ -1725,12 +1725,12 @@ func _beard(style: String, hr: int) -> void:
 		# down across the cheeks to the corners of the mouth and under the lower lip; it wraps
 		# under the jaw and, when full, hangs a little below the chin.
 		var rows: Array = []
-		var n_rows := 6
+		var n_rows := 5
 		for r in n_rows:
 			var row: Array = []
 			var t := float(r) / (n_rows - 1)
-			for j in 17:
-				var th := lerpf(-1.36, 1.36, j / 16.0)
+			for j in 11:
+				var th := lerpf(-1.36, 1.36, j / 10.0)
 				var a := absf(th)
 				var top := lerpf(fy(0.034), 0.108, smoothstep(0.3, 1.2, a))
 				var bottom := fy(0.004) - 0.01 * (1.0 - smoothstep(0.0, 1.2, a))
@@ -1743,8 +1743,8 @@ func _beard(style: String, hr: int) -> void:
 		sc.plate(rows, 0.004 * HS, hr, {"out": Vector3(0, 0, 1)})
 	if style in ["short", "full", "long", "braided", "moustache", "goatee"]:
 		var mo: Array = []; var mr: Array = []
-		for i in 7:
-			var x := lerpf(-0.03, 0.03, i / 6.0)
+		for i in 5:
+			var x := lerpf(-0.03, 0.03, i / 4.0)
 			var droop := 0.012 * pow(absf(x) / 0.03, 2.0)
 			var r := 0.0045 + 0.0045 * (1.0 - pow(absf(x) / 0.03, 2.0))
 			mo.append(face_at(x, my + 0.011 - droop, r * 0.5)); mr.append(r * HS)
@@ -1756,7 +1756,7 @@ func _beard(style: String, hr: int) -> void:
 			var dn := Vector3(0, -1, 0.12).normalized()
 			sc.loft([top + Vector3(0, 0.02, -0.01) * HS, top + dn * 0.03 * HS, top + dn * length * 0.55 * HS, top + dn * length * HS],
 				[Vector3(0.06, 0.03, 0.02), Vector3(0.056, 0.035, 0.026), Vector3(0.044, 0.028, 0.022), Vector3(0.022, 0.016, 0.014)], hr,
-				{"sides": 12, "per": 2, "up": Vector3.FORWARD, "lump": 0.06, "cap0": false, "cap_len": 1.2})
+				{"sides": 10, "per": 1, "up": Vector3.FORWARD, "lump": 0.06, "cap0": false, "cap_len": 1.2})
 			if style == "braided":
 				for i in 4:
 					sc.blob(top + dn * (length + 0.01 + i * 0.03) * HS, Vector3(0.018, 0.02, 0.018) * (1.0 - i * 0.12) * HS, hr, {"lat": 4, "lon": 7})
@@ -1794,7 +1794,7 @@ func _hat(style: String, slots: Dictionary) -> void:
 		"wizard":
 			slots[p1] = CLOTH_C; slots[p2] = TRIM
 			var tip := hp(0.05, 0.52, -0.12)
-			sc.tube([hp(0, 0.17, -0.01), hp(0, 0.3, -0.03), hp(0.02, 0.42, -0.07), tip], [0.105, 0.07, 0.04, 0.004], p1, {"sides": 14, "per": 2})
+			sc.tube([hp(0, 0.17, -0.01), hp(0, 0.3, -0.03), hp(0.02, 0.42, -0.07), tip], [0.105, 0.07, 0.04, 0.004], p1, {"sides": 12, "per": 1})
 			sc.lathe(hp(0, 0.17, -0.01), [Vector2(0.1, 0.012), Vector2(0.2, -0.008), Vector2(0.21, -0.016), Vector2(0.1, -0.002)], p1, {"sides": 18})
 			sc.tube(_ring(hp(0, 0.18, -0.01), 0.104, 0.1), _rad(17, 0.012), p2, {"sides": 4, "per": 1, "cap0": false, "cap1": false})
 		"hood":
