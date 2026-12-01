@@ -444,7 +444,7 @@ func head(skin_paint: int, lips_tone := Color(0.93, 0.76, 0.72)) -> void:
 		low.append(face_at(x, my - 0.004 - 0.001 * (1.0 - absf(x) / 0.019), rr * 0.35)); lr.append(rr * HS)
 	k.s.tube(low, lr, lip, {"sides": 6, "per": 1})
 	var line := fixed(Color(0.36, 0.2, 0.18))
-	k.s.tube([face_at(-0.024, my + 0.001, 0.001), face_at(0, my, 0.003), face_at(0.024, my + 0.001, 0.001)], [0.0008 * HS, 0.0013 * HS, 0.0008 * HS], line, {"sides": 4, "per": 2})
+	k.s.tube([face_at(-0.02, my + 0.001, 0.0), face_at(0, my, 0.003), face_at(0.02, my + 0.001, 0.0)], [0.0005 * HS, 0.0013 * HS, 0.0005 * HS], line, {"sides": 4, "per": 2})
 	# Ears, set back on the sides between the brow and the nose's base.
 	for side in [-1.0, 1.0]:
 		var ey := 0.096
@@ -493,17 +493,19 @@ func head(skin_paint: int, lips_tone := Color(0.93, 0.76, 0.72)) -> void:
 		# the upper lip, curving up and out and turning back a little at the tip; stained at the
 		# root and paler towards the point. Smaller on women.
 		var tusk := k.paint(func (p, n, vv, w): return Color("#bfa978").lerp(Color("#f3ecd8"), smoothstep(0.0, 0.7, vv)), -1)
-		var tl := 0.72 if female else 1.0
+		var tl := 0.75 if female else 1.0
 		for side in [-1.0, 1.0]:
-			var base := face_at(side * 0.019, my - 0.013, -0.002)
-			var path := [base, base + v.call(side * 0.003, 0.011, 0.013) * tl, base + v.call(side * 0.008, 0.025, 0.017) * tl,
-				base + v.call(side * 0.012, 0.037, 0.013) * tl, base + v.call(side * 0.012, 0.046, 0.006) * tl]
-			k.s.tube(path, [0.0105 * HS * tl, 0.009 * HS * tl, 0.0068 * HS * tl, 0.0038 * HS * tl, 0.0008], tusk,
-				{"sides": 8, "per": 2})
+			# Rooted inside the mouth behind the lower lip, just in from the corner; it comes up
+			# between the lips and rises over the upper lip, standing just off the face.
+			var t_root := face_at(side * 0.0155, my - 0.003, -0.007)
+			var lipline := face_at(side * 0.0165, my + 0.002, 0.0035)
+			var rise := face_at(side * 0.0185, my + lerpf(0.004, 0.013, tl), 0.0065)
+			var t_tip := face_at(side * 0.0205, my + lerpf(0.006, 0.021, tl), 0.0052)
+			k.s.tube([t_root, lipline, rise, t_tip], [0.0062 * HS * tl, 0.0056 * HS * tl, 0.0038 * HS * tl, 0.0007], tusk, {"sides": 8, "per": 2})
 		# The lower front teeth show over the lip between the tusks.
 		var tooth := fixed(Color("#ece3cc"))
-		for x in [-0.0075, 0.0, 0.0075]:
-			k.s.blob(face_at(x, my - 0.002, 0.004), v.call(0.0042, 0.0048, 0.0026), tooth, {"lat": 3, "lon": 6})
+		for x in [-0.007, 0.0, 0.007]:
+			k.s.blob(face_at(x, my - 0.0015, 0.0025), v.call(0.0034, 0.0038, 0.0022), tooth, {"lat": 3, "lon": 6})
 
 
 ## Eyebrows in the hair colour, lying on the brow ridge.

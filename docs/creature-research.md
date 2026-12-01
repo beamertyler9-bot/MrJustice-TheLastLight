@@ -655,9 +655,10 @@ body kit (`tools/townsfolk_kit.gd`, `tools/sculpt_townsfolk.gd`), baked by
   - Beards are one sheet over the jaw, chin and lower cheeks, from the sideburns down to
     the mouth corners. Full beards hang below the chin. The moustache sits between the
     nose and the lip, so the mouth always shows.
-- **Orc tusks follow a boar's lower tusks.** They are enlarged lower canines. Each rises
-  from the jaw outside the upper lip, broad at the root, and curves up and out, turning back
-  a little at the tip. They are stained at the root and paler towards the point, and
+- **Orc tusks follow a boar's lower tusks.** They are enlarged lower canines, rooted inside
+  the mouth behind the lower lip just in from each corner. Each comes up between the lips
+  and rises over the upper lip, standing just off the face, broad at the root and turning
+  out a little at the tip. They are kept small. They are stained at the root and paler towards the point, and
   smaller on women. Orcs have an underbite, so the lower jaw and lip sit forward, and three
   small lower front teeth show over the lip between the tusks.
 - **Kettle helms sit on the new skull.** The brim rides just above the brows, so the eyes
