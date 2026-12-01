@@ -1,0 +1,413 @@
+{
+  "status": "proposal awaiting review",
+  "site": "grahamglen",
+  "origin": [
+    -342,
+    2388
+  ],
+  "region": 10,
+  "units": "metres",
+  "plots": [
+    {
+      "number": 1,
+      "title": "Grove keeper’s cottage",
+      "position": [
+        -33,
+        -14
+      ],
+      "footprint": [
+        12,
+        11
+      ],
+      "type": "home",
+      "door": "E",
+      "approach": [
+        -17,
+        -14
+      ]
+    },
+    {
+      "number": 2,
+      "title": "Graham millhouse",
+      "position": [
+        33,
+        -14
+      ],
+      "footprint": [
+        14,
+        12
+      ],
+      "type": "work",
+      "door": "W",
+      "approach": [
+        17,
+        -14
+      ]
+    },
+    {
+      "number": 3,
+      "title": "Crumb & Clover bakery",
+      "position": [
+        -33,
+        6
+      ],
+      "footprint": [
+        14,
+        12
+      ],
+      "type": "trade",
+      "door": "E",
+      "approach": [
+        -17,
+        6
+      ]
+    },
+    {
+      "number": 4,
+      "title": "Honeycomb workshop",
+      "position": [
+        33,
+        6
+      ],
+      "footprint": [
+        14,
+        12
+      ],
+      "type": "work",
+      "door": "W",
+      "approach": [
+        17,
+        6
+      ]
+    },
+    {
+      "number": 5,
+      "title": "Marshmallow pantry",
+      "position": [
+        -33,
+        25
+      ],
+      "footprint": [
+        14,
+        12
+      ],
+      "type": "trade",
+      "door": "E",
+      "approach": [
+        -17,
+        25
+      ]
+    },
+    {
+      "number": 6,
+      "title": "Ember & Crumb forge",
+      "position": [
+        33,
+        25
+      ],
+      "footprint": [
+        14,
+        12
+      ],
+      "type": "work",
+      "door": "W",
+      "approach": [
+        17,
+        25
+      ]
+    },
+    {
+      "number": 7,
+      "title": "Caravan stable",
+      "position": [
+        -31,
+        47
+      ],
+      "footprint": [
+        14,
+        12
+      ],
+      "type": "work",
+      "door": "N",
+      "approach": [
+        -31,
+        34
+      ]
+    },
+    {
+      "number": 8,
+      "title": "Trailside inn",
+      "position": [
+        -10,
+        47
+      ],
+      "footprint": [
+        14,
+        12
+      ],
+      "type": "trade",
+      "door": "N",
+      "approach": [
+        -10,
+        34
+      ]
+    },
+    {
+      "number": 9,
+      "title": "Orchard worker’s cottage",
+      "position": [
+        10,
+        47
+      ],
+      "footprint": [
+        12,
+        11
+      ],
+      "type": "home",
+      "door": "N",
+      "approach": [
+        10,
+        34
+      ]
+    },
+    {
+      "number": 10,
+      "title": "Supply shed",
+      "position": [
+        31,
+        47
+      ],
+      "footprint": [
+        14,
+        12
+      ],
+      "type": "work",
+      "door": "N",
+      "approach": [
+        31,
+        34
+      ]
+    },
+    {
+      "number": 11,
+      "title": "Glen meeting hall",
+      "position": [
+        -31,
+        -43
+      ],
+      "footprint": [
+        14,
+        12
+      ],
+      "type": "civic",
+      "door": "S",
+      "approach": [
+        -31,
+        -27
+      ]
+    },
+    {
+      "number": 12,
+      "title": "Trail warden’s lodge",
+      "position": [
+        -9,
+        -43
+      ],
+      "footprint": [
+        14,
+        12
+      ],
+      "type": "civic",
+      "door": "S",
+      "approach": [
+        -9,
+        -27
+      ]
+    }
+  ],
+  "roads": [
+    {
+      "points": [
+        [
+          42,
+          -70.55992
+        ],
+        [
+          34,
+          -54
+        ],
+        [
+          25,
+          -43
+        ],
+        [
+          17,
+          -33
+        ],
+        [
+          17,
+          -27
+        ]
+      ],
+      "width": 6
+    },
+    {
+      "points": [
+        [
+          -37,
+          -27
+        ],
+        [
+          17,
+          -27
+        ],
+        [
+          17,
+          34
+        ],
+        [
+          -17,
+          34
+        ],
+        [
+          -17,
+          -27
+        ]
+      ],
+      "width": 5
+    },
+    {
+      "points": [
+        [
+          -37,
+          34
+        ],
+        [
+          -17,
+          34
+        ]
+      ],
+      "width": 4
+    },
+    {
+      "points": [
+        [
+          17,
+          34
+        ],
+        [
+          37,
+          34
+        ]
+      ],
+      "width": 4
+    }
+  ],
+  "courts": [
+    {
+      "title": "Bakehouse yard",
+      "position": [
+        0,
+        -12
+      ],
+      "footprint": [
+        27,
+        24
+      ],
+      "kiosks": [
+        [
+          -8,
+          -16
+        ],
+        [
+          8,
+          -16
+        ],
+        [
+          -8,
+          -7
+        ],
+        [
+          8,
+          -7
+        ]
+      ],
+      "entry": [
+        [
+          -17,
+          -12
+        ],
+        [
+          -13.5,
+          -12
+        ]
+      ],
+      "seating": [
+        [
+          -5,
+          -1
+        ],
+        [
+          4,
+          -1
+        ]
+      ]
+    },
+    {
+      "title": "Marshmallow grove",
+      "position": [
+        0,
+        18
+      ],
+      "footprint": [
+        27,
+        25
+      ],
+      "trees": [
+        [
+          -7,
+          12
+        ],
+        [
+          7,
+          12
+        ],
+        [
+          0,
+          24
+        ]
+      ],
+      "entry": [
+        [
+          0,
+          34
+        ],
+        [
+          0,
+          30.5
+        ]
+      ],
+      "beds": [
+        [
+          -8,
+          23
+        ],
+        [
+          8,
+          23
+        ]
+      ]
+    }
+  ],
+  "road_ties": {
+    "Graham Road": [
+      42,
+      -70.55992
+    ]
+  },
+  "notes": [
+    "Use the existing dry bench around 37.8m elevation. Keep the main plots inside the level area and blend the northeast approach into the rising terrain.",
+    "Retain Graham Road toward Fizzbridge and move only its last leg, where it would otherwise run diagonally through the bakehouse yard.",
+    "Keep building foundations grounded, green entrances clear and any current resident IDs stable."
+  ]
+}

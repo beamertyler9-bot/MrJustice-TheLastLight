@@ -42,6 +42,7 @@ static func roof(parent: Node3D, width: float, depth: float, region: int, eaves:
 	if region not in [9, 10, 11]: return false
 	var model = fit(parent, "qv_roof_roundtiles_6x8", Vector3(0, eaves, 0), Vector3(width + 0.85, rise, depth + 0.95))
 	if model == null: return false
+	load("res://scripts/village_architecture.gd").apply_asset_palette(model, preload("res://scripts/settlement_palettes.gd").roof_for(region))
 	model.name = "AuthoredTileRoof"; structural(model)
 	var soffit = B.box(parent, Vector3(0, eaves + 0.08, 0), Vector3(width, 0.1, depth), B.world_surface("timber", "#89715b"))
 	soffit.name = "RoofSoffit"

@@ -6,14 +6,14 @@ extends Node
 ## resolution; when there is headroom it climbs back towards the quality ceiling. The HUD is
 ## unaffected. Changes are small and rate-limited so they are not visible as popping.
 
-const TARGET_MS := 16.7
 const STEP := 0.05
 const MIN_SCALE := 0.5
 const SETTLE_SECONDS := 0.75
 
 var ceiling := 0.85
 var scale := 0.85
-var _frame_ms := TARGET_MS
+var _target_ms := 1000.0 / 60.0
+var _frame_ms := 1000.0 / 60.0
 var _cpu_ms := 0.0
 var _last_usec := 0
 var _settle := 1.5
@@ -31,6 +31,11 @@ func set_ceiling(value: float) -> void:
 	if scale < MIN_SCALE: scale = ceiling
 	_apply()
 
+func set_target_fps(fps: int) -> void:
+	_target_ms = 1000.0 / maxi(fps, 1)
+	_frame_ms = _target_ms
+	_settle = SETTLE_SECONDS
+
 
 func _apply() -> void:
 	get_viewport().scaling_3d_scale = scale
@@ -46,10 +51,10 @@ func _process(_dt: float) -> void:
 	_cpu_ms = lerpf(_cpu_ms, cpu, 0.08)
 	_settle -= _dt / maxf(Engine.time_scale, 0.01)
 	if _settle > 0.0: return
-	var gpu_bound := _frame_ms > TARGET_MS * 1.08 and _cpu_ms < _frame_ms * 0.62
+	var gpu_bound := _frame_ms > _target_ms * 1.08 and _cpu_ms < _frame_ms * 0.62
 	if gpu_bound and scale > MIN_SCALE + 0.001:
 		scale = maxf(MIN_SCALE, scale - STEP); _apply(); _settle = SETTLE_SECONDS
-	elif _frame_ms < TARGET_MS * 0.86 and scale < ceiling - 0.001:
+	elif _frame_ms < _target_ms * 0.86 and scale < ceiling - 0.001:
 		scale = minf(ceiling, scale + STEP * 0.5); _apply(); _settle = SETTLE_SECONDS * 2.0
 
 

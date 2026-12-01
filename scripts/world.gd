@@ -8,11 +8,14 @@ const ItemModels = preload("res://scripts/item_models.gd")
 const WorldAtlas = preload("res://scripts/world_atlas.gd")
 const AtlasScenery = preload("res://scripts/atlas_scenery.gd")
 const ChunkLOD = preload("res://scripts/chunk_lod.gd")
+const AtlasGrass = preload("res://scripts/atlas_grass.gd")
+const FixedTerrain = preload("res://scripts/fixed_world.gd")
 const MosswakeLayouts = preload("res://scripts/mosswake_layouts.gd")
 const MosswakeInteriors = preload("res://scripts/mosswake_interiors.gd")
 const RegionSites = preload("res://scripts/region_sites.gd")
 const RegionalInteriors = preload("res://scripts/regional_interiors.gd")
 const RegionalSettlements = preload("res://scripts/regional_settlements.gd")
+const RoadSurface = preload("res://scripts/road_surface.gd")
 const RegionalGround = preload("res://scripts/regional_ground.gd")
 var atlas
 var atlas_scenery
@@ -37,6 +40,8 @@ var _growth_clock := 0.0
 var _stone_clock = 0.0
 const CHUNK: int = 48
 const STEPS: int = 16
+const ATLAS_VIEW_DISTANCE := 23000.0
+const DRESSING_DISTANCE := 78.0
 var water_level: float = -1.7
 var state
 var noise = FastNoiseLite.new()
@@ -49,6 +54,13 @@ var surface_grids: Dictionary = {}
 var fine_surface_grids: Dictionary = {}
 var terrain_contexts: Dictionary = {}
 var stream_job: Dictionary = {}
+var grass_job: Dictionary = {}
+var grass_pending: Array[Vector2i] = []
+var _stream_turn := 0
+var _stream_heading := Vector3.ZERO
+var dressing_job: Dictionary = {}
+var dressing_pending: Array[Vector2i] = []
+var _stream_indoors := false
 var settlement_jobs: Array[Dictionary] = []
 var center: Vector2i = Vector2i(99999, 99999)
 var ground_mat: ShaderMaterial
@@ -257,6 +269,8 @@ func refresh_camp_ground() -> void:
 	for key in chunks.keys():
 		var middle = Vector2(key.x * CHUNK + 24, key.y * CHUNK + 24)
 		if affected.any(func (point): return middle.distance_to(point) <= CampGround.OUTER + 35): rebuild.append(key)
+	if not dressing_job.is_empty() and dressing_job.key in rebuild:
+		dressing_job.clear()
 	if not stream_job.is_empty() and affected.any(func (point): return Vector2(stream_job.key.x * CHUNK + 24, stream_job.key.y * CHUNK + 24).distance_to(point) <= CampGround.OUTER + 35):
 		var key = stream_job.key
 		if is_instance_valid(stream_job.root): stream_job.root.free()
@@ -265,6 +279,7 @@ func refresh_camp_ground() -> void:
 	for key in rebuild:
 		if chunks.has(key): chunks[key].free(); chunks.erase(key)
 		surface_grids.erase(key); make_chunk(key)
+	if atlas_scenery != null: atlas_scenery.set_completed_chunks(chunks)
 
 func surface_height_at(x: float, z: float, use_cache: bool = true) -> float:
 
@@ -335,7 +350,17 @@ func navigation_location(id: String) -> Dictionary:
 			if not _navigation_ids.has(str(site.id)): _navigation_ids[str(site.id)] = site
 	return _navigation_ids.get(id, {}).duplicate(true)
 
+var settlement_room: Node3D
+
+func open_settlement_room(building: Node3D, door: Vector3) -> Vector3:
+	if not is_instance_valid(settlement_room):
+		settlement_room = preload("res://scripts/settlement_rooms.gd").new()
+		settlement_room.name = "SettlementRooms"
+		add_child(settlement_room)
+	return settlement_room.open(building, door)
+
 func interior_at(point: Vector3) -> String:
+	if is_instance_valid(settlement_room) and settlement_room.contains(point): return "settlement_room"
 	if atlas != null:
 		var id = MosswakeLayouts.interior_at(point)
 		if id.is_empty(): id = RegionSites.interior_at(point)
@@ -403,7 +428,7 @@ func legacy_blocked(p: Vector2) -> bool:
 
 func blocked(p: Vector2) -> bool:
 	if camp_ground.grass_blocked(p, 1.5): return true
-	if atlas != null: return atlas.reserved(p, 2) or RegionSites.reserved(atlas, p, 2) or RegionalSettlements.reserved(atlas, p, 2) or atlas.path_distance(p) < 3.5
+	if atlas != null: return atlas.reserved(p, 2) or RegionSites.reserved(atlas, p, 2) or RegionalSettlements.reserved(atlas, p, 2) or RoadSurface.on_road(p) or atlas.path_distance(p) < 3.5
 	for cache_point in reserved_cache_positions:
 		if p.distance_to(Vector2(cache_point.x, cache_point.z)) < 3.0:
 			return true
@@ -433,84 +458,134 @@ func dry_surface_at(p: Vector2, radius: float = 0) -> bool:
 		if not liquid.is_empty() and surface_height_at(at.x, at.y) <= liquid.height + 0.35: return false
 	return true
 
-func stream_at(pos: Vector3, immediate: bool = false) -> void:
-	var indoors := not interior_at(pos).is_empty()
-	var frame = Engine.get_physics_frames()
-	var ownership = hash([state.camp_placed, state.camp_position, state.workbench_placed, state.workbench_position, state.camp_clearings.hash(), state.taken.size(), state.loot_epoch, radius, indoors])
-
-
-
-	var select = immediate or ownership != _selection_state or pos.distance_squared_to(_selection_position) > 144.0 or frame - _selection_frame >= maxi(1, ceili(Engine.physics_ticks_per_second * 0.1))
-	if select:
-		_selection_position = pos; _selection_frame = frame; _selection_state = ownership
+func stream_at(pos: Vector3, immediate: bool = false, arrival_only: bool = false) -> void:
+	var interior := interior_at(pos)
+	var indoors := not interior.is_empty()
+	var frame := Engine.get_physics_frames()
+	var ownership := hash([state.camp_placed, state.camp_position, state.workbench_placed, state.workbench_position, state.camp_clearings.hash(), state.taken.size(), state.loot_epoch, radius, indoors])
+	var select := immediate or ownership != _selection_state or pos.distance_squared_to(_selection_position) > 64.0 or frame - _selection_frame >= maxi(1, ceili(Engine.physics_ticks_per_second * 0.17))
+	if select and interior != "settlement_room":
+		var motion := pos - _selection_position
+		motion.y = 0.0
+		if immediate or not motion.is_finite() or motion.length_squared() > 48.0 * 48.0:
+			_stream_heading = Vector3.ZERO
+		elif motion.length_squared() > 1.0:
+			_stream_heading = _stream_heading.lerp(motion.normalized(), 0.62)
+		_selection_position = pos
+		_selection_frame = frame
+		_selection_state = ownership
 		if is_instance_valid(scrappers): scrappers.stream_at(pos, false)
 		if mosswake != null: mosswake.stream_at(pos)
 		if regional != null: regional.stream_at(pos)
-		if society != null: society.stream_at(pos, immediate)
+		if society != null: society.stream_at(pos, immediate and not arrival_only)
+		Locations.stream_settlements(self, pos, immediate and not arrival_only)
+	if _stream_indoors != indoors:
+		_stream_indoors = indoors
 		if atlas_scenery != null: atlas_scenery.visible = not indoors
 		for chunk in chunks.values(): chunk.visible = not indoors
-		Locations.stream_settlements(self, pos, immediate)
 	if indoors:
-
 		center = Vector2i(99999, 99999)
 		pending.clear()
-		if not stream_job.is_empty():
-			if is_instance_valid(stream_job.root): stream_job.root.queue_free()
-			chunks.erase(stream_job.key); surface_grids.erase(stream_job.key)
-			stream_job.clear()
-			if atlas_scenery != null: atlas_scenery.set_completed_chunks(chunks)
+		dressing_pending.clear()
+		grass_job.clear()
+		grass_pending.clear()
+		if not stream_job.is_empty(): _cancel_ground_job()
 		return
+
 	_detail_position = pos
-	if select:
-		_update_chunk_detail(pos)
-		_queue_near_dressing(pos)
-	if select and atlas_scenery != null: atlas_scenery.stream_at(pos)
-	var next = Vector2i(floori(pos.x / CHUNK), floori(pos.z / CHUNK))
-	if next == center and not chunks.is_empty():
-		if immediate:
-			while not stream_job.is_empty() or not pending.is_empty(): stream_step()
-			_finish_scrapper_arrival(pos)
-		return
-	center = next
-	pending.clear()
-	for x in range(center.x - radius, center.x + radius + 1):
-		for z in range(center.y - radius, center.y + radius + 1):
-			var key = Vector2i(x, z)
-			if not chunks.has(key) and (stream_job.is_empty() or stream_job.key != key):
-				pending.append(key)
-	pending.sort_custom(func (a, b): return a.distance_squared_to(center) < b.distance_squared_to(center))
-	for key in chunks.keys():
-		if absi(key.x - center.x) > radius + 1 or absi(key.y - center.y) > radius + 1:
+	var next := Vector2i(floori(pos.x / CHUNK), floori(pos.z / CHUNK))
+	if next != center:
+		center = next
+		_queue_ground()
+
+		if not stream_job.is_empty() and _ring_distance(stream_job.key) > radius:
+			var key: Vector2i = stream_job.key
+			_cancel_ground_job()
+			if _ring_distance(key) <= radius: pending.append(key)
+		if not dressing_job.is_empty() and _ring_distance(dressing_job.key) > radius + 1:
+			dressing_job.clear()
+		for key in chunks.keys():
+			if _ring_distance(key) <= radius + 1: continue
+			chunks[key].hide()
 			chunks[key].queue_free()
 			chunks.erase(key)
 			surface_grids.erase(key)
-	if not stream_job.is_empty() and (absi(stream_job.key.x - center.x) > radius + 1 or absi(stream_job.key.y - center.y) > radius + 1):
-		if is_instance_valid(stream_job.root): stream_job.root.queue_free()
-		chunks.erase(stream_job.key); surface_grids.erase(stream_job.key)
-		stream_job.clear()
+		if atlas_scenery != null: atlas_scenery.set_completed_chunks(chunks)
+		if water != null:
+			water.position.x = pos.x
+			water.position.z = pos.z
+	if select:
+		_sort_ground_queue()
+		_update_chunk_detail(pos)
+		_queue_near_dressing(pos)
+		_queue_grass(pos)
+		if atlas_scenery != null: atlas_scenery.stream_at(pos)
 	if immediate:
-
-
-		while not stream_job.is_empty() or not pending.is_empty(): stream_step()
+		if arrival_only and atlas != null:
+			while not arrival_ground_ready(): stream_step(true)
+		else:
+			while has_stream_work(): stream_step()
 		_finish_scrapper_arrival(pos)
-	if atlas_scenery != null: atlas_scenery.set_completed_chunks(chunks)
-	if water != null:
-		water.position.x = pos.x
-		water.position.z = pos.z
 
+func _ring_distance(key: Vector2i) -> int:
+	return maxi(absi(key.x - center.x), absi(key.y - center.y))
 
+func _queue_ground() -> void:
+	pending.clear()
+	for x in range(center.x - radius, center.x + radius + 1):
+		for z in range(center.y - radius, center.y + radius + 1):
+			var key := Vector2i(x, z)
+			if not chunks.has(key) and (stream_job.is_empty() or stream_job.key != key):
+				pending.append(key)
+
+func _sort_ground_queue() -> void:
+	var ahead := _detail_position + _stream_heading * 22.0
+	pending.sort_custom(func (a: Vector2i, b: Vector2i) -> bool:
+		var a_ring := _ring_distance(a)
+		var b_ring := _ring_distance(b)
+		if a_ring != b_ring: return a_ring < b_ring
+		return _chunk_distance_squared(a, ahead) < _chunk_distance_squared(b, ahead)
+	)
+
+func _cancel_ground_job() -> void:
+	if is_instance_valid(stream_job.root): stream_job.root.queue_free()
+	stream_job.clear()
+
+func arrival_ground_ready() -> bool:
+	if _stream_indoors: return true
+	if atlas == null: return stream_job.is_empty() and pending.is_empty()
+	var arrival_radius := mini(radius, 1)
+	for x in range(center.x - arrival_radius, center.x + arrival_radius + 1):
+		for z in range(center.y - arrival_radius, center.y + arrival_radius + 1):
+			if not chunks.has(Vector2i(x, z)): return false
+	return true
+
+func has_stream_work() -> bool:
+	return _ground_work() or not dressing_pending.is_empty() or not dressing_job.is_empty() or not grass_pending.is_empty() or not grass_job.is_empty()
+
+func _chunk_distance_squared(key: Vector2i, point: Vector3) -> float:
+	var local := Vector2(point.x, point.z) - Vector2(key) * CHUNK
+	var bounds_distance := (local - local.clamp(Vector2.ZERO, Vector2.ONE * CHUNK)).length_squared()
+	return bounds_distance
 
 func detail_needed(key: Vector2i, point: Vector3) -> bool:
-	var middle := Vector2(key) * CHUNK + Vector2.ONE * 24.0
-	var dx := maxf(0.0, absf(point.x - middle.x) - 24.0)
-	var dz := maxf(0.0, absf(point.z - middle.y) - 24.0)
-	var dy := maxf(0.0, absf(point.y - height_at(middle.x, middle.y)) - 36.0)
-	return Vector3(dx, dy, dz).length_squared() <= 96.0 * 96.0
+	var distance := _chunk_distance_squared(key, point)
+	if distance > DRESSING_DISTANCE * DRESSING_DISTANCE: return false
+	var ground := chunks[key].get_node_or_null("TerrainSurface") as MeshInstance3D if chunks.has(key) else null
+	if ground == null: return true
+	var bounds := ground.mesh.get_aabb()
+	var dy := maxf(0.0, maxf(bounds.position.y - point.y - 16.0, point.y - bounds.end.y - 24.0))
+	return distance + dy * dy <= DRESSING_DISTANCE * DRESSING_DISTANCE
 
 func _queue_near_dressing(point: Vector3) -> void:
 	if atlas == null: return
+	dressing_pending.clear()
 	for key in chunks:
-		if chunks[key].get_meta("terrain_only", false) and detail_needed(key, point) and not pending.has(key) and (stream_job.is_empty() or stream_job.key != key): pending.push_front(key)
+		if chunks[key].get_meta("terrain_only", false) and detail_needed(key, point) and (dressing_job.is_empty() or dressing_job.key != key):
+			dressing_pending.append(key)
+	dressing_pending.sort_custom(func (a: Vector2i, b: Vector2i) -> bool:
+		return _chunk_distance_squared(a, point) < _chunk_distance_squared(b, point)
+	)
 
 func _finish_scrapper_arrival(point: Vector3) -> void:
 	if not is_instance_valid(scrappers): return
@@ -523,6 +598,7 @@ func _finish_scrapper_arrival(point: Vector3) -> void:
 func _update_chunk_detail(position: Vector3) -> void:
 	var changed = false
 	for chunk in chunks.values():
+		if atlas != null: AtlasGrass.update(chunk, position, int(state.settings.quality))
 		var controller = chunk.get_node_or_null("ChunkLOD")
 		if controller != null: changed = controller.update_viewer(position) or changed
 	if changed and atlas_scenery != null: atlas_scenery.set_completed_chunks(chunks)
@@ -560,7 +636,7 @@ func _process(dt: float) -> void:
 		if is_instance_valid(resident):
 			resident.tick(dt, nearby_player)
 	var stream_started := Time.get_ticks_usec()
-	while (not pending.is_empty() or not stream_job.is_empty()) and Time.get_ticks_usec() - stream_started < STREAM_BUDGET_USEC:
+	while not _stream_indoors and has_stream_work() and Time.get_ticks_usec() - stream_started < STREAM_BUDGET_USEC:
 		stream_step()
 	Locations.step_settlement(self)
 	for n in get_tree().get_nodes_in_group("float_pickup"):
@@ -573,38 +649,90 @@ func _process(dt: float) -> void:
 
 func make_chunk(key: Vector2i) -> void:
 	if not stream_job.is_empty() and stream_job.key == key:
-		while not stream_job.is_empty(): stream_step()
+		while not stream_job.is_empty(): stream_step(true)
 		return
 	if chunks.has(key): return
 	var job := _new_chunk_job(key)
 	while not _chunk_step(job): pass
 
 func _new_chunk_job(key: Vector2i) -> Dictionary:
-	if chunks.has(key) and chunks[key].get_meta("terrain_only", false):
-		chunks[key].set_meta("terrain_only", false)
-		return {"key": key, "root": chunks[key], "phase": "fixed_trees", "index": 0, "quality": int(state.settings.quality), "fixed": preload("res://scripts/fixed_world.gd").chunk(key)}
 	var root := Node3D.new()
 	root.name = "Chunk_%s_%s" % [key.x, key.y]
 	root.position = Vector3(key.x * CHUNK, 0, key.y * CHUNK)
 	add_child(root)
-	return {"key": key, "root": root, "phase": "terrain", "index": 0, "quality": int(state.settings.quality), "verts": PackedVector3Array(), "norms": PackedVector3Array(), "cols": PackedColorArray(), "grid": PackedFloat64Array()}
+	var samples := PackedFloat64Array()
+	samples.resize((STEPS + 3) * (STEPS + 3))
+	return {"key": key, "root": root, "phase": "heights", "index": 0, "quality": int(state.settings.quality), "samples": samples, "verts": PackedVector3Array(), "norms": PackedVector3Array(), "cols": PackedColorArray(), "grid": PackedFloat64Array()}
+
+func _ground_work() -> bool:
+	return not stream_job.is_empty() or not pending.is_empty()
+
+func stream_step(ground_only: bool = false) -> void:
 
 
+	if ground_only or atlas == null or not arrival_ground_ready():
+		if _ground_work(): _step_ground()
+		return
+	_stream_turn = (_stream_turn + 1) % 3
+	if _stream_turn == 0 and _ground_work():
+		_step_ground()
+	elif _stream_turn == 1 and _step_grass():
+		return
+	elif _step_dressing():
+		return
+	elif _step_grass():
+		return
+	elif _ground_work():
+		_step_ground()
 
-
-func stream_step() -> void:
+func _step_ground() -> void:
 	if stream_job.is_empty():
-		while not pending.is_empty() and chunks.has(pending.front()) and not chunks[pending.front()].get_meta("terrain_only", false): pending.pop_front()
+		while not pending.is_empty() and chunks.has(pending.front()): pending.pop_front()
 		if pending.is_empty(): return
 		stream_job = _new_chunk_job(pending.pop_front())
 	if _chunk_step(stream_job): stream_job.clear()
+
+func _step_dressing() -> bool:
+	while dressing_job.is_empty() and not dressing_pending.is_empty():
+		var key: Vector2i = dressing_pending.pop_front()
+		if not chunks.has(key) or not chunks[key].get_meta("terrain_only", false) or not detail_needed(key, _detail_position): continue
+		dressing_job = {"key": key, "root": chunks[key], "phase": "fixed_trees", "index": 0, "quality": int(state.settings.quality), "fixed": FixedTerrain.chunk(key)}
+	if dressing_job.is_empty(): return false
+	if _fixed_chunk_step(dressing_job): dressing_job.clear()
+	return true
+
+func _queue_grass(position: Vector3) -> void:
+	if atlas == null: return
+	grass_pending.clear()
+	for key in chunks:
+		_add_grass_job(key, chunks[key], position)
+	var ahead := position + _stream_heading * 16.0
+	grass_pending.sort_custom(func (a: Vector2i, b: Vector2i) -> bool:
+		return _chunk_distance_squared(a, ahead) < _chunk_distance_squared(b, ahead)
+	)
+
+func _add_grass_job(key: Vector2i, chunk: Node3D, position: Vector3) -> void:
+	if chunk.get_meta("atlas_grass_ready", false) or (not grass_job.is_empty() and grass_job.key == key): return
+	if AtlasGrass.wanted(self, chunk, position): grass_pending.append(key)
+
+func _step_grass() -> bool:
+	if not grass_job.is_empty() and chunks.get(grass_job.key) != grass_job.root: grass_job.clear()
+	while grass_job.is_empty() and not grass_pending.is_empty():
+		var key: Vector2i = grass_pending.pop_front()
+		var chunk: Node3D = chunks.get(key)
+		if not is_instance_valid(chunk) or chunk.get_meta("atlas_grass_ready", false): continue
+		if not AtlasGrass.wanted(self, chunk, _detail_position): continue
+		grass_job = AtlasGrass.start(self, key, chunk)
+	if grass_job.is_empty(): return false
+	if AtlasGrass.step(self, grass_job): grass_job.clear()
+	return true
 
 func _chunk_step(job: Dictionary) -> bool:
 	if atlas != null: return _fixed_chunk_step(job)
 	var root: Node3D = job.root
 	var key: Vector2i = job.key
 	match job.phase:
-		"terrain":
+		"heights", "terrain":
 			_sample_terrain_rows(job, mini(STEPS + 1, int(job.index) + 3))
 			if job.index > STEPS: job.phase = "ground"
 		"ground":
@@ -659,20 +787,23 @@ func _chunk_step(job: Dictionary) -> bool:
 	return false
 
 func _fixed_chunk_step(job: Dictionary) -> bool:
-	var root: Node3D = job.root; var key: Vector2i = job.key
+	var root: Node3D = job.root
+	var key: Vector2i = job.key
 	var fixed = preload("res://scripts/fixed_world.gd")
 	var dressing = preload("res://scripts/fixed_dressing.gd")
 	match job.phase:
+		"heights":
+			_sample_atlas_heights(job)
 		"terrain":
-			_sample_terrain_rows(job, mini(STEPS + 1, int(job.index) + 3))
+			_sample_terrain_rows(job, mini(STEPS + 1, int(job.index) + 2))
 			if job.index > STEPS: job.phase = "ground"
 		"ground":
 			_finish_terrain(job)
-			if not detail_needed(key, _detail_position):
-				root.set_meta("terrain_only", true)
-				_finish_chunk_detail(root)
-				return true
-			job.fixed = fixed.chunk(key); job.phase = "fixed_trees"; job.index = 0
+			root.set_meta("terrain_only", true)
+			_finish_chunk_detail(root)
+			if detail_needed(key, _detail_position): dressing_pending.append(key)
+			_add_grass_job(key, root, _detail_position)
+			return true
 		"fixed_trees":
 			var rows: Array = job.fixed.get("trees", [])
 			if job.index < rows.size(): dressing.tree(self, root, key, rows[job.index])
@@ -707,10 +838,28 @@ func _fixed_chunk_step(job: Dictionary) -> bool:
 			B.batch_static(root); load("res://scripts/chunk_instances.gd").build(root)
 			root.set_meta("fixed_dressing_ready", true)
 			root.set_meta("terrain_only", false)
+
+			root.get_node("ChunkLOD").refresh()
 			_finish_chunk_detail(root)
 			if atlas_scenery != null: atlas_scenery.set_completed_chunks(chunks)
 			return true
 	return false
+
+func _sample_atlas_heights(job: Dictionary) -> void:
+	var samples: PackedFloat64Array = job.samples
+	var key: Vector2i = job.key
+	var size := STEPS + 3
+	var finish := mini(size, int(job.index) + 7)
+	var camp_near := camp_ground.near_point(Vector2(key * CHUNK) + Vector2.ONE * 24.0, 38.0)
+	for z in range(job.index, finish):
+		for x in size:
+			var slot := key * STEPS + Vector2i(x - 1, z - 1)
+			samples[z * size + x] = height_at(slot.x * 3, slot.y * 3) if camp_near else FixedTerrain.stream_height(slot)
+	job.samples = samples
+	job.index = finish
+	if finish == size:
+		job.phase = "terrain"
+		job.index = 0
 
 func _sample_terrain_rows(job: Dictionary, finish: int) -> void:
 	var key: Vector2i = job.key
@@ -723,10 +872,19 @@ func _sample_terrain_rows(job: Dictionary, finish: int) -> void:
 		for x in range(STEPS + 1):
 			var gx = key.x * CHUNK + x * step_size
 			var gz = key.y * CHUNK + z * step_size
-			var h = height_at(gx, gz)
+			var h: float
+			var norm: Vector3
+			if atlas != null:
+				var samples: PackedFloat64Array = job.samples
+				var size := STEPS + 3
+				var index := (z + 1) * size + x + 1
+				h = samples[index]
+				norm = Vector3(samples[index - 1] - samples[index + 1], 6.0, samples[index - size] - samples[index + size]).normalized()
+			else:
+				h = height_at(gx, gz)
+				norm = Vector3(height_at(gx - 0.2, gz) - height_at(gx + 0.2, gz), 0.4, height_at(gx, gz - 0.2) - height_at(gx, gz + 0.2)).normalized()
 			grid.append(h)
 			verts.append(Vector3(x * step_size, h, z * step_size))
-			var norm = Vector3(height_at(gx - 0.2, gz) - height_at(gx + 0.2, gz), 0.4, height_at(gx, gz - 0.2) - height_at(gx, gz + 0.2)).normalized()
 			norms.append(norm)
 			cols.append(ground_color_at(gx, gz, h, norm))
 	job.verts = verts; job.norms = norms; job.cols = cols; job.grid = grid
@@ -738,13 +896,12 @@ func _finish_terrain(job: Dictionary) -> void:
 	var verts: PackedVector3Array = job.verts
 	var norms: PackedVector3Array = job.norms
 	var cols: PackedColorArray = job.cols
-	var idx := PackedInt32Array()
-	for z in range(STEPS):
-		for x in range(STEPS):
-			var i = z * (STEPS + 1) + x
-			idx.append_array(PackedInt32Array([i, i + 1, i + STEPS + 1, i + 1, i + STEPS + 2, i + STEPS + 1]))
-	var camp_chunk: bool = camp_ground.near_point(Vector2(key.x * CHUNK + 24, key.y * CHUNK + 24), 35)
-	# Occlusion: a coarse sheet just under the ground (not where camps reshape it).
+	var idx := ChunkLOD.grid_indices()
+	var camp_chunk: bool = camp_ground.near_point(Vector2(key.x * CHUNK + 24, key.y * CHUNK + 24), 42)
+	root.set_meta("camp_terrain", camp_chunk)
+	if camp_chunk or (atlas_scenery != null and atlas_scenery.terrain_stride(key) < 24):
+		root.set_meta("terrain_keep_detail", true)
+
 	if not camp_chunk: preload("res://scripts/occluders.gd").terrain(root, verts, STEPS)
 	if camp_chunk:
 		var adaptive = _camp_mesh_arrays(key)
@@ -808,7 +965,10 @@ func ground_color_at(x: float, z: float, height: float, normal: Vector3, path_su
 	color = color.lerp(litter, clampf(detail.get_noise_2d(x, z) * 0.28 + 0.12, 0.02, 0.27) if atlas != null else clampf(detail.get_noise_2d(x, z) + 0.12, 0.0, 0.34))
 	color = color.lerp(Color("#8c7c65"), clampf((0.88 - normal.y) * 2.7, 0.0, 0.72))
 	var trail = Color(RegionalGround.PATH[biome - 9]) if atlas != null else Color("#aebbb5" if biome == 4 else "#be975f")
-	color = color.lerp(trail, 1.0 if path_surface else 1.0 - smoothstep(0.9, 2.8, path_distance(Vector2(x, z))))
+	if path_surface:
+		color = trail
+	elif atlas == null:
+		color = color.lerp(trail, 1.0 - smoothstep(0.9, 2.8, path_distance(Vector2(x, z))))
 	if height < water_level + 1.3:
 		color = color.lerp(Color("#ad9b70"), 0.57)
 	if atlas != null: color.a = 1.0 - preload("res://scripts/fixed_world.gd").cliff_paint(Vector2(x, z))
@@ -1388,7 +1548,7 @@ func decoration_allowed(root: Node3D, point: Vector2, clearance: float = 0.45) -
 			return false
 	if reserved_at(world_point, clearance):
 		return false
-	if path_distance(world_point) < 2.1 + clearance or world_point.length() < 4.8 + clearance:
+	if (atlas != null and RoadSurface.on_road(world_point)) or path_distance(world_point) < 2.1 + clearance or world_point.length() < 4.8 + clearance:
 		return false
 	if atlas != null and not dry_surface_at(world_point, clearance): return false
 	if height_at(world_point.x, world_point.y) < water_level + 0.45:

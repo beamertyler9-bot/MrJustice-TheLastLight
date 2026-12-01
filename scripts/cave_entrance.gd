@@ -7,7 +7,7 @@ const O = preload("res://scripts/world_overhaul.gd")
 static var cliff_material: ShaderMaterial
 ## S'morewood's cliffs and boulders are chocolate.
 static var chocolate_material: ShaderMaterial
-static func build(parent: Node3D, tint: Color, variant: int = 0, world = null) -> Node3D:
+static func build(parent: Node3D, tint: Color, variant: int = 0, world = null, bound_cliff_id: String = "") -> Node3D:
 	var root = Node3D.new(); root.name = "NaturalCaveMouth"; parent.add_child(root)
 	root.set_meta("natural_cave_revision", 30); root.set_meta("clear_throat_width", 3.2)
 	var cliff = {}
@@ -15,6 +15,7 @@ static func build(parent: Node3D, tint: Color, variant: int = 0, world = null) -
 	if world != null and world.atlas != null:
 		var at = _frame(parent).origin
 		cliff = preload("res://scripts/fixed_world.gd").cliff_at(Vector2(at.x, at.z))
+		if cliff.is_empty() and not bound_cliff_id.is_empty(): cliff = preload("res://scripts/fixed_world.gd").cliff(bound_cliff_id)
 		if cliff.is_empty(): root.free(); return null
 		root.set_meta("cliff_revision", 31); root.set_meta("cliff_id", cliff.id)
 		if cliff_material == null:
@@ -27,12 +28,15 @@ static func build(parent: Node3D, tint: Color, variant: int = 0, world = null) -
 				chocolate_material.set_shader_parameter("stone_high", Vector3(0.34, 0.19, 0.11))
 				chocolate_material.set_shader_parameter("moss_color", Color("#8a5636"))
 			cliff_mat = chocolate_material
+	var shelter := str(cliff.get("id", "")) in ["valley-c04", "valley-c07", "food-c04", "crystal-c04", "volcanic-c06", "haunted-c02"]
+	var throat_depth := 8.0 if shelter else 4.1
+	if shelter: root.set_meta("open_rock_shelter", true)
 	var fronts = []; var outer = []; var backs = []; var throat = []; var segments = 13
 	for i in range(segments + 1):
 		var angle = float(i) / segments * PI; var wave = sin(i * 2.13 + variant * 0.7)
 		var x = cos(angle) * (2.15 + 0.16 * sin(i * 1.7 + variant)); var y = sin(angle) * (3.8 + 0.18 * wave) - 0.28
 		fronts.append(Vector3(x, y, 0.1 + 0.18 * wave))
-		throat.append(Vector3(x * 0.88, y * 0.91, -4.1 + 0.15 * wave))
+		throat.append(Vector3(x * 0.88, y * 0.91, -throat_depth + 0.15 * wave))
 		var p = Vector3(cos(angle) * (6.1 + 0.4 * wave), sin(angle) * (6.3 + 0.28 * sin(i + variant)) - 0.7, -1.8 + 0.35 * wave)
 		if i in [0, segments] and world != null: p.y = _ground(parent, p, world) - 0.45
 		outer.append(p)
@@ -68,7 +72,7 @@ static func build(parent: Node3D, tint: Color, variant: int = 0, world = null) -
 	for model in skins:
 		var body = StaticBody3D.new(); body.collision_layer = 1; body.collision_mask = 0
 		var collision = CollisionShape3D.new(); collision.shape = model.mesh.create_trimesh_shape(); body.add_child(collision); root.add_child(body)
-	B.box(root, Vector3(0, 1.4, -4.25), Vector3(3.8, 3.5, 0.25), B.mat("#152321"), true)
+	B.box(root, Vector3(0, 1.4, -throat_depth - 0.15), Vector3(3.8, 3.5, 0.25), B.mat("#152321"), true)
 	for i in range(9):
 		var side = -1 if i % 2 == 0 else 1
 		var p = Vector3(side * (3.3 + (i % 3) * 1.0), -0.22, -0.8 - (i % 4) * 1.15)

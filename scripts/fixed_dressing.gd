@@ -7,13 +7,16 @@ const P = preload("res://scripts/locations.gd")
 const Trees = preload("res://scripts/regional_trees.gd")
 static func tree(world, root: Node3D, key: Vector2i, record: Dictionary):
 	var p: Vector3 = record.point; var at = Vector2(root.position.x + p.x, root.position.z + p.z)
-	if preload("res://scripts/alderhaven_masterplan.gd").affects(at) or preload("res://scripts/brindlewick_masterplan.gd").affects(at): p.y = world.height_at(at.x, at.y)
+	p.y = world.height_at(at.x, at.y)
+	if Map.rebuilt() and not Map.tree_ground(at, p.y, int(record.region)): return
 	var id = str(record.get("id", "atlas_tree_%s_%s_%s" % [key.x, key.y, record.slot]))
 	if world.state.taken.has(id) or not world.decoration_allowed(root, Vector2(p.x, p.z), 2.0): return
+	p.y = world.surface_height_at(at.x, at.y)
 	var tree = preload("res://scripts/harvestable.gd").new(); tree.world = world; tree.position = p; root.add_child(tree)
 	tree.set_meta("id", id); tree.set_meta("kind", "tree"); tree.set_meta("label", "Chop timber")
 	tree.add_to_group("interactable"); tree.add_to_group("harvestable"); tree.add_to_group("batch_dynamic"); tree.set_process(false)
 	Trees.place(tree, int(record.region), Trees.nominal_height(int(record.region)) * float(record.size), float(record.yaw))
+	if world.atlas_scenery != null: world.atlas_scenery.track_detailed_tree(root, tree, id)
 	var shape = CylinderShape3D.new(); shape.height = 7 * float(record.size); shape.radius = 0.4 * float(record.size)
 	tree.collider = B.solid(tree, Vector3.UP * shape.height * 0.5, shape)
 	if int(record.region) == 10 or (int(record.region) == 9 and int(record.slot) % 4 == 0):
@@ -48,9 +51,11 @@ static func _drop_food(food):
 	var bottom = preload("res://scripts/imported_assets.gd").bounds(model).position.y - food.global_position.y
 	model.position.y = -0.16 - bottom
 static func cover(world, root: Node3D, index: int, tile: int, quality: int, layout: Dictionary):
-	var record: Dictionary = Map.cover_record(Vector2i(roundi(root.position.x / 48), roundi(root.position.z / 48)), index, tile)
 	var biome = world.biome_at(root.position.x + 24, root.position.z + 24)
-	for row in record.blades.slice(0, [4, 7, 8][quality]):
+	var native_grass: bool = biome in [9, 10, 11, 14, 15]
+	var record: Dictionary = Map.cover_record(Vector2i(roundi(root.position.x / 48), roundi(root.position.z / 48)), index, tile, not native_grass)
+	var blades: Array = [] if native_grass else record.blades.slice(0, [4, 7, 8][quality])
+	for row in blades:
 		if biome == 13: continue
 		var p = Vector2(row[0], row[1])
 		if not world.decoration_allowed(root, p, 0.85): continue
@@ -70,7 +75,7 @@ static func cover(world, root: Node3D, index: int, tile: int, quality: int, layo
 static func item(world, root: Node3D, key: Vector2i, record: Dictionary):
 	var slot = int(record.slot); var p: Vector3 = record.point
 	var at = Vector2(root.position.x + p.x, root.position.z + p.z)
-	if preload("res://scripts/alderhaven_masterplan.gd").affects(at) or preload("res://scripts/brindlewick_masterplan.gd").affects(at): p.y = world.height_at(at.x, at.y)
+	p.y = world.height_at(at.x, at.y)
 	if not world.decoration_allowed(root, Vector2(p.x, p.z), 0.6): return
 	var id = str(record.get("id", "%s_%s_%s" % [key.x, key.y, slot] if slot < 3 else "carry_%s_%s_%s" % [key.x, key.y, slot - 3]))
 	if world.state.taken.has(id): return
@@ -79,7 +84,7 @@ static func item(world, root: Node3D, key: Vector2i, record: Dictionary):
 static func loose(world, root: Node3D, key: Vector2i, record: Dictionary):
 	var slot = int(record.slot); var p: Vector3 = record.point; var material = "stone" if slot % 2 == 0 else "stick"
 	var at = Vector2(root.position.x + p.x, root.position.z + p.z)
-	if preload("res://scripts/alderhaven_masterplan.gd").affects(at) or preload("res://scripts/brindlewick_masterplan.gd").affects(at): p.y = world.height_at(at.x, at.y)
+	p.y = world.height_at(at.x, at.y)
 	var id = str(record.get("id", "loose_%s_%s_%s_%s" % [material, key.x, key.y, slot]))
 	if world.state.taken.has(id) or not world.decoration_allowed(root, Vector2(p.x, p.z), 0.7) or not world.loose_point_clear(root, p): return
 	world.carryable(root, p + Vector3.UP * 0.4, 0 if slot % 2 == 0 else 2, id)

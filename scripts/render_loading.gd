@@ -12,7 +12,7 @@ var live = false
 
 func begin(target: Viewport, point: Vector3, far_plane: float) -> void:
 	viewport = target; original_disabled = target.disable_3d; live = true
-	camera = Camera3D.new(); camera.fov = 62; camera.near = 0.08; camera.far = far_plane
+	camera = Camera3D.new(); camera.fov = 62; camera.near = 0.14; camera.far = far_plane
 	add_child(camera); position_at(point); camera.current = true
 	viewport.disable_3d = true
 

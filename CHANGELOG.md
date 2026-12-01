@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.85.0 — The 0.84.7 world with every redesign (2026-12-01)
+
+Builds on 0.84.7. Its scripts were decompiled from the APK and merged onto this
+project, so every change in 0.84.7 is kept, along with all the redesign work below.
+Where both versions changed a script, the merged result is exactly 0.84.7 plus this
+project's own changes. Version code 142.
+
+- **From 0.84.7:**
+  - Blueprint revamps for the towns of Bellcrown, Frostharbor, Fizzbridge, Grahamglen,
+    Ironbell, Reedford, Millbrook, Sunspire, Oasis Rest, Saffroncross and Prismarion.
+  - Alderhaven's citadel and riverfront.
+  - Lived-in rooms with daily routines.
+  - Town life and town density.
+  - Rebaked atlas terrain, water, roads and bridges.
+  - Atlas grass and forest streaming.
+  - Reworked flight boost and player locomotion.
+- **Creatures:** every enemy, boss and animal is redesigned and sculpted (see
+  docs/creature-research.md), with clean, lighter topology throughout.
+- **NPCs:**
+  - Every townsperson is built from one kit across five races, with real faces.
+  - Clothes are real layers: coats, tabards, bodices and aprons.
+  - The Scrappers and the Dissonance are rebuilt after their original designs.
+
 ## 0.81.0 — Redesigned creatures, Barrowback and the Treeline Lurker (2026-11-16)
 
 Builds on 0.80.0 (the Brindlewick revamp, below). Creature redesigns are still in

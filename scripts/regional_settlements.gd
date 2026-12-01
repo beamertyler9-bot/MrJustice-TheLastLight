@@ -6,6 +6,7 @@ const P = preload("res://scripts/locations.gd")
 const F = preload("res://scripts/regional_furnishings.gd")
 const Occupancy = preload("res://scripts/world_occupancy.gd")
 const Dressing = preload("res://scripts/asset_dressing.gd")
+const Expansion = preload("res://scripts/settlement_expansion.gd")
 const DistrictBatches = preload("res://scripts/district_batches.gd")
 const DISTRICTS = {
 	9: ["Lakeside Harbor", "Bellward", "Timbermarket", "River Gardens", "Old Stone Quarter", "Cedarhomes"],
@@ -24,6 +25,17 @@ var viewer := Vector3.ZERO
 var proxies: Node3D
 var alderhaven_art: Node3D
 var brindlewick_art: Node3D
+var bellcrown_art: Node3D
+var frostharbor_art: Node3D
+var fizzbridge_art: Node3D
+var grahamglen_art: Node3D
+var ironbell_art: Node3D
+var reedford_art: Node3D
+var millbrook_art: Node3D
+var sunspire_art: Node3D
+var oasisrest_art: Node3D
+var saffroncross_art: Node3D
+var prismarion_art: Node3D
 
 
 const PROXY_LOAD_DISTANCE = 900.0
@@ -37,24 +49,33 @@ static func plan(atlas, site: Dictionary) -> Dictionary:
 	var plots = P.city_plots(site, atlas.seed_value).duplicate(true); var districts: Array = []
 	for i in range(plots.size()):
 		plots[i].index = i; plots[i].legacy = false
-		if site.id not in ["alderhaven", "brindlewick"]:
+		if site.id not in ["alderhaven", "brindlewick", "bellcrown", "frostharbor", "fizzbridge", "grahamglen", "ironbell", "reedford", "millbrook", "sunspire", "oasisrest", "saffroncross", "prismarion"]:
 			plots[i].district = i / 4 if site.kind == "city" else 0
 			plots[i].purpose = ["stores", "workshop", "library", "bakery", "home", "home", "inn", "home"][i % 8]
-	for i in range(6 if site.kind == "city" else 1):
+	var district_count = preload("res://scripts/ironbell_masterplan.gd").DISTRICTS.size() if site.id == "ironbell" else (6 if site.kind == "city" else 1)
+	for i in range(district_count):
 		var center = Vector2.ZERO; var count = 0
 		for plot in plots:
 			if plot.district == i: center += plot.p; count += 1
 		if site.id == "brindlewick":
 			districts.append({"name": "Brindlewick / Village Green", "p": Vector2.ZERO, "index": 0})
+		elif site.id == "ironbell":
+			var ward = preload("res://scripts/ironbell_masterplan.gd").DISTRICTS[i]
+			districts.append({"name": ward.name, "p": ward.p, "index": i})
+		elif site.id == "bellcrown":
+			var ward = preload("res://scripts/bellcrown_masterplan.gd").DISTRICTS[i]
+			districts.append({"name": ward.name, "p": ward.p, "index": i})
 		elif site.id == "alderhaven":
 			var ward = preload("res://scripts/alderhaven_masterplan.gd").DISTRICTS[i]
 			districts.append({"name": ward.name, "p": ward.p, "index": i})
 		else:
 			districts.append({"name": DISTRICTS[int(site.region)][i] if site.kind == "city" else site.name + " / homes", "p": center / maxi(1, count), "index": i})
+	var expansion := Expansion.layout(site.id)
+	districts.append_array(expansion.get("districts", []))
 	var population: Array = []
 	var names = ["Ada", "Bram", "Cora", "Della", "Edric", "Fenna", "Galen", "Hesta", "Ivo", "Junia", "Kellan", "Lira", "Milo", "Nessa", "Orin", "Pella", "Quinn", "Rhea", "Soren", "Tamsin", "Una", "Venn", "Willa", "Yarrow"]
 	var surnames = ["Bellward", "Cedarhand", "Riverreed", "Mosswell", "Fernlight", "Willowmere", "Honeycrumb", "Cocoavale", "Grahamwood", "Fizzbrook", "Windweaver", "Goldseed", "Reedcrest", "Millward", "Sunthread", "Saffron", "Oasisleaf", "Dunewalker", "Opalbrook", "Gemward", "Chimeleaf", "Prismwell", "Mirrorlake", "Starshard", "Copperstrap"]
-	var count = 600 if site.kind == "city" else 64
+	var count: int = expansion.get("population", 600 if site.kind == "city" else 64)
 	for i in range(count):
 		var plot: Dictionary = plots[i % plots.size()]
 		population.append({"id": "citizen_%s_%03d" % [site.id, i], "name": names[i % names.size()] + " " + surnames[(i / names.size() + int(site.region) * 3) % surnames.size()], "home": i % plots.size(), "district": int(plot.district), "role": plot.get("purpose", "home"), "phase": i % 4})
@@ -63,9 +84,42 @@ static func plan(atlas, site: Dictionary) -> Dictionary:
 static func reserved(atlas, p: Vector2, padding: float = 0) -> bool:
 	for site in atlas.sites():
 		var local = p - site.pos
-		if local.length() > 230 + padding: continue
+		if local.length() > (370 if Expansion.LEGACY_DISTRICTS.has(site.id) else 230) + padding: continue
 		if site.id == "alderhaven":
 			if preload("res://scripts/alderhaven_masterplan.gd").reserved(local, padding): return true
+			continue
+		if site.id == "prismarion":
+			if preload("res://scripts/prismarion_masterplan.gd").reserved(local, padding): return true
+			continue
+		if site.id == "saffroncross":
+			if preload("res://scripts/saffroncross_masterplan.gd").reserved(local, padding): return true
+			continue
+		if site.id == "oasisrest":
+			if preload("res://scripts/oasisrest_masterplan.gd").reserved(local, padding): return true
+			continue
+		if site.id == "sunspire":
+			if preload("res://scripts/sunspire_masterplan.gd").reserved(local, padding): return true
+			continue
+		if site.id == "millbrook":
+			if preload("res://scripts/millbrook_masterplan.gd").reserved(local, padding): return true
+			continue
+		if site.id == "reedford":
+			if preload("res://scripts/reedford_masterplan.gd").reserved(local, padding): return true
+			continue
+		if site.id == "ironbell":
+			if preload("res://scripts/ironbell_masterplan.gd").reserved(local, padding): return true
+			continue
+		if site.id == "grahamglen":
+			if preload("res://scripts/grahamglen_masterplan.gd").reserved(local, padding): return true
+			continue
+		if site.id == "fizzbridge":
+			if preload("res://scripts/fizzbridge_masterplan.gd").reserved(local, padding): return true
+			continue
+		if site.id == "frostharbor":
+			if preload("res://scripts/frostharbor_masterplan.gd").reserved(local, padding): return true
+			continue
+		if site.id == "bellcrown":
+			if preload("res://scripts/bellcrown_masterplan.gd").reserved(local, padding): return true
 			continue
 		if site.id == "brindlewick":
 			if preload("res://scripts/brindlewick_masterplan.gd").reserved(local, padding): return true
@@ -87,6 +141,7 @@ static func destinations(atlas) -> Array:
 	for site in atlas.sites():
 		if site.kind != "city": continue
 		for district in plan(atlas, site).districts:
+			if district.index >= Expansion.LEGACY_DISTRICTS.get(site.id, 6): continue
 			var p: Vector2 = site.pos + district.p
 			result.append({"id": "district_%s_%d" % [site.id, district.index], "name": site.name + " / " + district.name, "kind": "district", "region": site.region, "pos": p, "point": Vector3(p.x, atlas.height_at(p) + 0.3, p.y)})
 	return result
@@ -99,7 +154,8 @@ func _stream_proxies(point: Vector3, immediate: bool) -> void:
 	var wanted = {}; var queued = {}; var at = Vector2(point.x, point.z)
 	for job in proxy_jobs: queued[job.id] = true
 	for site in world.atlas.sites():
-		if site.kind != "city" and site.id != "brindlewick": continue
+		if site.kind != "city" and site.id not in ["brindlewick", "frostharbor", "fizzbridge", "grahamglen", "ironbell", "reedford", "millbrook", "sunspire", "oasisrest", "saffroncross", "prismarion"]: continue
+		if at.distance_squared_to(site.pos) > pow(PROXY_KEEP_DISTANCE + 400.0, 2): continue
 		for plot in plan(world.atlas, site).plots:
 			var id = site.id + "_home_" + str(plot.index)
 			var distance = at.distance_to(site.pos + plot.p)
@@ -107,6 +163,7 @@ func _stream_proxies(point: Vector3, immediate: bool) -> void:
 			wanted[id] = true
 			if not proxy_live.has(id) and not queued.has(id): proxy_jobs.append({"id": id, "site": site, "plot": plot})
 	proxy_jobs = proxy_jobs.filter(func (job): return wanted.has(job.id))
+	proxy_jobs.sort_custom(func (a, b): return at.distance_squared_to(a.site.pos + a.plot.p) < at.distance_squared_to(b.site.pos + b.plot.p))
 	for id in proxy_live.keys():
 		if wanted.has(id): continue
 		var n: Node3D = proxy_live[id]; proxies.remove_child(n); n.queue_free(); proxy_live.erase(id)
@@ -122,17 +179,22 @@ func step_proxy() -> void:
 	var job = proxy_jobs.pop_front(); var site: Dictionary = job.site; var plot: Dictionary = job.plot
 	var p: Vector2 = site.pos + plot.p; var high: float = world.height_at(p.x, p.y)
 	for d in [Vector2(-5, -5), Vector2(5, -5), Vector2(-5, 5), Vector2(5, 5)]: high = maxf(high, world.height_at(p.x + d.x, p.y + d.y))
-	if site.id in ["alderhaven", "brindlewick"]:
+	if plot.get("rotated_footprint", false):
+		high = _rotated_floor_height(p, plot)
+	elif site.id in ["alderhaven", "brindlewick", "bellcrown", "frostharbor", "fizzbridge", "grahamglen"]:
 		for dx in [-plot.footprint.x * 0.5, plot.footprint.x * 0.5]:
 			for dz in [-plot.footprint.y * 0.5, plot.footprint.y * 0.5]: high = maxf(high, world.height_at(p.x + dx, p.y + dz))
 	var n = Node3D.new(); proxies.add_child(n); n.position = Vector3(p.x, high + 0.08, p.y); n.rotation.y = plot.heading
 	n.set_meta("site", site.id); n.set_meta("plot_index", plot.index); n.set_meta("plot_id", job.id); n.set_meta("world_plot", p)
 	n.set_meta("purpose", plot.purpose)
 	if plot.has("footprint"): n.set_meta("occupancy_rect", Rect2(p - plot.footprint * 0.5, plot.footprint).grow(0.5))
-	load("res://scripts/village_architecture.gd").build(n, plot.w, plot.d, int(site.region), str(job.id), site.wall_color, site.roof_color, false)
-	if site.id in ["alderhaven", "brindlewick"]:
-		preload("res://scripts/alderhaven_masterplan.gd").support_house(world, n, plot, false)
-	B.batch_static(n)
+	if plot.get("expansion", false):
+		Expansion.vista(n, site, plot, job.id)
+	else:
+		load("res://scripts/village_architecture.gd").build(n, plot.w, plot.d, int(site.region), str(job.id), site.wall_color, site.roof_color, false)
+		if site.id in ["alderhaven", "brindlewick", "bellcrown", "frostharbor", "fizzbridge", "grahamglen", "ironbell", "reedford", "millbrook", "sunspire", "oasisrest", "saffroncross", "prismarion"]:
+			preload("res://scripts/alderhaven_masterplan.gd").support_house(world, n, plot, false)
+		B.batch_static(n)
 	for mesh in n.find_children("*", "GeometryInstance3D", true, false): mesh.visibility_range_end = 750; mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	proxy_live[job.id] = n
 	# Only the new house needs its visibility decided now; re-checking every distant house
@@ -150,7 +212,11 @@ func bind_game(context) -> void: game = context
 func _process(dt: float) -> void:
 	if game == null or game.mode != "play": return
 	if not jobs.is_empty(): step()
-	if not proxy_jobs.is_empty(): step_proxy()
+	if not proxy_jobs.is_empty():
+		step_proxy()
+		var deadline := Time.get_ticks_usec() + 1300
+		while not proxy_jobs.is_empty() and proxy_jobs[0].plot.get("expansion", false) and Time.get_ticks_usec() < deadline:
+			step_proxy()
 	clock -= dt
 	if clock <= 0: clock = 0.8; _citizens()
 
@@ -159,14 +225,16 @@ func stream_at(point: Vector3, immediate: bool = false) -> void:
 	viewer = point
 	var city: Dictionary = world.atlas.sites().filter(func (s): return s.id == "alderhaven")[0]
 	var city_distance = Vector2(point.x, point.z).distance_to(city.pos)
-	if city_distance < 260 and not is_instance_valid(alderhaven_art):
+	if city_distance < 405 and not is_instance_valid(alderhaven_art):
 		alderhaven_art = Node3D.new(); alderhaven_art.name = "AlderhavenBlueprintInfrastructure"
 		alderhaven_art.position = Vector3(city.pos.x, 0, city.pos.y); add_child(alderhaven_art)
 		var masterplan = preload("res://scripts/alderhaven_masterplan.gd")
 		for i in range(masterplan.DISTRICTS.size()):
 			var ward = masterplan.DISTRICTS[i].duplicate(); ward.index = i
 			masterplan.district_art(world, alderhaven_art, city, ward)
-	elif city_distance > 350 and is_instance_valid(alderhaven_art):
+		load("res://scripts/alderhaven_riverfront.gd").build(world, alderhaven_art, city)
+		load("res://scripts/town_life.gd").build(world, alderhaven_art, city)
+	elif city_distance > 475 and is_instance_valid(alderhaven_art):
 		remove_child(alderhaven_art); alderhaven_art.queue_free(); alderhaven_art = null
 	var town: Dictionary = world.atlas.sites().filter(func (s): return s.id == "brindlewick")[0]
 	var town_distance = Vector2(point.x, point.z).distance_to(town.pos)
@@ -174,20 +242,43 @@ func stream_at(point: Vector3, immediate: bool = false) -> void:
 		brindlewick_art = Node3D.new(); brindlewick_art.name = "BrindlewickBlueprintInfrastructure"
 		brindlewick_art.position = Vector3(town.pos.x, 0, town.pos.y); add_child(brindlewick_art)
 		preload("res://scripts/brindlewick_masterplan.gd").infrastructure(world, brindlewick_art, town)
+		load("res://scripts/town_life.gd").build(world, brindlewick_art, town)
 	elif town_distance > 290 and is_instance_valid(brindlewick_art):
 		remove_child(brindlewick_art); brindlewick_art.queue_free(); brindlewick_art = null
+	var bell: Dictionary = world.atlas.sites().filter(func (s): return s.id == "bellcrown")[0]
+	var bell_distance = Vector2(point.x, point.z).distance_to(bell.pos)
+	if bell_distance < 405 and not is_instance_valid(bellcrown_art):
+		bellcrown_art = Node3D.new(); bellcrown_art.name = "BellcrownBlueprintInfrastructure"
+		bellcrown_art.position = Vector3(bell.pos.x, 0, bell.pos.y); add_child(bellcrown_art)
+		preload("res://scripts/bellcrown_masterplan.gd").infrastructure(world, bellcrown_art, bell)
+		Expansion.perimeter(world, bellcrown_art, bell)
+		Expansion.courts(world, bellcrown_art, bell)
+		load("res://scripts/town_life.gd").build(world, bellcrown_art, bell)
+	elif bell_distance > 475 and is_instance_valid(bellcrown_art):
+		remove_child(bellcrown_art); bellcrown_art.queue_free(); bellcrown_art = null
+	frostharbor_art = _stream_blueprint_town(point, frostharbor_art, "frostharbor", preload("res://scripts/frostharbor_masterplan.gd"))
+	fizzbridge_art = _stream_blueprint_town(point, fizzbridge_art, "fizzbridge", preload("res://scripts/fizzbridge_masterplan.gd"))
+	grahamglen_art = _stream_blueprint_town(point, grahamglen_art, "grahamglen", preload("res://scripts/grahamglen_masterplan.gd"))
+	ironbell_art = _stream_blueprint_town(point, ironbell_art, "ironbell", preload("res://scripts/ironbell_masterplan.gd"))
+	reedford_art = _stream_blueprint_town(point, reedford_art, "reedford", preload("res://scripts/reedford_masterplan.gd"))
+	millbrook_art = _stream_blueprint_town(point, millbrook_art, "millbrook", preload("res://scripts/millbrook_masterplan.gd"))
+	sunspire_art = _stream_blueprint_town(point, sunspire_art, "sunspire", preload("res://scripts/sunspire_masterplan.gd"))
+	oasisrest_art = _stream_blueprint_town(point, oasisrest_art, "oasisrest", preload("res://scripts/oasisrest_masterplan.gd"))
+	saffroncross_art = _stream_blueprint_town(point, saffroncross_art, "saffroncross", preload("res://scripts/saffroncross_masterplan.gd"))
+	prismarion_art = _stream_blueprint_town(point, prismarion_art, "prismarion", preload("res://scripts/prismarion_masterplan.gd"))
 	var wanted = {}; var outdoors = world.interior_at(point).is_empty(); proxies.visible = outdoors
 	if outdoors: _stream_proxies(point, immediate)
 	else: proxy_jobs.clear()
 	var choices = []
 	for site in world.atlas.sites():
-		if Vector2(point.x, point.z).distance_to(site.pos) > 220 or not outdoors: continue
+		if Vector2(point.x, point.z).distance_to(site.pos) > (395 if Expansion.LEGACY_DISTRICTS.has(site.id) else 220) or not outdoors: continue
 		for district in plan(world.atlas, site).districts:
 			var ground_point: Vector2 = site.pos + district.p
 			var distance = Vector3(ground_point.x, world.height_at(ground_point.x, ground_point.y), ground_point.y).distance_to(point)
 			if distance < (128 if live.has(_key(site, district)) else 106): choices.append({"site": site, "district": district, "distance": distance})
 	choices.sort_custom(func (a, b): return a.distance < b.distance)
-	for choice in choices.slice(0, 3):
+	var active_limit = 6 if choices.any(func (choice): return choice.site.id in ["sunspire", "prismarion"]) else 3
+	for choice in choices.slice(0, active_limit):
 		var site: Dictionary = choice.site; var district: Dictionary = choice.district; var key = _key(site, district); wanted[key] = true
 		if live.has(key):
 			_queue_missing(live[key], site, district)
@@ -248,24 +339,42 @@ func step() -> void:
 		_batch_completed(job.root); return
 	_house(job.root, job.site, job.plot)
 	var built: Array = job.root.get_meta("built_plots"); built.append(int(job.plot.index)); job.root.set_meta("built_plots", built)
-	_update_proxies()
+	var proxy = proxy_live.get(job.site.id + "_home_" + str(job.plot.index))
+	if is_instance_valid(proxy): proxy.hide()
 	_batch_completed(job.root)
 
 func _batch_completed(root: Node3D):
 	if not jobs.any(func (job): return job.root == root): DistrictBatches.rebuild(root, "district-%s-%s" % [root.get_meta("site"), root.get_meta("district")], null, true)
 
+func _rotated_floor_height(center: Vector2, plot: Dictionary) -> float:
+	var high: float = world.surface_height_at(center.x, center.y)
+	for x in [-0.5, 0.0, 0.5]:
+		for z in [-0.5, 0.0, 0.5]:
+			var corner = center + Vector2(x * plot.w, z * plot.d).rotated(-plot.heading)
+			high = maxf(high, world.surface_height_at(corner.x, corner.y))
+	return high
+
 func _house(parent: Node3D, site: Dictionary, plot: Dictionary) -> void:
 	var p: Vector2 = site.pos + plot.p; var high: float = world.height_at(p.x, p.y)
 	for d in [Vector2(-5, -5), Vector2(5, -5), Vector2(-5, 5), Vector2(5, 5)]: high = maxf(high, world.height_at(p.x + d.x, p.y + d.y))
-	if site.id in ["alderhaven", "brindlewick"]:
+	if plot.get("rotated_footprint", false):
+		high = _rotated_floor_height(p, plot)
+	elif site.id in ["alderhaven", "brindlewick", "bellcrown", "frostharbor", "fizzbridge", "grahamglen"]:
 		for dx in [-plot.footprint.x * 0.5, plot.footprint.x * 0.5]:
 			for dz in [-plot.footprint.y * 0.5, plot.footprint.y * 0.5]: high = maxf(high, world.height_at(p.x + dx, p.y + dz))
 	var house = P.building(parent, Vector3(plot.p.x, high + 0.08, plot.p.y), plot.w, plot.d, site.wall_color, site.roof_color, plot.heading, str(plot.get("title", "Home")), site.id + "_home_" + str(plot.index), plot.purpose, int(site.region))
 	house.name = "Building_" + str(plot.index)
-	if site.id in ["alderhaven", "brindlewick"]:
+	if site.id in ["alderhaven", "brindlewick", "bellcrown", "frostharbor", "fizzbridge", "grahamglen", "ironbell", "reedford", "millbrook", "sunspire", "oasisrest", "saffroncross", "prismarion"]:
 		preload("res://scripts/alderhaven_masterplan.gd").support_house(world, house, plot)
-		preload("res://scripts/alderhaven_masterplan.gd").attach_path(world, house, site, plot)
-		B.batch_static(house); P.cull_art(house, 155)
+		var deck_height = -INF
+		if site.id == "millbrook" and plot.index == 3 and is_instance_valid(millbrook_art) and millbrook_art.has_node("MillFootbridge"):
+			deck_height = preload("res://scripts/millbrook_masterplan.gd").BRIDGE_TOP
+		if site.id == "prismarion" and plot.index == 13 and is_instance_valid(prismarion_art) and prismarion_art.has_node("CanalFootbridge"):
+			deck_height = preload("res://scripts/prismarion_masterplan.gd").BRIDGE_TOP
+		preload("res://scripts/alderhaven_masterplan.gd").attach_path(world, house, site, plot, deck_height)
+		load("res://scripts/town_life.gd").dress_house(house, plot, int(site.region))
+		if site.id == "brindlewick" and plot.index == 5: load("res://scripts/smith_connection.gd").attach(world, house, brindlewick_art)
+		B.batch_static(house); P.cull_art(house, 220 if plot.get("expansion", false) or site.id in ["bellcrown", "ironbell", "sunspire", "prismarion"] else 155)
 		return
 	var paths = load("res://scripts/building_paths.gd")
 	var obstacles = paths.planned(parent, plan(world.atlas, site).plots, true) + paths.civic(site) + paths.props(world.locations) + paths.props(parent)
@@ -292,7 +401,7 @@ static func _walk_surface(faces: Array[PackedVector3Array]) -> ArrayMesh:
 	var mesh = ArrayMesh.new(); mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays); return mesh
 
 func _district_art(parent: Node3D, site: Dictionary, district: Dictionary) -> void:
-	if site.id in ["alderhaven", "brindlewick"]:
+	if site.id in ["alderhaven", "brindlewick", "bellcrown", "frostharbor", "fizzbridge", "grahamglen", "ironbell", "reedford", "millbrook", "sunspire", "oasisrest", "saffroncross", "prismarion"]:
 		return
 	var p: Vector2 = site.pos + district.p; var h: float = world.height_at(p.x, p.y)
 	P.signboard(parent, Vector3(district.p.x, h + 3, district.p.y), district.name, 0, 6)
@@ -358,12 +467,46 @@ func _citizens() -> void:
 		_brindlewick_citizens(live["brindlewick:0"], wanted)
 	for root in live.values():
 		var site: Dictionary = world.atlas.sites().filter(func (s): return s.id == root.get_meta("site"))[0]
+		if site.id == "bellcrown":
+			_bellcrown_citizens(root, site, wanted)
+			if int(root.get_meta("district")) < Expansion.LEGACY_DISTRICTS[site.id]: continue
+		if site.id == "frostharbor":
+			_blueprint_town_citizens(root, wanted, "frostharbor", preload("res://scripts/frostharbor_masterplan.gd"), "Welcome to Frostharbor. The road south leads to Brindlewick.")
+			continue
+		if site.id == "fizzbridge":
+			_blueprint_town_citizens(root, wanted, "fizzbridge", preload("res://scripts/fizzbridge_masterplan.gd"), "Follow the trade street east to Alderhaven or west to Graham Glen.")
+			continue
+		if site.id == "grahamglen":
+			_blueprint_town_citizens(root, wanted, "grahamglen", preload("res://scripts/grahamglen_masterplan.gd"), "The northeast road leads to Fizzbridge. The bakehouse yard has something warm for the journey.")
+			continue
+		if site.id == "ironbell":
+			_blueprint_town_citizens(root, wanted, "ironbell", preload("res://scripts/ironbell_masterplan.gd"), "Travelers gather at the market bend. Follow Bell Lane to Oren’s hall.")
+			if int(root.get_meta("district")) < Expansion.LEGACY_DISTRICTS[site.id]: continue
+		if site.id == "prismarion":
+			_blueprint_town_citizens(root, wanted, "prismarion", preload("res://scripts/prismarion_masterplan.gd"), "The Aurora Prism watches over the terraces. Take the west walk for the lake market.")
+			continue
+		if site.id == "saffroncross":
+			_blueprint_town_citizens(root, wanted, "saffroncross", preload("res://scripts/saffroncross_masterplan.gd"), "All three roads pass the spice market. The windbreaks make a good place to rest.")
+			continue
+		if site.id == "oasisrest":
+			_blueprint_town_citizens(root, wanted, "oasisrest", preload("res://scripts/oasisrest_masterplan.gd"), "You can rest beside the spring. Follow the north road to Sunspire when you’re ready.")
+			continue
+		if site.id == "sunspire":
+			_blueprint_town_citizens(root, wanted, "sunspire", preload("res://scripts/sunspire_masterplan.gd"), "Rest in the bazaar shade. Fill up on supplies before taking the road into the dunes.")
+			continue
+		if site.id == "millbrook":
+			_blueprint_town_citizens(root, wanted, "millbrook", preload("res://scripts/millbrook_masterplan.gd"), "The mill grinds the grain. Follow the smell of bread back to the Flour Market.")
+			continue
+		if site.id == "reedford":
+			_blueprint_town_citizens(root, wanted, "reedford", preload("res://scripts/reedford_masterplan.gd"), "Follow the trade road east to Ironbell. The farrier can help if your wagon needs repairs.")
+			continue
 		if site.id == "brindlewick": continue
 		var data = plan(world.atlas, site)
 		for person in data.population:
 			if site.id != "alderhaven" and int(person.home) % 5 != 0 and person.role not in ["stores", "workshop", "bakery", "inn", "library"]: continue
 			if int(person.district) != int(root.get_meta("district")) or not root.get_meta("built_plots", []).has(int(person.home)): continue
-			var household = posmod(floori(world.state.journey_time / 90) + int(person.home), 5 if site.kind == "city" else 4)
+			var household_count := ceili(float(data.population.size() - int(person.home)) / data.plots.size())
+			var household = posmod(floori(world.state.journey_time / 90) + int(person.home), household_count)
 			if int(person.id.get_slice("_", 2)) / data.plots.size() != household: continue
 			var plot: Dictionary = data.plots[int(person.home)]; var at: Vector2 = site.pos + plot.p
 			var distance = at.distance_to(Vector2(viewer.x, viewer.z))
@@ -415,4 +558,81 @@ func _brindlewick_citizens(root: Node3D, wanted: Dictionary) -> void:
 		var actor = world.residents.back()
 		if house == null:
 			actor.set_meta("shop", plot.shop); actor.set_meta("displaced_by_saved_structure", true)
+		active_residents[id] = actor
+
+func _bellcrown_citizens(root: Node3D, site: Dictionary, wanted: Dictionary):
+	var master = preload("res://scripts/bellcrown_masterplan.gd"); var named = {}
+	for person in master.residents(): named[int(person[7])] = person
+	for plot in master.plots():
+		if plot.get("expansion", false) or int(plot.district) != int(root.get_meta("district")): continue
+		var house = root.get_node_or_null("Building_%d" % plot.index)
+		if house == null and not named.has(int(plot.index)): continue
+		var front: Vector2 = plot.approach
+		if house == null: front = master.resident_fallback(world, plot)
+		var at: Vector2 = site.pos + front
+		if at.distance_to(Vector2(viewer.x, viewer.z)) > 85: continue
+		if plot.shop.is_empty() and not named.has(int(plot.index)): continue
+		var person: Array = named.get(int(plot.index), ["service_%d" % plot.index, plot.title + " keeper", "human", "merchant", plot.shop, front, "Our shop is open. Take a look at today's stock."])
+		var id = "timbermarket_" + str(person[0]) if named.has(int(plot.index)) else "bellcrown_" + str(person[0])
+		wanted[id] = true
+		if active_residents.has(id): continue
+		P.npc(world, root, id, person[1], "#829478", plot.shop if house != null else "", [person[6], "Welcome to Bellcrown's Timbermarket."], person[2], person[3], PackedVector3Array([master.seat(world, front), master.seat(world, front + Vector2(0.8, 0))]), "scarf", Vector3.ZERO, house if not plot.shop.is_empty() else null)
+		var actor = world.residents.back()
+		if house == null: actor.set_meta("shop", plot.shop); actor.set_meta("displaced_by_saved_structure", true)
+		active_residents[id] = actor
+
+
+func _stream_blueprint_town(point: Vector3, art: Node3D, town_id: String, master) -> Node3D:
+	var distance = Vector2(point.x, point.z).distance_to(master.CENTER)
+
+	var skyline := town_id in ["sunspire", "prismarion"]
+	var load_distance := 400.0 if skyline else 200.0
+	var keep_distance := 480.0 if skyline else 290.0
+	if distance < load_distance and not is_instance_valid(art):
+		var sites = world.atlas.sites().filter(func (site): return site.id == town_id)
+		if sites.is_empty(): return null
+		art = Node3D.new()
+		art.name = town_id.capitalize() + "BlueprintInfrastructure"
+		art.position = Vector3(master.CENTER.x, 0, master.CENTER.y)
+		add_child(art)
+		master.infrastructure(world, art, sites[0])
+		if town_id == "ironbell": Expansion.courts(world, art, sites[0])
+		load("res://scripts/town_life.gd").build(world, art, sites[0])
+	elif distance > keep_distance and is_instance_valid(art):
+		remove_child(art)
+		art.queue_free()
+		return null
+	return art
+
+func _blueprint_town_citizens(root: Node3D, wanted: Dictionary, town_id: String, master, greeting: String) -> void:
+	var plots = master.plots()
+	for person in master.residents():
+		var id = town_id + "_" + str(person[0])
+		var plot: Dictionary = plots[person[2]]
+		if int(plot.district) != int(root.get_meta("district", 0)): continue
+		var house = root.get_node_or_null("Building_%d" % plot.index)
+		var front: Vector2 = plot.approach
+		var tangent = Vector2(cos(plot.heading), -sin(plot.heading))
+		var offset = tangent * 1.1
+		if house == null and not master.free_site(world, front, Vector2(3, 3)):
+			front = Vector2(0, -24)
+			if not master.free_site(world, front, Vector2(3, 3)):
+				front = Vector2(0, 24)
+		wanted[id] = true
+		var old = active_residents.get(id)
+		if is_instance_valid(old):
+			if house == null or not old.get_meta("displaced_by_saved_structure", false): continue
+			world.residents.erase(old)
+			old.remove_from_group("npc")
+			old.remove_from_group("interactable")
+			old.queue_free()
+		var route = PackedVector3Array([master.seat(world, front - offset), master.seat(world, front + offset)])
+		var shop: String = plot.shop
+		P.npc(world, root, id, person[1], "#829478", shop if house != null else "",
+			[greeting],
+			person[4], person[3], route, "scarf", Vector3.ZERO, house if not shop.is_empty() else null)
+		var actor = world.residents.back()
+		if house == null:
+			actor.set_meta("shop", shop)
+			actor.set_meta("displaced_by_saved_structure", true)
 		active_residents[id] = actor

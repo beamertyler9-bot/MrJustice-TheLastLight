@@ -33,6 +33,11 @@ static func room(owner: Node3D, room_width: float, room_depth: float, room_shape
 	for dir in links: d.avoid.append(["ray", dir])
 	for point in keep: d.avoid.append(["point", point])
 	d._furnish(purpose, region)
+	d._wall_reliefs(purpose, region)
+	if "library" in purpose:
+		var desk = load("res://scripts/reading_desk.gd")
+		var plan = load("res://scripts/room_furniture_plan.gd").new(owner, owner, room_width, room_depth, 0.0)
+		desk.place(owner, plan, desk.wall_candidates(room_width, room_depth), "reading", d._free)
 	owner.add_to_group("furnished_space"); owner.set_meta("purpose", purpose)
 
 
@@ -51,9 +56,15 @@ func _free(p: Vector2, radius: float = 0.9) -> bool:
 
 func _put(id: String, p: Vector2, height: float, yaw: float, solid: Vector3 = Vector3.ZERO) -> Node3D:
 	var node := A.place(parent, id, Vector3(p.x, 0.0, p.y), height, yaw)
-	if node != null and solid != Vector3.ZERO:
-		var shape := BoxShape3D.new(); shape.size = solid
-		B.solid(parent, Vector3(p.x, solid.y * 0.5, p.y), shape)
+	if node != null:
+		var size := solid
+		if size == Vector3.ZERO and ("rubble" in id or "vase" in id or "trunk" in id or "barrel" in id):
+			var bounds: AABB = node.get_child(0).mesh.get_aabb()
+			size = bounds.size * node.scale.abs() * 0.9
+		if size.length_squared() > 0.04:
+			var shape := BoxShape3D.new()
+			shape.size = size / node.scale.abs()
+			B.solid(node, Vector3.UP * shape.size.y * 0.5, shape)
 	return node
 
 
@@ -140,6 +151,25 @@ func _sarcophagus(p: Vector2, yaw: float, stone: Material) -> void:
 	B.box(node, Vector3(0, 1.0, 0.15), Vector3(0.5, 0.08, 1.2), stone)
 
 
+func _wall_reliefs(purpose: String, region: int) -> void:
+	var trim := B.world_surface("stone", ["#938977", "#a17e7d", "#939c91", "#c4ae86", "#6a605b", "#777189", "#8e9db1"][clampi(region - 9, 0, 6)])
+	var inlay := B.mat("#a68f62" if "tomb" in purpose else "#74858c", 0.42)
+	var fitted := 0
+	for wall in _wall_spots(4.4, 0.3):
+		if fitted == 2: break
+		if not _free(wall.p, 0.25): continue
+		var relief := Node3D.new()
+		relief.name = "CarvedWallRelief"
+		relief.position = Vector3(wall.p.x, 1.48, wall.p.y)
+		relief.rotation.y = wall.yaw
+		parent.add_child(relief)
+		B.box(relief, Vector3.ZERO, Vector3(0.83, 1.01, 0.13), trim)
+		for side in [-1, 1]:
+			B.box(relief, Vector3(0.34 * side, 0, 0.078), Vector3(0.067, 0.85, 0.043), inlay)
+		B.facet(relief, Vector3(0, 0, 0.092), Vector3(0.24, 0.4, 0.07), inlay)
+		fitted += 1
+
+
 func _furnish(purpose: String, region: int) -> void:
 	var desert := region == 12
 	var stone := B.world_surface("stone", "#b9a27c" if desert else "#857f8c")
@@ -152,11 +182,7 @@ func _furnish(purpose: String, region: int) -> void:
 		_corners(["dungeon_barrel_small_stack", "dungeon_box_stacked"], 1.0, 1.0, Vector3(1.0, 1.0, 0.9))
 	elif "library" in purpose:
 		_along_walls(["dungeon_wall_shelves", "dungeon_shelves", "dungeon_wall_shelves"], 5, 2.6, 0.35, 2.4, Vector3(1.2, 2.6, 0.5))
-		var table := Vector2(-width * 0.12, depth * 0.08)
-		if _free(table, 1.2):
-			_put("dungeon_table_long_decorated_a", table, 1.0, PI * 0.5, Vector3(2.2, 1.0, 1.1))
-			var candles := _put("dungeon_candle_triple", table + Vector2(0.4, 0.1), 0.45, 0.0)
-			if candles != null: candles.position.y = 1.0
+
 		_along_walls(["dungeon_shelf_small_candles"], 2, 1.4, 0.35, 3.0)
 	elif "armory" in purpose:
 		_along_walls(["dungeon_sword_shield", "dungeon_sword_shield_broken", "dungeon_keyring_hanging"], 5, 1.0, 0.32, 2.6, Vector3.ZERO, 0.6, 1.5)

@@ -6,7 +6,7 @@ static func _surface(world, p: Vector2) -> Vector3:
 	return Vector3(p.x, world.surface_height_at(p.x, p.y) + 0.22, p.y)
 static func settlement_point(world, site: Dictionary) -> Vector3:
 	var offset = 18.0 if world.atlas != null else 0.0
-	return _surface(world, site.pos + Vector2(0, offset))
+	return _surface(world, site.pos + (Vector2(0, 7) if site.id == "bellcrown" and world.atlas != null else Vector2(0, offset)))
 static func tower_point(tower: Node3D) -> Vector3:
 	var entry = tower.get_node_or_null("BuildingEntry") as Node3D
 	return entry.global_position if entry != null else tower.global_position + Vector3(0, 0.22, 7)

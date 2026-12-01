@@ -1,0 +1,991 @@
+{
+  "site": "prismarion",
+  "revision": 1,
+  "origin": [
+    4518,
+    156
+  ],
+  "region": 15,
+  "units": "metres",
+  "plots": [
+    {
+      "number": 1,
+      "title": "Prism Hall",
+      "type": "civic",
+      "street": "Inner Terrace",
+      "position": [
+        -24.23802944301184,
+        -40.60366477462605
+      ],
+      "footprint": [
+        11,
+        10
+      ],
+      "inward": [
+        0.413802944301184,
+        0.9103664774626048
+      ],
+      "approach": [
+        -20.1,
+        -31.5
+      ],
+      "heading": 0.4266274931268761,
+      "district": 0
+    },
+    {
+      "number": 2,
+      "title": "Aurora Reading Room",
+      "type": "civic",
+      "street": "Inner Terrace",
+      "position": [
+        8.4304547985374,
+        -45.6654575824488
+      ],
+      "footprint": [
+        11,
+        10
+      ],
+      "inward": [
+        -0.08304547985373997,
+        0.9965457582448797
+      ],
+      "approach": [
+        7.600000000000001,
+        -35.7
+      ],
+      "heading": -0.08314123188844123,
+      "district": 0
+    },
+    {
+      "number": 3,
+      "title": "Gemcutters’ Guild",
+      "type": "work",
+      "street": "Inner Terrace",
+      "position": [
+        -4.516296163648421,
+        43.86240588195683
+      ],
+      "footprint": [
+        11,
+        10
+      ],
+      "inward": [
+        0.086629616364842,
+        -0.996240588195683
+      ],
+      "approach": [
+        -3.6500000000000004,
+        33.9
+      ],
+      "heading": 3.054854314913808,
+      "district": 1
+    },
+    {
+      "number": 4,
+      "title": "Lapidary Workshop",
+      "type": "work",
+      "street": "Inner Terrace",
+      "position": [
+        -28.90700196225229,
+        35.080502943378434
+      ],
+      "footprint": [
+        11,
+        10
+      ],
+      "inward": [
+        0.5547001962252291,
+        -0.8320502943378436
+      ],
+      "approach": [
+        -23.36,
+        26.759999999999998
+      ],
+      "heading": 2.5535900500422257,
+      "district": 1
+    },
+    {
+      "number": 5,
+      "title": "Silversmith’s House",
+      "type": "work",
+      "street": "Inner Terrace",
+      "position": [
+        -43.83227900682635,
+        7.921637200910181
+      ],
+      "footprint": [
+        11,
+        10
+      ],
+      "inward": [
+        0.9912279006826347,
+        -0.13216372009101796
+      ],
+      "approach": [
+        -33.92,
+        6.600000000000001
+      ],
+      "heading": 1.7033478590915707,
+      "district": 1
+    },
+    {
+      "number": 6,
+      "title": "Aurora Observatory",
+      "type": "civic",
+      "street": "Outer Terrace",
+      "position": [
+        1.0877548957181638,
+        -81.58622046650417
+      ],
+      "footprint": [
+        11,
+        10
+      ],
+      "inward": [
+        -0.05121475197315839,
+        0.9986876634765887
+      ],
+      "approach": [
+        0.5500000000000007,
+        -71.1
+      ],
+      "heading": -0.051237167403418805,
+      "district": 4
+    },
+    {
+      "number": 7,
+      "title": "Star Chart Archive",
+      "type": "civic",
+      "street": "Outer Terrace",
+      "position": [
+        -36.04626686966435,
+        -76.2858159467628
+      ],
+      "footprint": [
+        11,
+        10
+      ],
+      "inward": [
+        0.3396444637775567,
+        0.9405538996916954
+      ],
+      "approach": [
+        -32.480000000000004,
+        -66.41
+      ],
+      "heading": 0.34653886443394183,
+      "district": 4
+    },
+    {
+      "number": 8,
+      "title": "Chimeglass Workshop",
+      "type": "work",
+      "street": "Outer Terrace",
+      "position": [
+        37.89615263508126,
+        -74.6110228151896
+      ],
+      "footprint": [
+        11,
+        10
+      ],
+      "inward": [
+        -0.39391929857916763,
+        0.9191450300180578
+      ],
+      "approach": [
+        33.76,
+        -64.96
+      ],
+      "heading": -0.40489178628508343,
+      "district": 2
+    },
+    {
+      "number": 9,
+      "title": "Chimekeeper’s House",
+      "type": "home",
+      "street": "Outer Terrace",
+      "position": [
+        82.72277323709358,
+        -18.968780190217696
+      ],
+      "footprint": [
+        10,
+        9
+      ],
+      "inward": [
+        -0.9682773237093576,
+        0.2498780190217697
+      ],
+      "approach": [
+        73.04,
+        -16.47
+      ],
+      "heading": -1.3182420510168371,
+      "district": 2
+    },
+    {
+      "number": 10,
+      "title": "Chime Gate Inn",
+      "type": "trade",
+      "street": "Chime Road",
+      "position": [
+        76.28447089008482,
+        -66.65391863740851
+      ],
+      "footprint": [
+        11,
+        10
+      ],
+      "inward": [
+        0.6541390099922897,
+        0.7563743488553186
+      ],
+      "approach": [
+        83.48,
+        -58.333800800000006
+      ],
+      "heading": 0.7130437473577506,
+      "district": 2
+    },
+    {
+      "number": 11,
+      "title": "Opal Traders’ Exchange",
+      "type": "trade",
+      "street": "Mirror Quays Road",
+      "position": [
+        76.06478272083747,
+        44.08250959608016
+      ],
+      "footprint": [
+        11,
+        10
+      ],
+      "inward": [
+        0.5632015708329572,
+        -0.826319545098196
+      ],
+      "approach": [
+        82.26,
+        34.9929946
+      ],
+      "heading": 2.5433374514524707,
+      "district": 2
+    },
+    {
+      "number": 12,
+      "title": "Prism Provisioner",
+      "type": "trade",
+      "street": "Outer Terrace",
+      "position": [
+        75.07513451622647,
+        56.99666959681944
+      ],
+      "footprint": [
+        11,
+        10
+      ],
+      "inward": [
+        -0.9070089677484316,
+        -0.421111306454629
+      ],
+      "approach": [
+        61.47,
+        50.68
+      ],
+      "heading": -2.0054665419441413,
+      "district": 2
+    },
+    {
+      "number": 13,
+      "title": "Mirror Quays Inn",
+      "type": "trade",
+      "street": "Quayside Walk",
+      "position": [
+        -104.23,
+        6.0
+      ],
+      "footprint": [
+        11,
+        10
+      ],
+      "inward": [
+        0.0,
+        1.0
+      ],
+      "approach": [
+        -104.23,
+        16.0
+      ],
+      "heading": 0.0,
+      "district": 3
+    },
+    {
+      "number": 14,
+      "title": "Canal Keeper’s House",
+      "type": "home",
+      "street": "Quayside Walk",
+      "position": [
+        -102.61,
+        36.5
+      ],
+      "footprint": [
+        10,
+        9
+      ],
+      "inward": [
+        -0.0,
+        -1.0
+      ],
+      "approach": [
+        -102.61,
+        16.0
+      ],
+      "heading": -3.141592653589793,
+      "district": 3
+    },
+    {
+      "number": 15,
+      "title": "Pearl Reed Shop",
+      "type": "trade",
+      "street": "Outer Terrace",
+      "position": [
+        -58.05481153386261,
+        -2.724301099276522
+      ],
+      "footprint": [
+        11,
+        10
+      ],
+      "inward": [
+        -0.996684615822608,
+        0.08136200945490678
+      ],
+      "approach": [
+        -68.52,
+        -1.870000000000001
+      ],
+      "heading": -1.4893442824890257,
+      "district": 3
+    },
+    {
+      "number": 16,
+      "title": "Bridgewright’s Store",
+      "type": "work",
+      "street": "Outer Terrace",
+      "position": [
+        -46.865536093851006,
+        34.7829742368682
+      ],
+      "footprint": [
+        11,
+        10
+      ],
+      "inward": [
+        -0.7489965624903806,
+        0.662573882203029
+      ],
+      "approach": [
+        -54.730000000000004,
+        41.74
+      ],
+      "heading": -0.8465463260467495,
+      "district": 3
+    },
+    {
+      "number": 17,
+      "title": "Opal Window House",
+      "type": "home",
+      "street": "Outer Terrace",
+      "position": [
+        34.07197055698816,
+        56.346335225373956
+      ],
+      "footprint": [
+        10,
+        9
+      ],
+      "inward": [
+        0.413802944301184,
+        0.9103664774626048
+      ],
+      "approach": [
+        38.21,
+        65.45
+      ],
+      "heading": 0.4266274931268761,
+      "district": 5
+    },
+    {
+      "number": 18,
+      "title": "Rose Quartz Cottage",
+      "type": "home",
+      "street": "Outer Terrace",
+      "position": [
+        51.58802944301184,
+        70.35366477462605
+      ],
+      "footprint": [
+        10,
+        9
+      ],
+      "inward": [
+        -0.413802944301184,
+        -0.9103664774626048
+      ],
+      "approach": [
+        47.45,
+        61.25
+      ],
+      "heading": -2.714965160462917,
+      "district": 5
+    },
+    {
+      "number": 19,
+      "title": "Glassleaf Cottage",
+      "type": "home",
+      "street": "Outer Terrace",
+      "position": [
+        9.2,
+        61.0
+      ],
+      "footprint": [
+        10,
+        9
+      ],
+      "inward": [
+        0.0,
+        1.0
+      ],
+      "approach": [
+        9.2,
+        71.0
+      ],
+      "heading": 0.0,
+      "district": 5
+    },
+    {
+      "number": 20,
+      "title": "Amethyst House",
+      "type": "home",
+      "street": "Outer Terrace",
+      "position": [
+        -33.657970363298794,
+        70.44818702200993
+      ],
+      "footprint": [
+        10,
+        9
+      ],
+      "inward": [
+        0.4257970363298796,
+        -0.9048187022009941
+      ],
+      "approach": [
+        -29.4,
+        61.4
+      ],
+      "heading": 2.701750070774057,
+      "district": 5
+    },
+    {
+      "number": 21,
+      "title": "Ribbonstone House",
+      "type": "home",
+      "street": "Inner Terrace",
+      "position": [
+        25.648529157249598,
+        37.2970583144992
+      ],
+      "footprint": [
+        10,
+        9
+      ],
+      "inward": [
+        -0.4472135954999579,
+        -0.8944271909999159
+      ],
+      "approach": [
+        21.4,
+        28.8
+      ],
+      "heading": -2.677945044588987,
+      "district": 5
+    },
+    {
+      "number": 22,
+      "title": "Quartz Baker’s House",
+      "type": "trade",
+      "street": "Outer Terrace",
+      "position": [
+        -22.209131118536263,
+        53.17940362688956
+      ],
+      "footprint": [
+        11,
+        10
+      ],
+      "inward": [
+        -0.4257970363298796,
+        0.9048187022009941
+      ],
+      "approach": [
+        -26.68,
+        62.68
+      ],
+      "heading": -0.4398425828157362,
+      "district": 5
+    },
+    {
+      "number": 23,
+      "title": "Amethyst Gate Store",
+      "type": "trade",
+      "street": "Amethyst Road",
+      "position": [
+        69.125779114382,
+        81.72442540723425
+      ],
+      "footprint": [
+        11,
+        10
+      ],
+      "inward": [
+        0.7092592259652732,
+        -0.704947764294023
+      ],
+      "approach": [
+        76.9276306,
+        73.97
+      ],
+      "heading": 2.3531458216852,
+      "district": 5
+    },
+    {
+      "number": 24,
+      "title": "Mirror Reed House",
+      "type": "home",
+      "street": "Outer Terrace",
+      "position": [
+        -54.03304035291577,
+        -31.60414579486072
+      ],
+      "footprint": [
+        10,
+        9
+      ],
+      "inward": [
+        -0.9166959647084234,
+        -0.39958542051392815
+      ],
+      "approach": [
+        -63.2,
+        -35.6
+      ],
+      "heading": -1.981860874184761,
+      "district": 3
+    }
+  ],
+  "roads": [
+    {
+      "name": "Outer Terrace",
+      "points": [
+        [
+          -70,
+          -20
+        ],
+        [
+          -53,
+          -59
+        ],
+        [
+          -17,
+          -72
+        ],
+        [
+          22,
+          -70
+        ],
+        [
+          50,
+          -58
+        ],
+        [
+          68,
+          -36
+        ],
+        [
+          76,
+          -5
+        ],
+        [
+          72,
+          28
+        ],
+        [
+          59,
+          56
+        ],
+        [
+          26,
+          71
+        ],
+        [
+          -9,
+          71
+        ],
+        [
+          -43,
+          55
+        ],
+        [
+          -66,
+          29
+        ],
+        [
+          -70,
+          -20
+        ]
+      ],
+      "width": 5
+    },
+    {
+      "name": "Inner Terrace",
+      "points": [
+        [
+          -36,
+          -9
+        ],
+        [
+          -30,
+          -27
+        ],
+        [
+          -8,
+          -37
+        ],
+        [
+          16,
+          -35
+        ],
+        [
+          34,
+          -21
+        ],
+        [
+          40,
+          3
+        ],
+        [
+          29,
+          25
+        ],
+        [
+          9,
+          35
+        ],
+        [
+          -14,
+          33
+        ],
+        [
+          -32,
+          21
+        ],
+        [
+          -36,
+          -9
+        ]
+      ],
+      "width": 4
+    },
+    {
+      "name": "Chime Road",
+      "points": [
+        [
+          91,
+          -64.83736
+        ],
+        [
+          75,
+          -51
+        ],
+        [
+          68,
+          -36
+        ]
+      ],
+      "width": 6
+    },
+    {
+      "name": "Mirror Quays Road",
+      "points": [
+        [
+          91,
+          40.94999
+        ],
+        [
+          72,
+          28
+        ]
+      ],
+      "width": 6
+    },
+    {
+      "name": "Amethyst Road",
+      "points": [
+        [
+          86.89666,
+          84
+        ],
+        [
+          70,
+          67
+        ],
+        [
+          59,
+          56
+        ]
+      ],
+      "width": 6
+    },
+    {
+      "name": "Northwest Ramp",
+      "points": [
+        [
+          -53,
+          -59
+        ],
+        [
+          -30,
+          -27
+        ]
+      ],
+      "width": 4.5
+    },
+    {
+      "name": "East Ramp",
+      "points": [
+        [
+          76,
+          -5
+        ],
+        [
+          40,
+          3
+        ]
+      ],
+      "width": 4.5
+    },
+    {
+      "name": "South Ramp",
+      "points": [
+        [
+          26,
+          71
+        ],
+        [
+          9,
+          35
+        ]
+      ],
+      "width": 4.5
+    },
+    {
+      "name": "Quayside Walk",
+      "points": [
+        [
+          -67.06122,
+          16
+        ],
+        [
+          -91,
+          16
+        ],
+        [
+          -118,
+          16
+        ]
+      ],
+      "width": 4
+    },
+    {
+      "name": "Canal Footbridge Approach",
+      "points": [
+        [
+          -102.61,
+          16
+        ],
+        [
+          -102.61,
+          19.5
+        ]
+      ],
+      "width": 2.6
+    }
+  ],
+  "courts": [
+    {
+      "title": "Prism Rotunda",
+      "position": [
+        0,
+        -1
+      ],
+      "radius": 21,
+      "entry": [
+        [
+          40,
+          3
+        ],
+        [
+          20.6,
+          3
+        ]
+      ],
+      "kind": "prism"
+    },
+    {
+      "title": "Chimegarden",
+      "position": [
+        43,
+        -39
+      ],
+      "radius": 8,
+      "entry": [
+        [
+          43,
+          -61
+        ],
+        [
+          43,
+          -39
+        ]
+      ],
+      "kind": "garden"
+    },
+    {
+      "title": "Canal Market",
+      "position": [
+        -88,
+        8
+      ],
+      "radius": 7,
+      "entry": [
+        [
+          -88,
+          16
+        ],
+        [
+          -88,
+          8
+        ]
+      ],
+      "kind": "market"
+    },
+    {
+      "title": "Observatory Court",
+      "position": [
+        -7,
+        -53
+      ],
+      "radius": 9,
+      "entry": [
+        [
+          -7,
+          -71.5
+        ],
+        [
+          -7,
+          -53
+        ]
+      ],
+      "kind": "observatory"
+    }
+  ],
+  "districts": [
+    "Prism Rotunda",
+    "Gemcutters’ Steps",
+    "Chimegarden",
+    "Mirror Quays",
+    "Observatory Ward",
+    "Opalhomes"
+  ],
+  "canal": {
+    "points": [
+      [
+        -134,
+        28
+      ],
+      [
+        -113,
+        27
+      ],
+      [
+        -94,
+        25
+      ],
+      [
+        -80,
+        24
+      ]
+    ],
+    "width": 7
+  },
+  "dock": {
+    "points": [
+      [
+        -118,
+        16
+      ],
+      [
+        -137,
+        16
+      ]
+    ],
+    "width": 4.2
+  },
+  "bridges": [
+    {
+      "name": "Canal Keeper’s Footbridge",
+      "points": [
+        [
+          -102.61,
+          19.5
+        ],
+        [
+          -102.61,
+          32
+        ]
+      ],
+      "width": 2.6
+    }
+  ],
+  "landmark": {
+    "name": "Aurora Prism",
+    "position": [
+      0,
+      -1
+    ],
+    "kind": "suspended crystal"
+  },
+  "road_ties": {
+    "Mirror Quays Road": [
+      91,
+      40.94999
+    ],
+    "Chime Road": [
+      91,
+      -64.83736
+    ],
+    "Amethyst Road": [
+      86.89666,
+      84
+    ]
+  },
+  "notes": [
+    "All three regional roads use the surveyed eastern tie points.",
+    "Keep the outer bench near 31.3 metres. Raise the inner terrace by about 2.2 metres and blend three walking ramps.",
+    "The drawing shows the approximate existing west shore near the dock. Resurvey water level and shoreline before excavating the proposed quay inlet.",
+    "Keep the suspended Aurora Prism clear of the public walking routes and use subtle changing light.",
+    "Keep existing resident and merchant identities and verify full foundations and approaches in Godot."
+  ]
+}

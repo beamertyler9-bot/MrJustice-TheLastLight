@@ -35,6 +35,7 @@ static func configure(material: ShaderMaterial) -> void:
 	material.set_shader_parameter("regional_map_origin", bounds.position)
 	material.set_shader_parameter("regional_map_extent", bounds.size)
 	material.set_shader_parameter("regional_surfaces", true)
+	load("res://scripts/road_surface.gd").configure(material)
 static func paint_mesh(source: Mesh, key: String, colors: Array, bark_surface: int = -1) -> ArrayMesh:
 	if not painted_meshes.has(key):
 		var result: ArrayMesh = source.duplicate()

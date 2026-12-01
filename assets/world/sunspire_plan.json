@@ -1,0 +1,849 @@
+{
+  "site": "sunspire",
+  "revision": 1,
+  "origin": [
+    6378,
+    1914
+  ],
+  "region": 12,
+  "units": "metres",
+  "plots": [
+    {
+      "number": 1,
+      "title": "Caravanserai",
+      "type": "trade",
+      "street": "Trade Spine",
+      "position": [
+        -75.07334815981451,
+        1.099552427940603
+      ],
+      "footprint": [
+        11,
+        10
+      ],
+      "inward": [
+        0.0470934604097457,
+        -0.9988904874843065
+      ],
+      "approach": [
+        -74.52,
+        -10.6374108
+      ],
+      "heading": 3.09448176851874,
+      "district": 3
+    },
+    {
+      "number": 2,
+      "title": "Packkeepers’ Stable",
+      "type": "work",
+      "street": "Windtower Walk",
+      "position": [
+        -51.77358149313215,
+        -52.08930248855358
+      ],
+      "footprint": [
+        11,
+        10
+      ],
+      "inward": [
+        0.5144957554275266,
+        0.8574929257125443
+      ],
+      "approach": [
+        -46.5,
+        -43.3
+      ],
+      "heading": 0.5404195002705842,
+      "district": 3
+    },
+    {
+      "number": 3,
+      "title": "Caravan Supply House",
+      "type": "trade",
+      "street": "Trade Spine",
+      "position": [
+        -46.43083130150326,
+        -20.351686984967372
+      ],
+      "footprint": [
+        11,
+        10
+      ],
+      "inward": [
+        -0.09950371902099892,
+        0.9950371902099892
+      ],
+      "approach": [
+        -47.6,
+        -8.66
+      ],
+      "heading": -0.09966865249116202,
+      "district": 3
+    },
+    {
+      "number": 4,
+      "title": "Spice Hall",
+      "type": "trade",
+      "street": "Trade Spine",
+      "position": [
+        -32.117566289192474,
+        -20.23375949465699
+      ],
+      "footprint": [
+        11,
+        10
+      ],
+      "inward": [
+        0.052558833122763673,
+        0.9986178293325098
+      ],
+      "approach": [
+        -31.5,
+        -8.5
+      ],
+      "heading": 0.05258306161094172,
+      "district": 0
+    },
+    {
+      "number": 5,
+      "title": "Tea & Flatbread House",
+      "type": "trade",
+      "street": "Sun Courts Loop",
+      "position": [
+        -51.82264339500472,
+        3.8173885283996225
+      ],
+      "footprint": [
+        11,
+        10
+      ],
+      "inward": [
+        -0.996815278536125,
+        -0.07974522228289
+      ],
+      "approach": [
+        -62.04,
+        3.0
+      ],
+      "heading": -1.6506263125071339,
+      "district": 0
+    },
+    {
+      "number": 6,
+      "title": "Ceramic Water-Jar Shop",
+      "type": "work",
+      "street": "Oasis Avenue",
+      "position": [
+        14.569945299023798,
+        20.287411459331572
+      ],
+      "footprint": [
+        11,
+        10
+      ],
+      "inward": [
+        -0.9972677544567089,
+        0.07387168551531177
+      ],
+      "approach": [
+        3.6,
+        21.1
+      ],
+      "heading": -1.4968572891369563,
+      "district": 0
+    },
+    {
+      "number": 7,
+      "title": "Sun Hall",
+      "type": "civic",
+      "street": "Windtower Walk",
+      "position": [
+        -18.120630479773727,
+        -42.25702295389064
+      ],
+      "footprint": [
+        11,
+        10
+      ],
+      "inward": [
+        -0.037011660509880265,
+        -0.9993148337667671
+      ],
+      "approach": [
+        -18.5,
+        -52.5
+      ],
+      "heading": -3.104572537715863,
+      "district": 5
+    },
+    {
+      "number": 8,
+      "title": "Windtower House",
+      "type": "civic",
+      "street": "Windtower Walk",
+      "position": [
+        12.166139113568553,
+        -61.95980847639121
+      ],
+      "footprint": [
+        11,
+        10
+      ],
+      "inward": [
+        -0.07669649888473704,
+        0.9970544855015815
+      ],
+      "approach": [
+        11.379999999999999,
+        -51.74
+      ],
+      "heading": -0.07677189126977804,
+      "district": 5
+    },
+    {
+      "number": 9,
+      "title": "Sandglass Map Room",
+      "type": "civic",
+      "street": "Windtower Walk",
+      "position": [
+        36.92599015662241,
+        -44.416039373510344
+      ],
+      "footprint": [
+        11,
+        10
+      ],
+      "inward": [
+        -0.24253562503633297,
+        -0.9701425001453319
+      ],
+      "approach": [
+        34.44,
+        -54.36
+      ],
+      "heading": -2.896613990462929,
+      "district": 2
+    },
+    {
+      "number": 10,
+      "title": "Old Sunspire Archive",
+      "type": "civic",
+      "street": "Windtower Walk",
+      "position": [
+        32.194009843377586,
+        -64.36396062648966
+      ],
+      "footprint": [
+        11,
+        10
+      ],
+      "inward": [
+        0.24253562503633297,
+        0.9701425001453319
+      ],
+      "approach": [
+        34.68,
+        -54.42
+      ],
+      "heading": 0.24497866312686414,
+      "district": 5
+    },
+    {
+      "number": 11,
+      "title": "Sandstone Workshop",
+      "type": "work",
+      "street": "Windtower Walk",
+      "position": [
+        52.85468417294496,
+        -43.9422805764832
+      ],
+      "footprint": [
+        11,
+        10
+      ],
+      "inward": [
+        0.2873478855663454,
+        -0.9578262852211514
+      ],
+      "approach": [
+        55.8,
+        -53.76
+      ],
+      "heading": 2.8501358591119264,
+      "district": 2
+    },
+    {
+      "number": 12,
+      "title": "East Gate Hostel",
+      "type": "trade",
+      "street": "Trade Spine",
+      "position": [
+        28.484323749302156,
+        -31.547028752093535
+      ],
+      "footprint": [
+        11,
+        10
+      ],
+      "inward": [
+        0.31622776601683794,
+        0.9486832980505138
+      ],
+      "approach": [
+        32.2,
+        -20.4
+      ],
+      "heading": 0.3217505543966422,
+      "district": 0
+    },
+    {
+      "number": 13,
+      "title": "Irrigation House",
+      "type": "work",
+      "street": "Garden Walk",
+      "position": [
+        14.147572960029029,
+        -2.5339395015373456
+      ],
+      "footprint": [
+        11,
+        10
+      ],
+      "inward": [
+        0.9992611746313143,
+        0.03843312210120439
+      ],
+      "approach": [
+        24.39,
+        -2.1400000000000006
+      ],
+      "heading": 1.5323537367737086,
+      "district": 0
+    },
+    {
+      "number": 14,
+      "title": "Palm Nursery",
+      "type": "work",
+      "street": "Garden Walk",
+      "position": [
+        47.932611471600374,
+        47.237356604995284
+      ],
+      "footprint": [
+        11,
+        10
+      ],
+      "inward": [
+        0.07974522228289,
+        -0.996815278536125
+      ],
+      "approach": [
+        48.75,
+        37.02
+      ],
+      "heading": 3.061762667877556,
+      "district": 1
+    },
+    {
+      "number": 15,
+      "title": "Perfumer’s House",
+      "type": "trade",
+      "street": "Garden Walk",
+      "position": [
+        75.0297732366216,
+        33.30607169537321
+      ],
+      "footprint": [
+        11,
+        10
+      ],
+      "inward": [
+        -0.8858315352801553,
+        -0.46400699467055756
+      ],
+      "approach": [
+        65.95,
+        28.549999999999997
+      ],
+      "heading": -2.0533096218173736,
+      "district": 1
+    },
+    {
+      "number": 16,
+      "title": "Dye Courtyard House",
+      "type": "home",
+      "street": "Garden Walk",
+      "position": [
+        80.90118444666042,
+        -3.1545184870919316
+      ],
+      "footprint": [
+        10,
+        9
+      ],
+      "inward": [
+        -0.9990958406831207,
+        0.042514716624813646
+      ],
+      "approach": [
+        71.16,
+        -2.7399999999999984
+      ],
+      "heading": -1.5282687921751124,
+      "district": 1
+    },
+    {
+      "number": 17,
+      "title": "Copperworker’s House",
+      "type": "work",
+      "street": "Sun Courts Loop",
+      "position": [
+        -68.22400380501777,
+        31.741334601672587
+      ],
+      "footprint": [
+        11,
+        10
+      ],
+      "inward": [
+        0.9486832980505139,
+        -0.31622776601683794
+      ],
+      "approach": [
+        -58.5,
+        28.5
+      ],
+      "heading": 1.8925468811915387,
+      "district": 4
+    },
+    {
+      "number": 18,
+      "title": "Date Grower’s House",
+      "type": "home",
+      "street": "Sun Courts Loop",
+      "position": [
+        -47.497354648979126,
+        56.94537063571348
+      ],
+      "footprint": [
+        10,
+        9
+      ],
+      "inward": [
+        0.49613893835683387,
+        -0.8682431421244593
+      ],
+      "approach": [
+        -42.66,
+        48.480000000000004
+      ],
+      "heading": 2.62244653934327,
+      "district": 4
+    },
+    {
+      "number": 19,
+      "title": "Courtyard Weaver’s House",
+      "type": "home",
+      "street": "Sun Courts Loop",
+      "position": [
+        -19.797276476085443,
+        62.58995876306012
+      ],
+      "footprint": [
+        10,
+        9
+      ],
+      "inward": [
+        -0.09053574604251853,
+        -0.9958932064677039
+      ],
+      "approach": [
+        -20.68,
+        52.88
+      ],
+      "heading": -3.050932766389048,
+      "district": 4
+    },
+    {
+      "number": 20,
+      "title": "Blue Door House",
+      "type": "home",
+      "street": "Sun Courts Loop",
+      "position": [
+        15.250000000000002,
+        62.0
+      ],
+      "footprint": [
+        10,
+        9
+      ],
+      "inward": [
+        -0.6000000000000001,
+        -0.8
+      ],
+      "approach": [
+        1.0,
+        43.0
+      ],
+      "heading": -2.498091544796509,
+      "district": 4
+    },
+    {
+      "number": 21,
+      "title": "Sun Well House",
+      "type": "civic",
+      "street": "Oasis Avenue",
+      "position": [
+        24.045570290438988,
+        50.155094597764595
+      ],
+      "footprint": [
+        11,
+        10
+      ],
+      "inward": [
+        -0.9999900152862625,
+        0.004468705380810479
+      ],
+      "approach": [
+        5.04576,
+        50.239999999999995
+      ],
+      "heading": -1.566327606541112,
+      "district": 5
+    },
+    {
+      "number": 22,
+      "title": "Potters’ Courtyard Home",
+      "type": "home",
+      "street": "Oasis Avenue",
+      "position": [
+        -5.411235160505757,
+        59.886921406498516
+      ],
+      "footprint": [
+        10,
+        9
+      ],
+      "inward": [
+        0.9999900152862625,
+        -0.004468705380810479
+      ],
+      "approach": [
+        5.08866,
+        59.84
+      ],
+      "heading": 1.575265047048681,
+      "district": 4
+    },
+    {
+      "number": 23,
+      "title": "Spice Porter’s Home",
+      "type": "home",
+      "street": "Windtower Walk",
+      "position": [
+        -36.48366638458162,
+        -37.93944397430269
+      ],
+      "footprint": [
+        10,
+        9
+      ],
+      "inward": [
+        -0.5144957554275266,
+        -0.8574929257125443
+      ],
+      "approach": [
+        -41.5,
+        -46.3
+      ],
+      "heading": -2.601173153319209,
+      "district": 3
+    },
+    {
+      "number": 24,
+      "title": "Dune Scout’s Home",
+      "type": "home",
+      "street": "Garden Walk",
+      "position": [
+        80.32118444666042,
+        -16.78451848709193
+      ],
+      "footprint": [
+        10,
+        9
+      ],
+      "inward": [
+        -0.9990958406831207,
+        0.042514716624813646
+      ],
+      "approach": [
+        70.58,
+        -16.369999999999997
+      ],
+      "heading": -1.5282687921751124,
+      "district": 2
+    }
+  ],
+  "roads": [
+    {
+      "name": "Trade Spine",
+      "points": [
+        [
+          -87,
+          -11.22579
+        ],
+        [
+          -61,
+          -10
+        ],
+        [
+          -41,
+          -8
+        ],
+        [
+          -22,
+          -9
+        ],
+        [
+          2,
+          -12
+        ],
+        [
+          25,
+          -18
+        ],
+        [
+          49,
+          -26
+        ],
+        [
+          70,
+          -30
+        ],
+        [
+          88,
+          -29.54284
+        ]
+      ],
+      "width": 7.5
+    },
+    {
+      "name": "Windtower Walk",
+      "points": [
+        [
+          -61,
+          -10
+        ],
+        [
+          -57,
+          -37
+        ],
+        [
+          -32,
+          -52
+        ],
+        [
+          -5,
+          -53
+        ],
+        [
+          21,
+          -51
+        ],
+        [
+          45,
+          -57
+        ],
+        [
+          65,
+          -51
+        ],
+        [
+          70,
+          -30
+        ]
+      ],
+      "width": 4.5
+    },
+    {
+      "name": "Oasis Avenue",
+      "points": [
+        [
+          2,
+          -12
+        ],
+        [
+          3,
+          13
+        ],
+        [
+          5,
+          40
+        ],
+        [
+          5.143,
+          72
+        ]
+      ],
+      "width": 6
+    },
+    {
+      "name": "Sun Courts Loop",
+      "points": [
+        [
+          -61,
+          -10
+        ],
+        [
+          -63,
+          15
+        ],
+        [
+          -54,
+          42
+        ],
+        [
+          -33,
+          54
+        ],
+        [
+          -11,
+          52
+        ],
+        [
+          5,
+          40
+        ]
+      ],
+      "width": 4.5
+    },
+    {
+      "name": "Garden Walk",
+      "points": [
+        [
+          25,
+          -18
+        ],
+        [
+          24,
+          8
+        ],
+        [
+          36,
+          36
+        ],
+        [
+          61,
+          38
+        ],
+        [
+          72,
+          17
+        ],
+        [
+          70,
+          -30
+        ]
+      ],
+      "width": 4.5
+    }
+  ],
+  "courts": [
+    {
+      "title": "Shaded Bazaar",
+      "position": [
+        -27,
+        15
+      ],
+      "radius": 15,
+      "entry": [
+        [
+          -27,
+          -8.74
+        ],
+        [
+          -27,
+          15
+        ]
+      ],
+      "kind": "market"
+    },
+    {
+      "title": "Oasis Gardens",
+      "position": [
+        47,
+        10
+      ],
+      "radius": 14,
+      "entry": [
+        [
+          47,
+          -25.33
+        ],
+        [
+          47,
+          10
+        ]
+      ],
+      "kind": "water"
+    },
+    {
+      "title": "Caravan Court",
+      "position": [
+        -68,
+        -29
+      ],
+      "radius": 6.5,
+      "entry": [
+        [
+          -58.25,
+          -28
+        ],
+        [
+          -68,
+          -29
+        ]
+      ],
+      "kind": "yard"
+    },
+    {
+      "title": "Windtower Court",
+      "position": [
+        9,
+        -35
+      ],
+      "radius": 7,
+      "entry": [
+        [
+          8,
+          -52
+        ],
+        [
+          9,
+          -35
+        ]
+      ],
+      "kind": "civic"
+    }
+  ],
+  "road_ties": {
+    "Sunspire Trade Road": [
+      -87,
+      -11.22579
+    ],
+    "Caravan Road": [
+      88,
+      -29.54284
+    ],
+    "Oasis Road": [
+      5.143,
+      72
+    ]
+  },
+  "notes": [
+    "Preserve Sunspire Trade Road toward Ironbell, Caravan Road toward Saffron Cross and Oasis Road toward Oasis Rest.",
+    "The surveyed central bench is near 27.2 m. Seat outer plots on stepped plinths and grade their approaches.",
+    "The city oasis is proposed new local water. Protect existing quest and merchant identities."
+  ]
+}

@@ -5,6 +5,8 @@ const L = preload("res://scripts/mosswake_layouts.gd")
 const B = preload("res://scripts/build.gd")
 const Places = preload("res://scripts/locations.gd")
 const Enemy = preload("res://scripts/enemy.gd")
+const Furniture = preload("res://scripts/building_interiors.gd")
+const Details = preload("res://scripts/household_details.gd")
 const Items = preload("res://scripts/item_models.gd")
 var world
 var game
@@ -131,10 +133,23 @@ func _redoubt_art() -> void:
 		B.box(live, Vector3(x, 2, -28), Vector3(14, 4, 0.65), B.world_surface("stone", "#797c6c"), true)
 	for x in [-12.0, 12.0]:
 		B.cyl(live, Vector3(x, 2.8, -18), 0.7, 5.6, B.world_surface("stone", "#a4a08a"), true)
-	var table = B.box(live, Vector3(0, 1.0, -20), Vector3(6, 0.25, 3.2), wood, true); table.name = "GarrisonMapTable"
+	var table := Node3D.new()
+	table.name = "GarrisonMapTable"
+	table.position = Vector3(4.9, 0, -20)
+	live.add_child(table)
+	B.box(table, Vector3(0, 1.0, 0), Vector3(6, 0.25, 3.2), wood, true)
 	for x in [-2.5, 2.5]:
-		for z in [-21.2, -18.8]: B.box(live, Vector3(x, 0.45, z), Vector3(0.18, 0.9, 0.18), wood)
-	B.box(live, Vector3(0, 1.16, -20), Vector3(3.5, 0.03, 1.9), B.mat("#c3bb91"))
+		for z in [-21.2, -18.8]: B.box(table, Vector3(x, 0.45, z + 20), Vector3(0.18, 0.9, 0.18), wood, true)
+	B.box(table, Vector3(0, 1.14, 0), Vector3(3.5, 0.03, 1.9), B.mat("#c3bb91"))
+	Furniture.prop(table, "qprop_chair_1", Vector3(0, 0, 2.5), Vector3(0.64, 0.92, 0.65), PI, true)
+	Details.place(table, "kaykit_map_rolled", Vector3(2.14, 1.13, -0.32), Vector3(0.86, 0.16, 0.31))
+	Details.place(table, "kaykit_lantern", Vector3(-2.3, 1.13, -0.56), Vector3(0.41, 0.5, 0.41))
+	for x in [-7.0, 7.0]:
+		for z in [-34.0, -41.0, -48.0]:
+			var locker := Vector3(x, 0, z + 2.46)
+			Furniture.prop(live, "qprop_chest_wood", locker, Vector3(1.12, 0.55, 0.65), 0, true)
+			B.box(live, Vector3(x, 0.73, z + 0.6), Vector3(1.75, 0.075, 1.27), B.world_surface("cloth", "#9e8b67"))
+
 	for x in [-12.0, 12.0]:
 		Places.bench(live, Vector3(x, 0, -16), PI * 0.5)
 		B.box(live, Vector3(x, 3, -25), Vector3(1.5, 3.4, 0.07), B.world_surface("cloth", "#7f7057"))

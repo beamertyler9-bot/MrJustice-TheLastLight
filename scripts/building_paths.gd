@@ -35,6 +35,13 @@ static func frame(node: Node3D) -> Transform3D:
 static func streets(world, site: Dictionary) -> Array:
 	if str(site.get("id", "")) == "alderhaven" and world.get("atlas") != null:
 		return preload("res://scripts/alderhaven_masterplan.gd").roads(site.pos)
+	if world.get("atlas") != null:
+		var plan = load("res://scripts/fixed_world.gd").TERRAIN_PLANS.get(site.get("id", ""), [])
+		if not plan.is_empty():
+			var lanes: Array = []
+			for road in plan[0].streets():
+				lanes.append([site.pos + road.a, site.pos + road.b])
+			return lanes
 	var result: Array = []
 	var at: Vector2 = site.pos; var reach: float = site.get("clearance", 70.0)
 
@@ -334,12 +341,13 @@ static func _ribbon(world, points: PackedVector2Array, _start: Vector3, inverse:
 							var face: Array[Vector3] = []; var edge: Array[Vector2] = []
 							for p in [piece[0], piece[i], piece[i + 1]]:
 								var ground: float = world.surface_height_at(p.x, p.y) + 0.018
-								var y = ground
+								var width_fraction := _ribbon_width(p, polygon)
+								var y := ground
 								face.append(inverse * Vector3(p.x, y, p.y))
 								var from_start = absf(start_edge.cross(p - left[segment]))
 								var to_end = absf(end_edge.cross(p - left[segment + 1]))
 								var distance = traveled + length * from_start / maxf(1.0e-06, from_start + to_end)
-								edge.append(Vector2(_ribbon_width(p, polygon), clampf(minf(distance, total_length - distance), 0.0, 1.0)))
+								edge.append(Vector2(width_fraction, clampf(minf(distance, total_length - distance), 0.0, 1.0)))
 							var normal = (face[1] - face[0]).cross(face[2] - face[0]).normalized()
 							if normal.y < 0: normal = -normal
 							if (face[1] - face[0]).cross(face[2] - face[0]).y > 0: face.reverse(); edge.reverse()

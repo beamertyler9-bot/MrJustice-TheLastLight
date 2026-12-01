@@ -11,7 +11,7 @@ const INVENTORY_IDS: Array = ["mossbloom", "oak_resin", "cocoa_pod", "sugar_crys
 
 var seed_value: int = 64127
 var world_id: String = ""
-var terrain_revision: int = 35
+var terrain_revision: int = 36
 var geography_revision: int = 1
 
 

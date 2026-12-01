@@ -29,14 +29,14 @@ func run():
   expect(house.get_meta("building_title") == plot.title, "title %d" % plot.index)
   expect(house.has_node("GroundedFoundation"), "foundation %d" % plot.index)
   expect(house.has_node("BuildingApproach"), "approach %d" % plot.index)
-  var entry = house.get_node("BuildingEntry"); var exit = house.get_node("BuildingExit")
+  var entry = house.get_node("BuildingEntry")
   game.teleport_player(entry.global_position, "Entry QA", false, true); game.interact_with(entry); await settle(1)
-  expect(game.player.global_position.distance_to(house.to_global(entry.get_meta("destination_local"))) < 0.6, "enter %d" % plot.index)
+  expect(world.interior_at(game.player.global_position) == "settlement_room", "enter %d" % plot.index)
   if not plot.shop.is_empty():
    var keepers = world.residents.filter(func (n): return is_instance_valid(n) and n.get_meta("shop_owner_id", "") == house.get_meta("plot_id"))
    expect(keepers.size() == 1, "one specialist %d" % plot.index)
    if not keepers.is_empty(): expect(keepers[0].get_meta("shop") == plot.shop, "stock %d" % plot.index)
-  game.interact_with(exit); await settle(1)
+  game.interact_with(world.settlement_room.level.get_node("ReturnToStreet") if world.settlement_room != null and world.settlement_room.level != null else null); await settle(1)
   expect(game.player.global_position.distance_to(entry.global_position) < 0.6, "exit %d" % plot.index)
  var ids = ["merchant", "smith", "resident", "gardener", "mason", "baker", "weaver", "porter"]
  for id in ids:
@@ -80,14 +80,14 @@ func run():
  expect(not society.live.has("brindlewick:0"), "horizontal district unload")
 
  var old_bench = game.state.workbench_placed; var old_pos: Vector3 = game.state.workbench_position
- game.state.workbench_placed = true; game.state.workbench_position = Vector3(42, world.height_at(42, -49), -49)
- game.teleport_player(Vector3(10, world.height_at(10, 25) + 0.3, 25), "Occupied inn QA", false); await settle(3)
+ game.state.workbench_placed = true; game.state.workbench_position = Vector3(site.pos.x + (42), world.height_at(site.pos.x + (42), site.pos.y + (-49)), site.pos.y + (-49))
+ game.teleport_player(Vector3(site.pos.x + 10, world.height_at(site.pos.x + 10, site.pos.y + 25) + 0.3, site.pos.y + 25), "Occupied inn QA", false); await settle(3)
  expect(society.live["brindlewick:0"].get_node_or_null("Building_3") == null, "saved bench protects inn footprint")
  var inn_proxy = society.proxy_live.get("brindlewick_home_3")
  expect(inn_proxy == null or not inn_proxy.visible, "saved bench protects distant inn footprint")
  game.teleport_player(away, "Unload occupied QA", false); await settle(3)
- game.state.workbench_position = Vector3(49, world.height_at(49, 15), 15)
- game.teleport_player(Vector3(10, world.height_at(10, 25) + 0.3, 25), "Displaced smith QA", false); await settle(3)
+ game.state.workbench_position = Vector3(site.pos.x + (49), world.height_at(site.pos.x + (49), site.pos.y + (15)), site.pos.y + (15))
+ game.teleport_player(Vector3(site.pos.x + 10, world.height_at(site.pos.x + 10, site.pos.y + 25) + 0.3, site.pos.y + 25), "Displaced smith QA", false); await settle(3)
  var displaced = world.residents.filter(func (n): return is_instance_valid(n) and n.get_meta("id", "") == "brindlewick_smith")
  expect(displaced.size() == 1, "displaced smith remains available")
  if not displaced.is_empty():
@@ -100,12 +100,12 @@ func run():
   expect(game.mode == "dialogue" and load("res://scripts/merchants.gd").kind(game.shop_id) == "blacksmith", "displaced smith trade interaction")
   game.set_mode("play")
  game.teleport_player(away, "Unload smith QA", false); await settle(3)
- game.state.workbench_position = Vector3(58, world.height_at(58, 18), 18)
- game.teleport_player(Vector3(10, world.height_at(10, 25) + 0.3, 25), "Occupied yard QA", false); await settle(3)
+ game.state.workbench_position = Vector3(site.pos.x + (58), world.height_at(site.pos.x + (58), site.pos.y + (18)), site.pos.y + (18))
+ game.teleport_player(Vector3(site.pos.x + 10, world.height_at(site.pos.x + 10, site.pos.y + 25) + 0.3, site.pos.y + 25), "Occupied yard QA", false); await settle(3)
  expect(not society.get_node("BrindlewickBlueprintInfrastructure").has_node("BlacksmithYard"), "saved bench protects forge yard")
  game.teleport_player(away, "Restore QA", false); await settle(3)
  game.state.workbench_placed = old_bench; game.state.workbench_position = old_pos
- game.teleport_player(Vector3(10, world.height_at(10, 25) + 0.3, 25), "Final return QA", false); await settle(3)
+ game.teleport_player(Vector3(site.pos.x + 10, world.height_at(site.pos.x + 10, site.pos.y + 25) + 0.3, site.pos.y + 25), "Final return QA", false); await settle(3)
  expect(society.get_node("BrindlewickBlueprintInfrastructure").has_node("BlacksmithYard"), "unoccupied yard restored")
  expect(society.live["brindlewick:0"].get_node_or_null("Building_3") != null, "unoccupied inn restored")
  if failures.is_empty(): print("BRINDLEWICK_RUNTIME_PASS portals=12 quest_givers=8 lod_houses=12"); quit(0)

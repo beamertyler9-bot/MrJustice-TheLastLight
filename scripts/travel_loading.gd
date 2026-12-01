@@ -24,7 +24,7 @@ func _valid() -> bool:
 	return live and is_instance_valid(game) and is_instance_valid(world) and game.world == world and is_instance_valid(game.player)
 
 func _work_left() -> bool:
-	return not world.pending.is_empty() or not world.stream_job.is_empty() or not world.settlement_jobs.is_empty() or (world.society != null and (not world.society.jobs.is_empty() or not world.society.proxy_jobs.is_empty())) or (is_instance_valid(world.scrappers) and not world.scrappers.jobs.is_empty())
+	return not world.arrival_ground_ready() or not world.settlement_jobs.is_empty() or (world.society != null and not world.society.jobs.is_empty()) or (is_instance_valid(world.scrappers) and not world.scrappers.jobs.is_empty())
 
 func _prepare(destination: Vector3) -> void:
 	graphics.position_at(destination)
@@ -38,13 +38,12 @@ func _prepare(destination: Vector3) -> void:
 		var deadline = Time.get_ticks_usec() + 4000
 		if not world.settlement_jobs.is_empty(): Locations.step_settlement(world)
 		elif world.society != null and not world.society.jobs.is_empty(): world.society.step()
-		elif world.society != null and not world.society.proxy_jobs.is_empty(): world.society.step_proxy()
 		elif is_instance_valid(world.scrappers) and not world.scrappers.jobs.is_empty(): world.scrappers.step()
-		while Time.get_ticks_usec() < deadline and (not world.pending.is_empty() or not world.stream_job.is_empty()): world.stream_step()
+		while Time.get_ticks_usec() < deadline and not world.arrival_ground_ready(): world.stream_step(true)
 
 
 
-		if world.pending.is_empty() and world.stream_job.is_empty() and is_instance_valid(world.scrappers): world.scrappers.stream_at(destination, false)
+		if world.arrival_ground_ready() and is_instance_valid(world.scrappers): world.scrappers.stream_at(destination, false)
 		slices += 1
 		game.loading_text = "Preparing " + title + " · " + ("buildings" if not world.settlement_jobs.is_empty() or (world.society != null and not world.society.jobs.is_empty()) else "nearby scenery")
 		if slices % 32 == 0: await graphics.draw_frame()
@@ -53,7 +52,7 @@ func _prepare(destination: Vector3) -> void:
 		if not _valid(): return
 
 
-	world.stream_at(destination, true)
+	world.stream_at(destination, true, true)
 	await get_tree().physics_frame
 
 func _run() -> void:
@@ -63,7 +62,7 @@ func _run() -> void:
 	if DisplayServer.get_name() != "headless": await RenderingServer.frame_post_draw
 	if not _valid(): return
 	graphics = preload("res://scripts/render_loading.gd").new(); add_child(graphics)
-	graphics.begin(game.get_viewport(), point, 14000 if world.atlas != null else 220)
+	graphics.begin(game.get_viewport(), point, world.ATLAS_VIEW_DISTANCE if world.atlas != null else 220)
 	await get_tree().process_frame
 	if not _valid(): return
 	await _prepare(point)

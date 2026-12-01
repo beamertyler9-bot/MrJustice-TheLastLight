@@ -1,0 +1,929 @@
+{
+  "status": "approved",
+  "revision": 2,
+  "site": "ironbell",
+  "origin": [
+    2658,
+    834
+  ],
+  "region": 11,
+  "units": "metres",
+  "plots": [
+    {
+      "number": 1,
+      "title": "Roadward Inn",
+      "type": "trade",
+      "street": "Trade Road",
+      "position": [
+        -44.86336974391175,
+        -65.99450573391445
+      ],
+      "footprint": [
+        11,
+        10
+      ],
+      "inward": [
+        -0.6757246285173463,
+        0.7371541402007414
+      ],
+      "approach": [
+        -58.04,
+        -51.62
+      ],
+      "heading": -0.7419472680059175
+    },
+    {
+      "number": 2,
+      "title": "North Watch",
+      "type": "civic",
+      "street": "North Approach",
+      "position": [
+        -34.500013500042996,
+        -75.750043
+      ],
+      "footprint": [
+        11,
+        10
+      ],
+      "inward": [
+        -0.9999999999980002,
+        2.0000000001571326e-06
+      ],
+      "approach": [
+        -56.0000135,
+        -75.75
+      ],
+      "heading": -1.5707943267948965
+    },
+    {
+      "number": 3,
+      "title": "Travel Tack Shop",
+      "type": "trade",
+      "street": "Trade Road",
+      "position": [
+        -60.93347447133519,
+        -35.591740587948
+      ],
+      "footprint": [
+        11,
+        10
+      ],
+      "inward": [
+        0.9333456062030596,
+        -0.3589790793088691
+      ],
+      "approach": [
+        -50.2,
+        -39.72
+      ],
+      "heading": 1.9379701606131159
+    },
+    {
+      "number": 4,
+      "title": "Dori’s Stone Yard",
+      "type": "work",
+      "street": "Trade Road",
+      "position": [
+        -51.35,
+        -19.3
+      ],
+      "footprint": [
+        11,
+        10
+      ],
+      "inward": [
+        0.8,
+        -0.6
+      ],
+      "approach": [
+        -42.15,
+        -26.2
+      ],
+      "heading": 2.214297435588181
+    },
+    {
+      "number": 5,
+      "title": "Wagon Repair",
+      "type": "work",
+      "street": "Trade Road",
+      "position": [
+        -37.36,
+        -38.98
+      ],
+      "footprint": [
+        11,
+        10
+      ],
+      "inward": [
+        -0.8,
+        0.6
+      ],
+      "approach": [
+        -46.56,
+        -32.08
+      ],
+      "heading": -0.9272952180016123
+    },
+    {
+      "number": 6,
+      "title": "Ilyra’s Loomhouse",
+      "type": "work",
+      "street": "Trade Road",
+      "position": [
+        -26.283334082206384,
+        -28.72541507531143
+      ],
+      "footprint": [
+        11,
+        10
+      ],
+      "inward": [
+        -0.4257970363298796,
+        0.9048187022009941
+      ],
+      "approach": [
+        -31.18,
+        -18.32
+      ],
+      "heading": -0.4398425828157362
+    },
+    {
+      "number": 7,
+      "title": "Mara’s Provisions",
+      "type": "trade",
+      "street": "Trade Road",
+      "position": [
+        -22.20410079474364,
+        0.9714509272009106
+      ],
+      "footprint": [
+        11,
+        10
+      ],
+      "inward": [
+        0.6507913734559685,
+        -0.7592566023652966
+      ],
+      "approach": [
+        -14.719999999999999,
+        -7.76
+      ],
+      "heading": 2.432966381462123
+    },
+    {
+      "number": 8,
+      "title": "Pella’s Bakery",
+      "type": "trade",
+      "street": "Trade Road",
+      "position": [
+        6.976619309193636,
+        -9.129857927580911
+      ],
+      "footprint": [
+        11,
+        10
+      ],
+      "inward": [
+        -0.31622776601683794,
+        0.9486832980505139
+      ],
+      "approach": [
+        3.34,
+        1.7800000000000002
+      ],
+      "heading": -0.3217505543966422
+    },
+    {
+      "number": 9,
+      "title": "Toolmaker’s Shop",
+      "type": "work",
+      "street": "Trade Road",
+      "position": [
+        47.6461981455669,
+        -11.194546932509436
+      ],
+      "footprint": [
+        11,
+        10
+      ],
+      "inward": [
+        0.13511320473331348,
+        0.9908301680442988
+      ],
+      "approach": [
+        49.2,
+        0.20000000000000018
+      ],
+      "heading": 0.13552771398550073
+    },
+    {
+      "number": 10,
+      "title": "East Gate Office",
+      "type": "civic",
+      "street": "Trade Road",
+      "position": [
+        70.04467111850246,
+        13.136670304961847
+      ],
+      "footprint": [
+        11,
+        10
+      ],
+      "inward": [
+        0.19611555491282914,
+        -0.9805807917358127
+      ],
+      "approach": [
+        72.3,
+        1.8599912
+      ],
+      "heading": 2.944197685455959
+    },
+    {
+      "number": 11,
+      "title": "Oren’s Bell Hall",
+      "type": "civic",
+      "street": "Bell Lane",
+      "position": [
+        17.06393935387457,
+        -40.07212129225086
+      ],
+      "footprint": [
+        11,
+        10
+      ],
+      "inward": [
+        -0.4472135954999579,
+        -0.8944271909999159
+      ],
+      "approach": [
+        12.48,
+        -49.24
+      ],
+      "heading": -2.677945044588987
+    },
+    {
+      "number": 12,
+      "title": "City Records",
+      "type": "civic",
+      "street": "Bell Lane",
+      "position": [
+        7.416060646125431,
+        -58.16787870774914
+      ],
+      "footprint": [
+        11,
+        10
+      ],
+      "inward": [
+        0.4472135954999579,
+        0.8944271909999159
+      ],
+      "approach": [
+        12.0,
+        -49.0
+      ],
+      "heading": 0.4636476090008061
+    },
+    {
+      "number": 13,
+      "title": "Stonemasons’ Lodge",
+      "type": "work",
+      "street": "Bell Lane",
+      "position": [
+        24.63648137526897,
+        -29.18074040086071
+      ],
+      "footprint": [
+        11,
+        10
+      ],
+      "inward": [
+        0.2982749931359468,
+        -0.9544799780350297
+      ],
+      "approach": [
+        30.08,
+        -46.6
+      ],
+      "heading": 2.838707785214822
+    },
+    {
+      "number": 14,
+      "title": "Quarry Supply",
+      "type": "trade",
+      "street": "Bell Lane",
+      "position": [
+        31.217318679643455,
+        -56.98341977485906
+      ],
+      "footprint": [
+        11,
+        10
+      ],
+      "inward": [
+        -0.2982749931359468,
+        0.9544799780350297
+      ],
+      "approach": [
+        28.16,
+        -47.2
+      ],
+      "heading": -0.3028848683749714
+    },
+    {
+      "number": 15,
+      "title": "West Lane Cottage",
+      "type": "home",
+      "street": "Willow Walk",
+      "position": [
+        -36.22392684473961,
+        -4.545421293063456
+      ],
+      "footprint": [
+        10,
+        9
+      ],
+      "inward": [
+        -0.9103664774626048,
+        -0.413802944301184
+      ],
+      "approach": [
+        -45.1,
+        -8.58
+      ],
+      "heading": -1.9974238199217726
+    },
+    {
+      "number": 16,
+      "title": "Kitchen House",
+      "type": "home",
+      "street": "Willow Walk",
+      "position": [
+        -55.40644725706789,
+        13.565394706473061
+      ],
+      "footprint": [
+        10,
+        9
+      ],
+      "inward": [
+        0.9647638212377323,
+        -0.2631174057921088
+      ],
+      "approach": [
+        -46.0,
+        11.0
+      ],
+      "heading": 1.837048375945822
+    },
+    {
+      "number": 17,
+      "title": "Sable’s Apothecary",
+      "type": "trade",
+      "street": "Willow Walk",
+      "position": [
+        -68.12123120130181,
+        10.651244873082312
+      ],
+      "footprint": [
+        11,
+        10
+      ],
+      "inward": [
+        0.9647638212377323,
+        -0.2631174057921088
+      ],
+      "approach": [
+        -47.62,
+        5.06
+      ],
+      "heading": 1.837048375945822
+    },
+    {
+      "number": 18,
+      "title": "Reed Family Home",
+      "type": "home",
+      "street": "Willow Walk",
+      "position": [
+        -43.49429111656884,
+        35.294291116568836
+      ],
+      "footprint": [
+        10,
+        9
+      ],
+      "inward": [
+        0.7071067811865475,
+        -0.7071067811865475
+      ],
+      "approach": [
+        -36.6,
+        28.4
+      ],
+      "heading": 2.356194490192345
+    },
+    {
+      "number": 19,
+      "title": "Meadow Cottages",
+      "type": "home",
+      "street": "Willow Walk",
+      "position": [
+        -13.835277655895753,
+        31.24111062358302
+      ],
+      "footprint": [
+        10,
+        9
+      ],
+      "inward": [
+        -0.24253562503633297,
+        0.9701425001453319
+      ],
+      "approach": [
+        -16.2,
+        40.7
+      ],
+      "heading": -0.24497866312686414
+    },
+    {
+      "number": 20,
+      "title": "Caravan Stables",
+      "type": "work",
+      "street": "Windmill Approach",
+      "position": [
+        6.9992797583853275,
+        50.91897507550459
+      ],
+      "footprint": [
+        11,
+        10
+      ],
+      "inward": [
+        -0.9544799780350297,
+        0.2982749931359468
+      ],
+      "approach": [
+        -3.5,
+        54.2
+      ],
+      "heading": -1.2679114584199251
+    },
+    {
+      "number": 21,
+      "title": "Gorrin’s Freight Hall",
+      "type": "civic",
+      "street": "Windmill Approach",
+      "position": [
+        10.761916241245583,
+        64.16571348995718
+      ],
+      "footprint": [
+        11,
+        10
+      ],
+      "inward": [
+        -0.9662350037495984,
+        0.2576624100038919
+      ],
+      "approach": [
+        0.1333312000000002,
+        67.0
+      ],
+      "heading": -1.3101941840102278
+    },
+    {
+      "number": 22,
+      "title": "Windmill Store",
+      "type": "trade",
+      "street": "Windmill Approach",
+      "position": [
+        -9.428588241245581,
+        73.83428651004282
+      ],
+      "footprint": [
+        11,
+        10
+      ],
+      "inward": [
+        0.9662350037495984,
+        -0.2576624100038919
+      ],
+      "approach": [
+        1.1999968,
+        71.0
+      ],
+      "heading": 1.8313984695795655
+    },
+    {
+      "number": 23,
+      "title": "South Gate Inn",
+      "type": "trade",
+      "street": "Willow Walk",
+      "position": [
+        26.531735307431752,
+        35.45237105301393
+      ],
+      "footprint": [
+        11,
+        10
+      ],
+      "inward": [
+        -0.734803444627488,
+        -0.6782801027330658
+      ],
+      "approach": [
+        19.0,
+        28.5
+      ],
+      "heading": -2.316215803069055
+    },
+    {
+      "number": 24,
+      "title": "Hester’s Forge",
+      "type": "work",
+      "street": "Forge Lane",
+      "position": [
+        36.20744676228372,
+        22.14170215847752
+      ],
+      "footprint": [
+        11,
+        10
+      ],
+      "inward": [
+        0.8320502943378436,
+        -0.5547001962252291
+      ],
+      "approach": [
+        45.36,
+        16.04
+      ],
+      "heading": 2.1587989303424644
+    },
+    {
+      "number": 25,
+      "title": "Grain Store",
+      "type": "work",
+      "street": "Forge Lane",
+      "position": [
+        64.59255323771627,
+        43.058297841522474
+      ],
+      "footprint": [
+        11,
+        10
+      ],
+      "inward": [
+        -0.8320502943378436,
+        0.5547001962252291
+      ],
+      "approach": [
+        55.44,
+        49.16
+      ],
+      "heading": -0.982793723247329
+    },
+    {
+      "number": 26,
+      "title": "Trade Weighhouse",
+      "type": "civic",
+      "street": "Forge Lane",
+      "position": [
+        47.247446762283715,
+        56.701702158477524
+      ],
+      "footprint": [
+        11,
+        10
+      ],
+      "inward": [
+        0.8320502943378436,
+        -0.5547001962252291
+      ],
+      "approach": [
+        56.4,
+        50.6
+      ],
+      "heading": 2.1587989303424644
+    }
+  ],
+  "roads": [
+    {
+      "name": "Trade Road",
+      "points": [
+        [
+          -84,
+          -77.00005
+        ],
+        [
+          -65,
+          -58
+        ],
+        [
+          -53,
+          -47
+        ],
+        [
+          -48,
+          -34
+        ],
+        [
+          -39,
+          -22
+        ],
+        [
+          -22,
+          -14
+        ],
+        [
+          -8,
+          -2
+        ],
+        [
+          13,
+          5
+        ],
+        [
+          36,
+          2
+        ],
+        [
+          58,
+          -1
+        ],
+        [
+          84,
+          4.199984
+        ]
+      ],
+      "width": 7
+    },
+    {
+      "name": "North Approach",
+      "points": [
+        [
+          -56.00003,
+          -84
+        ],
+        [
+          -56,
+          -69
+        ],
+        [
+          -53,
+          -47
+        ]
+      ],
+      "width": 5
+    },
+    {
+      "name": "Bell Lane",
+      "points": [
+        [
+          -22,
+          -14
+        ],
+        [
+          -14,
+          -32
+        ],
+        [
+          0,
+          -43
+        ],
+        [
+          16,
+          -51
+        ],
+        [
+          32,
+          -46
+        ]
+      ],
+      "width": 4.5
+    },
+    {
+      "name": "Willow Walk",
+      "points": [
+        [
+          -39,
+          -22
+        ],
+        [
+          -49,
+          0
+        ],
+        [
+          -43,
+          22
+        ],
+        [
+          -27,
+          38
+        ],
+        [
+          -7,
+          43
+        ],
+        [
+          13,
+          35
+        ],
+        [
+          25,
+          22
+        ],
+        [
+          36,
+          2
+        ]
+      ],
+      "width": 4.5
+    },
+    {
+      "name": "Forge Lane",
+      "points": [
+        [
+          36,
+          2
+        ],
+        [
+          48,
+          20
+        ],
+        [
+          48,
+          38
+        ],
+        [
+          60,
+          56
+        ],
+        [
+          84,
+          77.27997
+        ]
+      ],
+      "width": 6
+    },
+    {
+      "name": "Windmill Approach",
+      "points": [
+        [
+          -7,
+          43
+        ],
+        [
+          -2,
+          59
+        ],
+        [
+          4.66666,
+          84
+        ]
+      ],
+      "width": 6
+    }
+  ],
+  "courts": [
+    {
+      "title": "Market Crescent",
+      "position": [
+        0,
+        17
+      ],
+      "radius": 9.3,
+      "entry": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          8
+        ]
+      ],
+      "kiosks": [
+        [
+          -5,
+          14
+        ],
+        [
+          5,
+          14
+        ],
+        [
+          -4,
+          21
+        ],
+        [
+          4,
+          21
+        ]
+      ]
+    },
+    {
+      "title": "Bell Court",
+      "position": [
+        6,
+        -27
+      ],
+      "radius": 8,
+      "entry": [
+        [
+          -12,
+          -34
+        ],
+        [
+          -1,
+          -30
+        ]
+      ],
+      "bell": [
+        6,
+        -27
+      ]
+    },
+    {
+      "title": "Willow Green",
+      "position": [
+        -28,
+        22
+      ],
+      "radius": 8.6,
+      "entry": [
+        [
+          -42,
+          22
+        ],
+        [
+          -35,
+          22
+        ]
+      ],
+      "trees": [
+        [
+          -31,
+          18
+        ],
+        [
+          -25,
+          20
+        ],
+        [
+          -27,
+          26
+        ]
+      ]
+    },
+    {
+      "title": "Forge Yard",
+      "position": [
+        61,
+        28
+      ],
+      "radius": 6,
+      "entry": [
+        [
+          48,
+          28
+        ],
+        [
+          55,
+          28
+        ]
+      ],
+      "props": [
+        "ore bins",
+        "anvil shelter"
+      ]
+    }
+  ],
+  "road_ties": {
+    "Ironbell Road": [
+      -84,
+      -77.00005
+    ],
+    "Hollowmourn Approach": [
+      -56.00003,
+      -84
+    ],
+    "Prismere Trade Road": [
+      84,
+      4.199984
+    ],
+    "Sunspire Trade Road": [
+      84,
+      77.27997
+    ],
+    "Windmill Road": [
+      4.66666,
+      84
+    ]
+  },
+  "notes": [
+    "Market Crescent opens directly onto the curved trade road. Bell Court sits uphill on its own short lane. Willow Walk loops through the residential green.",
+    "Set buildings at surveyed grades and retain all eight established quest givers and the Bellkeeper’s Crypt approach."
+  ]
+}

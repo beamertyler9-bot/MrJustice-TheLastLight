@@ -46,17 +46,17 @@ func run():
    if plot.index == 2:
     expect(not house.has_node("CoveredForgeBay"), "smith stays inside approved footprint")
     expect(house.has_node("HouseholdInterior/CompactWorkingForge"), "smith has an internal working forge")
-   var entry = house.get_node("BuildingEntry"); var exit = house.get_node("BuildingExit")
+   var entry = house.get_node("BuildingEntry")
    game.teleport_player(entry.global_position, "QA entry", false, true)
    game.interact_with(entry)
    await settle(1)
-   var expected: Vector3 = house.to_global(entry.get_meta("destination_local"))
-   expect(game.player.global_position.distance_to(expected) < 0.6, "enter plot %d" % plot.index)
+
+   expect(world.interior_at(game.player.global_position) == "settlement_room", "enter plot %d" % plot.index)
    if not str(plot.shop).is_empty():
     var owners = world.residents.filter(func (n): return is_instance_valid(n) and n.get_meta("shop_owner_id", "") == house.get_meta("plot_id"))
     expect(not owners.is_empty(), "specialist vendor plot %d" % plot.index)
     if not owners.is_empty(): expect(owners[0].get_meta("shop", "") == plot.shop, "specialist stock plot %d" % plot.index)
-   game.interact_with(exit)
+   game.interact_with(world.settlement_room.level.get_node("ReturnToStreet") if world.settlement_room != null and world.settlement_room.level != null else null)
    await settle(1)
    expect(game.player.global_position.distance_to(entry.global_position) < 0.6, "exit plot %d" % plot.index)
    count += 1

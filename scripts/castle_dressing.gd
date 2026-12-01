@@ -7,6 +7,8 @@ const A = preload("res://scripts/imported_assets.gd")
 const O = preload("res://scripts/world_overhaul.gd")
 const Architecture = preload("res://scripts/interior_architecture.gd")
 const Dungeon = preload("res://scripts/dungeon_dressing.gd")
+const Desk = preload("res://scripts/reading_desk.gd")
+const FloorPlan = preload("res://scripts/room_furniture_plan.gd")
 const Comfort = preload("res://scripts/household_comfort.gd")
 const ROOM := Vector2(19.6, 20.6)
 
@@ -54,7 +56,7 @@ static func furnish(decor: Node3D, room: Dictionary, region: int) -> void:
 	elif any(name, ["pantry", "stores", "cellar", "cold room", "service"]):
 		d._furnish("stores pantry", region)
 	elif any(name, ["library", "study", "map", "council", "instrument", "observatory", "star"]):
-		_study(d, name, back, back_z, timber)
+		_study(d, name, back_z)
 	elif any(name, ["chapel", "vestry"]):
 		_chapel(d, name, back, back_z)
 	elif any(name, ["gallery", "music", "portrait"]):
@@ -72,6 +74,10 @@ static func furnish(decor: Node3D, room: Dictionary, region: int) -> void:
 		for x in [-5.6, 5.6]:
 			for z in [-6.5, 0.0, 6.5]: d._pillar(Vector2(x, z))
 	_side_walls(d, name)
+	if any(name, ["library", "study", "map", "council", "instrument", "observatory", "star"]):
+		var plan = FloorPlan.new(decor, decor, ROOM.x, ROOM.y, 0.0)
+		Desk.place(decor, plan, Desk.wall_candidates(ROOM.x, ROOM.y), "map" if "map" in name else "reading", d._free)
+
 	# Every room has its own warm light (only drawn when you are near it).
 	var lamp := OmniLight3D.new(); lamp.name = "CastleRoomLight"; lamp.position = Vector3(0, 4.6, 0)
 	lamp.light_color = Color("#ffcf96"); lamp.light_energy = 0.95; lamp.omni_range = 15.0; lamp.shadow_enabled = false
@@ -83,7 +89,10 @@ static func furnish(decor: Node3D, room: Dictionary, region: int) -> void:
 static func _put_fit(d, id: String, p: Vector2, size: Vector3, yaw: float, solid: bool = true, radius: float = 0.9) -> Node3D:
 	if not d._free(p, radius): return null
 	var node := O.fit(d.parent, id, Vector3(p.x, 0, p.y), size, yaw)
-	if node != null and solid: O.support_box(d.parent, Vector3(p.x, size.y * 0.5, p.y), size * 0.9)
+	if node != null and solid:
+		var shape := BoxShape3D.new()
+		shape.size = size * 0.9
+		B.solid(d.parent, Vector3(p.x, size.y * 0.5, p.y), shape).rotation.y = yaw
 	return node
 
 
@@ -169,21 +178,17 @@ static func _prison(d, back: Vector2, back_z: float) -> void:
 	d._along_walls(["dungeon_keyring_hanging", "qprop_chain_coil"], 2, 0.8, 0.3, 4.0, Vector3.ZERO, 0.6, 1.5)
 
 
-static func _study(d, name: String, back: Vector2, back_z: float, timber: Material) -> void:
+static func _study(d, name: String, back_z: float) -> void:
 	d._along_walls(["qprop_bookcase_2", "dungeon_wall_shelves", "qprop_bookcase_2"], 7, 2.4, 0.35, 2.4, Vector3(1.4, 2.4, 0.5))
-	var table := Vector2(0, back_z - back.y * 5.5)
 	if "council" in name:
-		var long := _put_fit(d, "dungeon_table_long_decorated_a", Vector2(0, 0), Vector3(1.6, 1.0, 5.0), 0.0, true, 1.5)
+		var table := Vector2(0, back_z * 0.67)
+		var long := _put_fit(d, "dungeon_table_long_decorated_a", table, Vector3(1.6, 1.0, 4.0), 0.0, true, 1.5)
 		if long != null:
-			for z in [-1.6, 0.0, 1.6]:
-				for side in [-1, 1]: O.fit(d.parent, "qprop_chair_1", Vector3(side * 1.4, 0, z), Vector3(0.6, 1.0, 0.6), -side * PI * 0.5)
-	else:
-		_put_fit(d, "qprop_table_large", table, Vector3(2.6, 0.85, 1.5), 0.0, true, 1.2)
-		var top := Vector3(table.x, 0.86, table.y)
-		O.fit(d.parent, "kaykit_map" if "map" in name else "qprop_book_stack_1", top + Vector3(-0.4, 0, 0), Vector3(0.9, 0.06, 0.6) if "map" in name else Vector3(0.4, 0.25, 0.3))
-		O.fit(d.parent, "qprop_candlestick", top + Vector3(0.8, 0, 0.2), Vector3(0.2, 0.4, 0.2))
+			for z in [-1.25, 0.0, 1.25]:
+				for side in [-1, 1]:
+					_put_fit(d, "qprop_chair_1", table + Vector2(side * 1.4, z), Vector3(0.6, 1.0, 0.6), -side * PI * 0.5, true, 0.32)
 	if any(name, ["observatory", "star", "instrument"]):
-		_telescope(d.parent, Vector3(-4.0, 0, back_z - back.y * 3.0), d.rng.randf() * TAU)
+		_telescope(d.parent, Vector3(-4.0, 0, back_z * 0.72), d.rng.randf() * TAU)
 
 
 static func _telescope(parent: Node3D, at: Vector3, yaw: float) -> void:

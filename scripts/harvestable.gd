@@ -18,6 +18,7 @@ func hit(amount: int) -> bool:
 	var renderer = get_meta("chunk_renderer") if has_meta("chunk_renderer") else null
 	if renderer is WeakRef and is_instance_valid(renderer.get_ref()): renderer.get_ref().release(self)
 	felled = true
+	if world.atlas_scenery != null: world.atlas_scenery.retire_tree(str(get_meta("id")))
 	remove_from_group("interactable")
 	remove_from_group("harvestable")
 	if collider != null:

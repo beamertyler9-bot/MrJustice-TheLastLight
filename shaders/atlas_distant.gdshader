@@ -1,48 +1,64 @@
 shader_type spatial;
-render_mode cull_disabled;
+render_mode diffuse_burley;
 #include "res://shaders/regional_ground.gdshaderinc"
 #include "res://shaders/volcanic_surface.gdshaderinc"
-uniform vec2 viewer=vec2(0.0);
-uniform int terrain_chunk_count=0;
-uniform vec2 terrain_origin=vec2(0.0);
-uniform vec2 terrain_extent=vec2(1.0);
-uniform sampler2D terrain_ownership:filter_nearest,repeat_disable;
-uniform int water_count=0;
-uniform vec4 waterways[48];
-uniform int lake_count=0;
-uniform vec4 lake_bounds[16];
+#include "res://shaders/terrain_vista.gdshaderinc"
+uniform int terrain_chunk_count = 0;
+uniform vec2 terrain_origin = vec2(0.0);
+uniform vec2 terrain_extent = vec2(1.0);
+uniform sampler2D terrain_ownership : filter_nearest, repeat_disable;
 varying vec3 world_point;
-varying float land_slope;
-void vertex(){world_point=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz;land_slope=1.0-smoothstep(0.45,0.88,normalize(MODEL_NORMAL_MATRIX*NORMAL).y);}
-void fragment(){
-	vec2 cell=floor(world_point.xz/48.0)-terrain_origin;
-    if(terrain_chunk_count>0 && cell.x>=0.0 && cell.y>=0.0 && cell.x<terrain_extent.x && cell.y<terrain_extent.y && texture(terrain_ownership,(cell+vec2(0.5))/terrain_extent).r>0.5){discard;}
-	for(int i=0;i<48;i++){
-		if(i>=water_count){break;}
-		vec2 a=waterways[i].xy;
-		vec2 b=waterways[i].zw;
-		vec2 edge=b-a;
-		float t=clamp(dot(world_point.xz-a,edge)/max(dot(edge,edge),0.01),0.0,1.0);
-		if(distance(world_point.xz,a+edge*t)<52.0){discard;}
+varying vec3 world_normal;
+vec4 horizon_surface(vec3 point, vec3 normal, vec4 paint) {
+	vec3 tint = paint.rgb * paint.rgb * 0.92;
+	float slope = max(1.0 - smoothstep(0.45, 0.88, normal.y), 1.0 - paint.a);
+	vec3 rock = vec3(0.17, 0.145, 0.125);
+	float region = ground_region(point.xz);
+	float snow = smoothstep(405.0, 550.0, point.y)
+		* smoothstep(0.37, 0.79, normal.y) * (1.0 - smoothstep(0.2, 0.47, region));
+	vec3 surface = mix(mix(tint, rock, slope * 0.83), vec3(0.77, 0.84, 0.89), snow);
+	if (abs(region - 4.0) < 0.25) {
+		surface = mix(vec3(0.071, 0.049, 0.045), tint, 0.28);
 	}
-	for(int i=0;i<16;i++){
-		if(i>=lake_count){break;}
-		vec2 delta=world_point.xz-lake_bounds[i].xy;
-		float radius=length(delta/lake_bounds[i].zw);
-		float shore=length(delta)*(1.0-1.0/max(radius,0.00001));
-		if(shore> -96.0 && shore<64.0){discard;}
+	return vec4(surface, 0.0);
+}
+void vertex() {
+	world_point = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	world_normal = normalize(MODEL_NORMAL_MATRIX * NORMAL);
+}
+void fragment() {
+	vec2 cell = floor(world_point.xz / 48.0) - terrain_origin;
+	if (terrain_chunk_count > 0 && all(greaterThanEqual(cell, vec2(0.0))) && all(lessThan(cell, terrain_extent))) {
+		if (texture(terrain_ownership, (cell + vec2(0.5)) / terrain_extent).r > 0.5) {
+			discard;
+		}
 	}
-	ALBEDO=pow(COLOR.rgb,vec3(2.2));
-	if(regional_surfaces){
-		float detail_fade=1.0-smoothstep(100.0,240.0,distance(CAMERA_POSITION_WORLD,world_point));
-		vec3 fine=vec3(1.0);
-		if(detail_fade>0.01){fine=mix(vec3(1.0),ground_color_detail(world_point.xz,ground_region(world_point.xz)).rgb*1.75,0.76*detail_fade);}
-		ALBEDO*=fine*(0.96+ground_macro(world_point.xz)*0.055);
-		float strata=0.94+0.055*sin(world_point.y*0.16+sin(world_point.x*0.013)*1.8);
-		ALBEDO=mix(ALBEDO,pow(vec3(0.49,0.45,0.41),vec3(2.2))*strata,land_slope*0.72);
+	float view_distance = distance(CAMERA_POSITION_WORLD, world_point);
+	// Soften the edge of the finite atlas into the sky on long aerial views.
+	// The dither leaves the terrain in the opaque pass and never hides nearby land.
+	if (view_distance > 650.0) {
+		vec2 relative = world_point.xz - terrain_origin * 48.0;
+		vec2 edge = min(relative, terrain_extent * 48.0 - relative);
+		float border = min(edge.x, edge.y);
+		if (border < 380.0) {
+			float coverage = 1.0 - (1.0 - smoothstep(0.0, 380.0, border))
+				* smoothstep(650.0, 1150.0, view_distance);
+			float pattern = fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))));
+			if (pattern >= coverage) { discard; }
+		}
 	}
-	ROUGHNESS=1.0;
-	if(regional_surfaces && abs(ground_region(world_point.xz)-4.0)<0.25){
-		vec4 ash=volcanic_surface(world_point.xz,distance(CAMERA_POSITION_WORLD,world_point));ALBEDO=ash.rgb;EMISSION=vec3(0.45,0.10,0.01)*ash.a;
+	vec4 vista;
+	if (view_distance > 2400.0) {
+		vista = horizon_surface(world_point, world_normal, COLOR);
+	} else {
+		vista = terrain_vista(world_point, world_normal, COLOR, view_distance);
+		if (view_distance > 1650.0) {
+			vista = mix(vista, horizon_surface(world_point, world_normal, COLOR),
+				smoothstep(1650.0, 2400.0, view_distance));
+		}
 	}
+	ALBEDO = vista.rgb;
+	EMISSION = vec3(0.45, 0.10, 0.01) * vista.a;
+	ROUGHNESS = 1.0;
+	SPECULAR = 0.22;
 }

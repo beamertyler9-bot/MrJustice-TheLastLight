@@ -1,0 +1,523 @@
+{
+  "site": "saffroncross",
+  "status": "proposal awaiting review",
+  "revision": 1,
+  "origin": [
+    7218,
+    1632
+  ],
+  "region": 12,
+  "units": "metres",
+  "plots": [
+    {
+      "number": 1,
+      "title": "Three Roads Inn",
+      "type": "trade",
+      "street": "Caravan Road",
+      "position": [
+        -29.586887715629157,
+        29.790595330198634
+      ],
+      "footprint": [
+        11,
+        10
+      ],
+      "inward": [
+        -0.3939192985791677,
+        -0.9191450300180579
+      ],
+      "approach": [
+        -33.92,
+        19.68
+      ],
+      "heading": -2.7367008673047097
+    },
+    {
+      "number": 2,
+      "title": "Saffron & Salt Hall",
+      "type": "trade",
+      "street": "Crystal Sands Road",
+      "position": [
+        -2.0359230586238652,
+        -13.484146888081707
+      ],
+      "footprint": [
+        11,
+        10
+      ],
+      "inward": [
+        -0.46400699467055756,
+        0.8858315352801553
+      ],
+      "approach": [
+        -7.139999999999999,
+        -3.7399999999999993
+      ],
+      "heading": -0.4825132950224769
+    },
+    {
+      "number": 3,
+      "title": "Packkeeper’s House",
+      "type": "work",
+      "street": "Crystal Sands Road",
+      "position": [
+        -50.25351919597397,
+        -29.28234333521226
+      ],
+      "footprint": [
+        11,
+        10
+      ],
+      "inward": [
+        -0.1405891640023658,
+        0.9900680213829329
+      ],
+      "approach": [
+        -51.8,
+        -18.3915951
+      ],
+      "heading": -0.14105646387239618
+    },
+    {
+      "number": 4,
+      "title": "Caravan Repair Shop",
+      "type": "work",
+      "street": "Caravan Road",
+      "position": [
+        -55.27705376037385,
+        33.17507214760396
+      ],
+      "footprint": [
+        11,
+        10
+      ],
+      "inward": [
+        0.17427761457944096,
+        -0.9846965588730875
+      ],
+      "approach": [
+        -53.36,
+        22.343410000000002
+      ],
+      "heading": 2.9664205453357386
+    },
+    {
+      "number": 5,
+      "title": "Crystal Broker’s Store",
+      "type": "trade",
+      "street": "Crystal Sands Road",
+      "position": [
+        -28.898067593128843,
+        -24.696763424049056
+      ],
+      "footprint": [
+        11,
+        10
+      ],
+      "inward": [
+        -0.27472112789737807,
+        0.9615239476408232
+      ],
+      "approach": [
+        -31.92,
+        -14.120000000000001
+      ],
+      "heading": -0.2782996590051114
+    },
+    {
+      "number": 6,
+      "title": "Windcloth Weaver",
+      "type": "work",
+      "street": "Eastern Ash Trail",
+      "position": [
+        11.585777682375047,
+        -28.726596521355248
+      ],
+      "footprint": [
+        11,
+        10
+      ],
+      "inward": [
+        0.9535826651341416,
+        0.3011313679370974
+      ],
+      "approach": [
+        21.36,
+        -25.64
+      ],
+      "heading": 1.2649174553900444
+    },
+    {
+      "number": 7,
+      "title": "Trail Provisions",
+      "type": "trade",
+      "street": "Eastern Ash Trail",
+      "position": [
+        32.90411026273464,
+        -47.387538875027765
+      ],
+      "footprint": [
+        11,
+        10
+      ],
+      "inward": [
+        -0.9945615866082576,
+        0.10415013414905008
+      ],
+      "approach": [
+        22.709854,
+        -46.32
+      ],
+      "heading": -1.4664569771408387
+    },
+    {
+      "number": 8,
+      "title": "Windbreak House",
+      "type": "home",
+      "street": "Shelter Lane",
+      "position": [
+        32.12499614791759,
+        -20.354155752433172
+      ],
+      "footprint": [
+        10,
+        9
+      ],
+      "inward": [
+        -0.3328201177351375,
+        0.9429903335828895
+      ],
+      "approach": [
+        28.880000000000003,
+        -11.16
+      ],
+      "heading": -0.3392926144540447
+    },
+    {
+      "number": 9,
+      "title": "Copper Kettle House",
+      "type": "home",
+      "street": "Shelter Lane",
+      "position": [
+        47.74966215599251,
+        23.58322071866417
+      ],
+      "footprint": [
+        10,
+        9
+      ],
+      "inward": [
+        -0.9486832980505139,
+        -0.31622776601683794
+      ],
+      "approach": [
+        38.5,
+        20.5
+      ],
+      "heading": -1.8925468811915387
+    },
+    {
+      "number": 10,
+      "title": "Dune Scout’s House",
+      "type": "home",
+      "street": "Shelter Lane",
+      "position": [
+        26.556691098714047,
+        45.845808660947554
+      ],
+      "footprint": [
+        10,
+        9
+      ],
+      "inward": [
+        -0.4314554973040049,
+        -0.9021342216356466
+      ],
+      "approach": [
+        22.35,
+        37.05
+      ],
+      "heading": -2.6954871046463897
+    },
+    {
+      "number": 11,
+      "title": "Saffron Grower’s House",
+      "type": "home",
+      "street": "Shelter Lane",
+      "position": [
+        -3.39307609317741,
+        46.96884376788505
+      ],
+      "footprint": [
+        10,
+        9
+      ],
+      "inward": [
+        0.3285206249412727,
+        -0.944496796706159
+      ],
+      "approach": [
+        -0.19000000000000128,
+        37.76
+      ],
+      "heading": 2.8068558162729786
+    },
+    {
+      "number": 12,
+      "title": "Courtyard Oven",
+      "type": "trade",
+      "street": "Shelter Lane",
+      "position": [
+        48.32801694737538,
+        -2.4734799279804025
+      ],
+      "footprint": [
+        11,
+        10
+      ],
+      "inward": [
+        -0.9383431168171101,
+        0.34570535882735637
+      ],
+      "approach": [
+        38.71,
+        1.0700000000000003
+      ],
+      "heading": -1.217805938967986
+    }
+  ],
+  "roads": [
+    {
+      "name": "Crystal Sands Road",
+      "points": [
+        [
+          -62,
+          -19.83999
+        ],
+        [
+          -42,
+          -17
+        ],
+        [
+          -21,
+          -11
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "width": 6
+    },
+    {
+      "name": "Caravan Road",
+      "points": [
+        [
+          -62,
+          20.81425
+        ],
+        [
+          -44,
+          24
+        ],
+        [
+          -23,
+          15
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "width": 6
+    },
+    {
+      "name": "Eastern Ash Trail",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          18,
+          -15
+        ],
+        [
+          24,
+          -34
+        ],
+        [
+          21.06785,
+          -62
+        ]
+      ],
+      "width": 4.5
+    },
+    {
+      "name": "Shelter Lane",
+      "points": [
+        [
+          18,
+          -15
+        ],
+        [
+          35,
+          -9
+        ],
+        [
+          42,
+          10
+        ],
+        [
+          35,
+          31
+        ],
+        [
+          12,
+          42
+        ],
+        [
+          -11,
+          34
+        ],
+        [
+          -23,
+          15
+        ]
+      ],
+      "width": 4.5
+    }
+  ],
+  "courts": [
+    {
+      "title": "Spice Court",
+      "position": [
+        7,
+        18
+      ],
+      "radius": 11,
+      "entry": [
+        [
+          3.6,
+          -3
+        ],
+        [
+          7,
+          18
+        ]
+      ],
+      "kind": "market"
+    },
+    {
+      "title": "Packyard",
+      "position": [
+        -40,
+        3
+      ],
+      "radius": 8.5,
+      "entry": [
+        [
+          -40,
+          -16.43
+        ],
+        [
+          -40,
+          3
+        ]
+      ],
+      "kind": "yard"
+    },
+    {
+      "title": "Leeward Court",
+      "position": [
+        28,
+        23
+      ],
+      "radius": 6,
+      "entry": [
+        [
+          37.67,
+          23
+        ],
+        [
+          28,
+          23
+        ]
+      ],
+      "kind": "shelter"
+    }
+  ],
+  "windbreaks": [
+    {
+      "name": "Packyard windbreak",
+      "points": [
+        [
+          -49,
+          -4
+        ],
+        [
+          -50,
+          3
+        ],
+        [
+          -48,
+          10
+        ]
+      ]
+    },
+    {
+      "name": "Spice Court windbreak",
+      "points": [
+        [
+          -1,
+          10
+        ],
+        [
+          -4,
+          16
+        ],
+        [
+          -4,
+          24
+        ]
+      ]
+    },
+    {
+      "name": "Leeward Court windbreak",
+      "points": [
+        [
+          22,
+          18
+        ],
+        [
+          27,
+          16
+        ],
+        [
+          32,
+          17
+        ]
+      ]
+    }
+  ],
+  "road_ties": {
+    "Caravan Road": [
+      -62,
+      20.81425
+    ],
+    "Crystal Sands Road": [
+      -62,
+      -19.83999
+    ],
+    "Eastern Ash Trail": [
+      21.06785,
+      -62
+    ]
+  },
+  "notes": [
+    "Keep all three regional routes open at the existing surveyed road ties.",
+    "Seat the town on the dry bench near 34.5 m. Blend grades at the west approaches.",
+    "Short sandstone windbreaks shelter the courts. Keep the road corridors open.",
+    "Keep existing resident and merchant identities and check all foundations and approaches in Godot."
+  ]
+}

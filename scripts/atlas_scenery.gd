@@ -6,36 +6,60 @@ const FoodModels = preload("res://scripts/item_models.gd")
 const Discoveries = preload("res://scripts/regional_discoveries.gd")
 const Dressing = preload("res://scripts/asset_dressing.gd")
 const Imported = preload("res://scripts/imported_assets.gd")
+const Fixed = preload("res://scripts/fixed_world.gd")
+const RoadSurface = preload("res://scripts/road_surface.gd")
+const EDGES := [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
 var world
 var atlas
-var distant: MeshInstance3D
+var distant_material: ShaderMaterial
+var _terrain_domain: Rect2i
+var _terrain_strides: PackedByteArray
+var _terrain_tiles: Dictionary = {}
+var _terrain_tiles_with_streaming: Dictionary = {}
+var _skyline_camera_cell := Vector2i(1 << 24, 1 << 24)
+var _skyline_distance := 5200.0
+var _chunks: Dictionary = {}
+var _coverage_dirty := false
 var castle_proxy: Node3D
 var water_materials: Array = []
-var forest_materials: Array = []
-var bank_material: ShaderMaterial
+var _river_meshes: Array = []
+var _lake_meshes: Array = []
+var _shore_queue: Array = []
+var _forest_instances: Dictionary = {}
+var _forest_hidden: Dictionary = {}
+var _forest_page_ids: Array = []
+var _forest_dirty := false
+var _forest_batches: Array[MultiMeshInstance3D] = []
+var _forest_materials: Array[ShaderMaterial] = []
+var _forest_range := 4000.0
 var live: Dictionary = {}
 var clock := 0.0
 var terrain_mask: ImageTexture
 var terrain_mask_data: Image
-var forest_mask: ImageTexture
-var _forest_mask_data: Image
 var _coverage_signature: int = -1
+const WATER_CACHE := "res://assets/world/backdrop/atlas-water.res"
 
 func setup(context) -> void:
 	name = "AtlasScenery"; world = context; atlas = world.atlas
+	update_view_quality(int(world.state.settings.quality))
 	load("res://scripts/world_wayfinding.gd").build(self, world)
 	_distant_terrain()
-	_distant_banks()
 	_distant_forests()
-	for water in atlas.watercourses(): _water(water)
-	for lake in atlas.lakes(): _lake(lake)
+	_load_water_meshes()
+	var rivers: Array = atlas.watercourses()
+	var lakes: Array = atlas.lakes()
+	for i in rivers.size(): _water(rivers[i], _river_meshes[i] if i < _river_meshes.size() else [])
+	for i in lakes.size(): _lake(lakes[i], _lake_meshes[i] if i < _lake_meshes.size() else null)
 	_volcanic_fire()
 	preload("res://scripts/fizzpeak_falls.gd").build(self)
-	for bridge in atlas.data.get("bridges", []): _bridge(bridge)
+	for crossing in preload("res://scripts/road_crossings.gd").survey(atlas.roads()): _bridge(crossing)
 	_castle_silhouette()
 
 func setup_loading(context, progress: Callable) -> void:
 	name = "AtlasScenery"; world = context; atlas = world.atlas
+	update_view_quality(int(world.state.settings.quality))
+	ResourceLoader.load_threaded_request("res://assets/world/backdrop/current-terrain.res")
+	if ResourceLoader.exists(WATER_CACHE): ResourceLoader.load_threaded_request(WATER_CACHE)
 	progress.call("Finding the old roads")
 	await get_tree().process_frame
 	load("res://scripts/world_wayfinding.gd").build(self, world)
@@ -43,24 +67,31 @@ func setup_loading(context, progress: Callable) -> void:
 	await get_tree().process_frame
 	_distant_terrain()
 	await get_tree().process_frame
-	_distant_banks()
 	progress.call("Growing distant forests")
 	await get_tree().process_frame
-	var groups: Array = FileAccess.open("res://assets/world/fixed/forest.bin", FileAccess.READ).get_var()
-	var variants = {}; var deadline = Time.get_ticks_usec() + 4000
-	for group in groups:
-		_forest_group(group, variants)
+	var groups := _forest_groups()
+	var cells: Dictionary = {}
+	var deadline := Time.get_ticks_usec() + 4000
+	for index in groups.size():
+		_collect_forest(groups[index], cells, index)
+		if Time.get_ticks_usec() >= deadline:
+			await get_tree().process_frame
+			deadline = Time.get_ticks_usec() + 4000
+	var variants := {}
+	for key in cells:
+		_forest_cell(key, cells[key], variants)
 		if Time.get_ticks_usec() >= deadline:
 			await get_tree().process_frame
 			deadline = Time.get_ticks_usec() + 4000
 	progress.call("Following rivers and bridges")
 	await get_tree().process_frame
-	for water in atlas.watercourses():
-		_water(water); await get_tree().process_frame
-	for lake in atlas.lakes():
-		_lake(lake); await get_tree().process_frame
-	for bridge in atlas.data.get("bridges", []):
-		_bridge(bridge); await get_tree().process_frame
+	_load_water_meshes()
+	var rivers: Array = atlas.watercourses()
+	var lakes: Array = atlas.lakes()
+	for i in rivers.size(): _water(rivers[i], _river_meshes[i] if i < _river_meshes.size() else [])
+	for i in lakes.size(): _lake(lakes[i], _lake_meshes[i] if i < _lake_meshes.size() else null)
+	for crossing in preload("res://scripts/road_crossings.gd").survey(atlas.roads()):
+		_bridge(crossing); await get_tree().process_frame
 	_volcanic_fire()
 	preload("res://scripts/fizzpeak_falls.gd").build(self)
 	progress.call("Raising distant landmarks")
@@ -71,7 +102,19 @@ func setup_loading(context, progress: Callable) -> void:
 ## the near trees are still masked out per pixel by the forest shader, so bigger cells cost
 ## far fewer draws for the same picture. (Was 192 m, ~1,400 draws across the map.)
 const FOREST_CELL := 768.0
-const FOREST_RANGE := 1400.0
+const FOREST_RANGES := [3000.0, 4000.0, 5400.0]
+const SKYLINE_RANGES := [4400.0, 5200.0, 6200.0]
+const TERRAIN_TILE_CHUNKS := 8
+
+func update_view_quality(quality: int) -> void:
+	var preset := clampi(quality, 0, FOREST_RANGES.size() - 1)
+	_forest_range = FOREST_RANGES[preset]
+	_skyline_distance = SKYLINE_RANGES[preset]
+	_update_skyline_lod(true)
+	for material in _forest_materials:
+		material.set_shader_parameter("forest_range", _forest_range)
+	for batch in _forest_batches:
+		batch.visibility_range_end = _forest_range + FOREST_CELL * 0.75
 
 ## Merge every mesh under a purely decorative far proxy into one draw per material.
 static func flatten_static(root: Node3D) -> int:
@@ -124,78 +167,220 @@ func _castle_silhouette() -> void:
 	flatten_static(proxy)
 
 func _process(dt: float) -> void:
+	if _coverage_dirty: _update_coverage()
+	if _forest_dirty: _update_forest_visibility()
+	_update_skyline_lod()
 	clock += dt
+	if not _shore_queue.is_empty() and not get_viewport().disable_3d and is_visible_in_tree():
+		var job: Dictionary = _shore_queue.pop_front()
+		var art := preload("res://scripts/waterside_dressing.gd")
+		if job.kind == "river": art.river(self, world, job.profile)
+		else: art.lake(self, world, job.profile)
 	for material in water_materials: material.set_shader_parameter("world_time", clock)
 
 func _distant_terrain() -> void:
-
-	var mesh = load("res://assets/world/backdrop/terrain.res") as ArrayMesh
-	mesh = preload("res://scripts/alderhaven_masterplan.gd").fit_distant(mesh)
-	var material = ShaderMaterial.new(); material.shader = preload("res://shaders/atlas_distant.gdshader")
-	preload("res://scripts/regional_ground.gd").configure(material)
-	var channels := PackedVector4Array()
-	for water in atlas.watercourses():
-		for i in range(water.points.size() - 1):
-			var a: Vector2 = water.points[i]; var b: Vector2 = water.points[i + 1]
-			channels.append(Vector4(a.x, a.y, b.x, b.y))
-
-		var previous: Array = water.get("previous_points", [])
-		for i in range(previous.size() - 1): channels.append(Vector4(previous[i].x, previous[i].y, previous[i + 1].x, previous[i + 1].y))
-	assert(channels.size() <= 48, "Distant river mask capacity exceeded")
-	material.set_shader_parameter("water_count", channels.size())
-	while channels.size() < 48: channels.append(Vector4.ZERO)
-	material.set_shader_parameter("waterways", channels)
-	var lake_bounds := PackedVector4Array()
-	for lake in atlas.lakes(): lake_bounds.append(Vector4(lake.pos.x, lake.pos.y, lake.extent.x, lake.extent.y))
-	assert(lake_bounds.size() <= 16, "Distant lake mask capacity exceeded")
-	material.set_shader_parameter("lake_count", lake_bounds.size())
-	while lake_bounds.size() < 16: lake_bounds.append(Vector4.ZERO)
-	material.set_shader_parameter("lake_bounds", lake_bounds)
-	distant = B.mesh(self, mesh, material); distant.name = "DistantAtlasTerrain"; distant.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-
-func _distant_banks() -> void:
-	bank_material = ShaderMaterial.new(); bank_material.shader = preload("res://shaders/atlas_distant.gdshader")
-	preload("res://scripts/regional_ground.gd").configure(bank_material)
-	var tiles: Array = load("res://assets/world/backdrop/banks-cells.res").get_meta("tiles")
+	const path := "res://assets/world/backdrop/current-terrain.res"
+	var backdrop := (ResourceLoader.load_threaded_get(path) if ResourceLoader.load_threaded_get_status(path) != ResourceLoader.THREAD_LOAD_INVALID_RESOURCE else load(path)) as Resource
+	_terrain_domain = backdrop.get_meta("domain")
+	_terrain_strides = backdrop.get_meta("strides")
+	distant_material = ShaderMaterial.new()
+	distant_material.shader = preload("res://shaders/atlas_distant.gdshader")
+	preload("res://scripts/regional_ground.gd").configure(distant_material)
+	distant_material.set_shader_parameter("terrain_origin", Vector2(_terrain_domain.position))
+	distant_material.set_shader_parameter("terrain_extent", Vector2(_terrain_domain.size))
+	var tiles: Array = backdrop.get_meta("tiles")
+	var origins: PackedVector2Array = backdrop.get_meta("origins")
 	for i in tiles.size():
-		var banks = B.mesh(self, tiles[i], bank_material)
-		banks.name = "DistantRiverBankCell_%d" % i
-		banks.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var tile = B.mesh(self, tiles[i], distant_material)
+		tile.name = "DistantTerrainTile_%d" % i
+		tile.position = Vector3(origins[i].x, 0, origins[i].y)
+		tile.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var key := (Vector2i(origins[i] / 48.0) - _terrain_domain.position) / TERRAIN_TILE_CHUNKS
+		_terrain_tiles[key] = tile
 
 func set_completed_chunks(chunks: Dictionary) -> void:
+	_chunks = chunks
+	_coverage_dirty = true
+	_forest_dirty = true
 
-
+func _update_coverage() -> void:
+	_coverage_dirty = false
 	var ownership: Array = []
-	for key in chunks: ownership.append([key, chunks[key].get_meta("fixed_dressing_ready", false), int(chunks[key].get_meta("chunk_detail_level", 0))])
+	for key in _chunks:
+		var chunk: Node3D = _chunks[key]
+		ownership.append([key, chunk.get_instance_id()])
 	var signature := hash(ownership)
 	if signature == _coverage_signature: return
 	_coverage_signature = signature
-	var domain = preload("res://scripts/fixed_world.gd").chunk_extent()
+	var domain := _terrain_domain
 	if terrain_mask_data == null:
 		terrain_mask_data = Image.create(domain.size.x, domain.size.y, false, Image.FORMAT_R8)
-		_forest_mask_data = Image.create(domain.size.x, domain.size.y, false, Image.FORMAT_R8)
-	var ground = terrain_mask_data; ground.fill(Color.BLACK)
-	var forest = _forest_mask_data; forest.fill(Color.BLACK)
-	var origin = domain.position; var count = 0; var tree_count = 0
-	for key in chunks:
+	terrain_mask_data.fill(Color.BLACK)
+	var count := 0
+	var covered_tiles := {}
+	for key in _chunks:
+		var chunk: Node3D = _chunks[key]
+		_update_stitches(key, chunk)
 		if not domain.has_point(key): continue
-		var cell: Vector2i = key - origin
-		ground.set_pixel(cell.x, cell.y, Color.WHITE); count += 1
-		if chunks[key].get_meta("fixed_dressing_ready", false) and int(chunks[key].get_meta("chunk_detail_level", 0)) == 0: forest.set_pixel(cell.x, cell.y, Color.WHITE); tree_count += 1
-	terrain_mask_data = ground
-	if terrain_mask == null: terrain_mask = ImageTexture.create_from_image(ground); forest_mask = ImageTexture.create_from_image(forest)
-	else: terrain_mask.update(ground); forest_mask.update(forest)
-	for material in [distant.material_override if is_instance_valid(distant) else null, bank_material]:
-		if material:
-			material.set_shader_parameter("terrain_chunk_count", count); material.set_shader_parameter("terrain_origin", Vector2(origin)); material.set_shader_parameter("terrain_extent", Vector2(domain.size)); material.set_shader_parameter("terrain_ownership", terrain_mask)
-	for material in forest_materials:
-		material.set_shader_parameter("terrain_chunk_count", tree_count); material.set_shader_parameter("terrain_origin", Vector2(origin)); material.set_shader_parameter("terrain_extent", Vector2(domain.size)); material.set_shader_parameter("terrain_ownership", forest_mask)
+		var cell: Vector2i = key - domain.position
+		covered_tiles[cell / TERRAIN_TILE_CHUNKS] = true
+		terrain_mask_data.set_pixel(cell.x, cell.y, Color.WHITE)
+		count += 1
 
-func _water(water: Dictionary) -> void:
-	var material = _water_material(str(water.kind))
-	for piece in preload("res://scripts/water_profile.gd").river_pieces(water):
-		var mesh = preload("res://scripts/water_profile.gd").river_mesh(piece)
-		var surface = B.mesh(self, mesh, material); surface.name = "Flowing_" + water.kind
+
+	for key in _terrain_tiles_with_streaming:
+		if not covered_tiles.has(key): _terrain_tiles[key].lod_bias = 1.0
+	for key in covered_tiles:
+		if not _terrain_tiles_with_streaming.has(key): _terrain_tiles[key].lod_bias = 512.0
+	_terrain_tiles_with_streaming = covered_tiles
+	_update_skyline_lod(true)
+	if terrain_mask == null:
+		terrain_mask = ImageTexture.create_from_image(terrain_mask_data)
+	else:
+		terrain_mask.update(terrain_mask_data)
+	_set_ownership(distant_material, terrain_mask, count)
+
+func _update_skyline_lod(force: bool = false) -> void:
+	var viewport := get_viewport()
+	if viewport == null or _terrain_tiles.is_empty(): return
+	var camera := viewport.get_camera_3d()
+	if camera == null: return
+	var point := Vector2(camera.global_position.x, camera.global_position.z)
+	var cell := Vector2i((point / 128.0).floor())
+	if not force and cell == _skyline_camera_cell: return
+	_skyline_camera_cell = cell
+	var tile_center := Vector2.ONE * 48.0 * TERRAIN_TILE_CHUNKS * 0.5
+	for key in _terrain_tiles:
+		if _terrain_tiles_with_streaming.has(key): continue
+		var tile: MeshInstance3D = _terrain_tiles[key]
+		var center := Vector2(tile.position.x, tile.position.z) + tile_center
+		var threshold := _skyline_distance if tile.lod_bias == 0.0 else _skyline_distance + 180.0
+		var bias := 0.0 if point.distance_squared_to(center) > threshold * threshold else 1.0
+		if tile.lod_bias != bias: tile.lod_bias = bias
+
+func track_detailed_tree(chunk: Node3D, tree: Node3D, id: String) -> void:
+	var details: Dictionary = chunk.get_meta("detailed_forest", {})
+	details[id] = weakref(tree)
+	chunk.set_meta("detailed_forest", details)
+	tree.tree_exiting.connect(_mark_forest_dirty, CONNECT_ONE_SHOT)
+	_forest_dirty = true
+
+func _mark_forest_dirty() -> void:
+	_forest_dirty = true
+
+func retire_tree(id: String) -> void:
+	_set_tree_hidden(id, true)
+
+func _update_forest_visibility() -> void:
+	_forest_dirty = false
+	var current := {}
+	for chunk: Node3D in _chunks.values():
+		if not is_instance_valid(chunk) or chunk.is_queued_for_deletion(): continue
+		if chunk.get_meta("fixed_dressing_ready", false) and int(chunk.get_meta("chunk_detail_level", 0)) != 0: continue
+		var details: Dictionary = chunk.get_meta("detailed_forest", {})
+		for id: String in details:
+			var tree := details[id].get_ref() as Node3D
+			if is_instance_valid(tree) and not tree.is_queued_for_deletion():
+				current[id] = true
+				_set_tree_hidden(id, true)
+	for id: String in _forest_hidden:
+		if not current.has(id):
+			_set_tree_hidden(id, world.state.taken.has(id))
+	_forest_hidden = current
+
+func _set_tree_hidden(id: String, hidden: bool) -> void:
+	var entry: Dictionary = _forest_instances.get(id, {})
+	if entry.is_empty() or entry.hidden == hidden: return
+	entry.hidden = hidden
+	var frame: Transform3D = entry.frame
+	if hidden: frame.basis = Basis.from_scale(Vector3.ONE * 1.0e-06)
+	entry.batch.multimesh.set_instance_transform(entry.slot, frame)
+
+func _set_ownership(material: ShaderMaterial, mask: ImageTexture, count: int) -> void:
+	material.set_shader_parameter("terrain_chunk_count", count)
+	if material.get_shader_parameter("terrain_ownership") == mask: return
+	material.set_shader_parameter("terrain_ownership", mask)
+
+func terrain_stride(key: Vector2i) -> int:
+	if not _terrain_domain.has_point(key): return 24
+	var cell := key - _terrain_domain.position
+	return _terrain_strides[cell.y * _terrain_domain.size.x + cell.x]
+
+func _update_stitches(key: Vector2i, chunk: Node3D) -> void:
+	var old_mask := int(chunk.get_meta("atlas_edge_mask", -1))
+	var edge_mask := 0
+	for edge in EDGES.size():
+		var neighbor: Vector2i = key + EDGES[edge]
+		if not _chunks.has(neighbor) and _terrain_domain.has_point(neighbor):
+			edge_mask |= 1 << edge
+	if edge_mask == old_mask: return
+	chunk.set_meta("atlas_edge_mask", edge_mask)
+	for edge in EDGES.size():
+		var stitch := chunk.get_node_or_null("TerrainStitch%d" % edge) as MeshInstance3D
+		var needed := (edge_mask & (1 << edge)) != 0
+		if stitch == null and needed: _build_stitch(key, chunk, edge)
+		elif stitch != null: stitch.visible = needed
+
+func _build_stitch(key: Vector2i, chunk: Node3D, edge: int) -> void:
+
+
+	var stride := mini(terrain_stride(key), terrain_stride(key + EDGES[edge]))
+	var start := Vector2(48 if edge == 1 else 0, 48 if edge == 2 else 0)
+	var axis := Vector2.RIGHT if edge % 2 == 0 else Vector2.DOWN
+	var origin := Vector2(key) * 48
+	var points := PackedVector3Array()
+	var colors := PackedColorArray()
+	var normals := PackedVector3Array()
+	var indices := PackedInt32Array()
+	var far_start := 0.0
+	var far_end := 0.0
+	var sample_step := 1 if chunk.get_meta("camp_terrain", false) else 3
+	if stride == 3 and sample_step == 3: return
+	for offset in range(0, 49, sample_step):
+		var at := origin + start + axis * offset
+		if offset % stride == 0:
+			far_start = Fixed.height_at(at)
+			far_end = Fixed.height_at(at + axis * stride) if offset < 48 else far_start
+		var near_height: float = world.surface_height_at(at.x, at.y)
+		var far_height := lerpf(far_start, far_end, float(offset % stride) / stride)
+		var local := at - origin
+		points.append(Vector3(local.x, near_height, local.y))
+		points.append(Vector3(local.x, far_height, local.y))
+		var color: Color = world.ground_color_at(at.x, at.y, near_height, Vector3.UP)
+		colors.append(color)
+		colors.append(color)
+		normals.append(Vector3.UP)
+		normals.append(Vector3.UP)
+		var i := points.size() - 4
+		if i >= 0:
+			indices.append_array([i, i + 1, i + 2, i + 2, i + 1, i + 3, i + 2, i + 1, i, i + 3, i + 1, i + 2])
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = points
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_COLOR] = colors
+	arrays[Mesh.ARRAY_INDEX] = indices
+	var stitch_mesh := ArrayMesh.new()
+	stitch_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	var stitch = B.mesh(chunk, stitch_mesh, world.ground_mat)
+	stitch.name = "TerrainStitch%d" % edge
+	stitch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+func _load_water_meshes() -> void:
+	if not ResourceLoader.exists(WATER_CACHE): return
+	var resource := (ResourceLoader.load_threaded_get(WATER_CACHE) if ResourceLoader.load_threaded_get_status(WATER_CACHE) != ResourceLoader.THREAD_LOAD_INVALID_RESOURCE else load(WATER_CACHE)) as Resource
+	_river_meshes = resource.get_meta("rivers")
+	_lake_meshes = resource.get_meta("lakes")
+
+func _water(water: Dictionary, meshes: Array) -> void:
+	_shore_queue.append({"kind": "river", "profile": water})
+	var material := _water_material(str(water.kind))
+	if meshes.is_empty():
+		var profile := preload("res://scripts/water_profile.gd")
+		for piece in profile.river_pieces(water): meshes.append(profile.river_mesh(piece))
+	for mesh in meshes:
+		var surface := B.mesh(self, mesh, material)
+		surface.name = "Flowing_" + water.kind
 		surface.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 func _water_material(kind: String) -> ShaderMaterial:
@@ -208,46 +393,101 @@ func _water_material(kind: String) -> ShaderMaterial:
 	return material
 
 func _distant_forests() -> void:
-	var groups: Array = FileAccess.open("res://assets/world/fixed/forest.bin", FileAccess.READ).get_var()
-	var variants = {}
-	for group in groups: _forest_group(group, variants)
+	var groups := _forest_groups()
+	var cells: Dictionary = {}
+	for index in groups.size(): _collect_forest(groups[index], cells, index)
+	var variants := {}
+	for key in cells: _forest_cell(key, cells[key], variants)
 
-func _forest_group(group: Dictionary, variants: Dictionary) -> void:
-	var trees = load("res://scripts/regional_trees.gd")
-	var region = group.region
+func _forest_groups() -> Array:
+	var file := FileAccess.open_compressed("res://assets/world/fixed/forest-ids.bin", FileAccess.READ)
+	_forest_page_ids = file.get_var() if file != null else []
+	return FileAccess.open("res://assets/world/fixed/forest.bin", FileAccess.READ).get_var()
+
+func _collect_forest(group: Dictionary, cells: Dictionary, index: int) -> void:
+	var source_origin := Vector3(group.cell.x * 1024, 0, group.cell.y * 1024)
+	var ids: PackedStringArray = _forest_page_ids[index] if index < _forest_page_ids.size() else PackedStringArray()
+	var chunks := {}
+	for slot in group.transforms.size():
+		var frame: Transform3D = group.transforms[slot]
+		frame.origin += source_origin
+		var point := Vector2(frame.origin.x, frame.origin.z)
+		var tree_key := Vector2i((point / 48.0).floor())
+		if RoadSurface.on_road(point): continue
+		if terrain_stride(tree_key) == 3 and Fixed.reserved(point, 2.0): continue
+		var id := ids[slot] if slot < ids.size() else _find_tree_id(point, tree_key, chunks)
+		if world.state.taken.has(id): continue
+		var height := Fixed.height_at(point)
+		if Fixed.rebuilt() and not Fixed.tree_ground(point, height, int(group.region)): continue
+		frame.origin.y = _forest_ground_height(point)
+		var cell := Vector2i((point / FOREST_CELL).floor())
+		var key := Vector3i(cell.x, group.region, cell.y)
+		var bucket: Dictionary = cells.get_or_add(key, {"frames": [] as Array[Transform3D], "ids": PackedStringArray()})
+		frame.origin -= Vector3(cell.x * FOREST_CELL, 0, cell.y * FOREST_CELL)
+		bucket.frames.append(frame)
+		bucket.ids.append(id)
+
+func _find_tree_id(point: Vector2, key: Vector2i, chunks: Dictionary) -> String:
+	if not chunks.has(key): chunks[key] = Fixed.chunk(key).get("trees", [])
+	for record in chunks[key]:
+		var at := Vector2(record.point.x, record.point.z) + Vector2(key * 48)
+		if point.distance_squared_to(at) < 0.015625:
+			return str(record.get("id", "atlas_tree_%s_%s_%s" % [key.x, key.y, record.slot]))
+	return ""
+
+func _forest_ground_height(point: Vector2) -> float:
+	var grid := point / 3.0
+	var key := Vector2i(grid.floor())
+	var uv := grid - Vector2(key)
+	var b := Fixed.stream_height(key + Vector2i.RIGHT)
+	var c := Fixed.stream_height(key + Vector2i.DOWN)
+	if uv.x + uv.y <= 1.0:
+		var a := Fixed.stream_height(key)
+		return a + (b - a) * uv.x + (c - a) * uv.y
+	var d := Fixed.stream_height(key + Vector2i.ONE)
+	return d + (c - d) * (1.0 - uv.x) + (b - d) * (1.0 - uv.y)
+
+func _forest_cell(key: Vector3i, bucket: Dictionary, variants: Dictionary) -> void:
+	var trees = preload("res://scripts/regional_trees.gd")
+	var region := key.y
+	var transforms: Array[Transform3D] = bucket.frames
 	if not variants.has(region):
 		variants[region] = trees.distant_mesh(region)
-		for surface in range(variants[region].get_surface_count()): forest_materials.append(variants[region].surface_get_material(surface))
+		var material: ShaderMaterial = variants[region].material
+		material.set_shader_parameter("forest_range", _forest_range)
+		_forest_materials.append(material)
+	var holder := Node3D.new()
+	holder.name = "RegionalForest_%d_%d_%d" % [region, key.x, key.z]
+	holder.position = Vector3(key.x * FOREST_CELL, 0, key.z * FOREST_CELL)
+	add_child(holder)
+	B.instances(holder, transforms, variants[region], null)
+	var batch: MultiMeshInstance3D = holder.get_child(0)
+	batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	batch.set_meta("regional_tree_asset", trees.asset_id(region))
+	var tree_bounds := AABB(Vector3(-0.95, -0.25, -0.95), Vector3(1.9, 1.5, 1.9))
+	var bounds := transforms[0] * tree_bounds
+	for index in transforms.size():
+		var frame := transforms[index]
+		bounds = bounds.merge(frame * tree_bounds)
+		var id: String = bucket.ids[index]
+		if not id.is_empty():
+			_forest_instances[id] = {"batch": batch, "slot": index, "frame": frame, "hidden": false}
+	batch.custom_aabb = bounds
+	batch.visibility_range_end = _forest_range + FOREST_CELL * 0.75
+	batch.visibility_range_end_margin = 90.0
+	_forest_batches.append(batch)
 
-
-	var cells = {}; var source_origin = Vector3(group.cell.x * 1024, 0, group.cell.y * 1024)
-	for saved in group.transforms:
-		var frame: Transform3D = saved; frame.origin += source_origin
-		var cell = Vector2i(floori(frame.origin.x / FOREST_CELL), floori(frame.origin.z / FOREST_CELL))
-		if not cells.has(cell): cells[cell] = []
-		frame.origin -= Vector3(cell.x * FOREST_CELL, 0, cell.y * FOREST_CELL); cells[cell].append(frame)
-	for cell in cells:
-		var holder = Node3D.new(); holder.name = "RegionalForest_%d_%d_%d" % [region, cell.x, cell.y]; holder.position = Vector3(cell.x * FOREST_CELL, 0, cell.y * FOREST_CELL); add_child(holder)
-		var transforms: Array[Transform3D] = []
-		transforms.assign(cells[cell])
-		B.instances(holder, transforms, variants[region], null)
-		var batch = holder.get_child(0); batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; batch.set_meta("regional_tree_asset", trees.asset_id(region))
-		var source_bounds = AABB(Vector3(-0.7, -0.2, -0.7), Vector3(1.4, 1.4, 1.4))
-		var bounds = transforms[0] * source_bounds
-		for frame in transforms: bounds = bounds.merge(frame * source_bounds)
-		batch.custom_aabb = bounds
-		# Beyond this the fog has fully swallowed the impostors.
-		batch.visibility_range_end = FOREST_RANGE
-
-func _lake(lake: Dictionary) -> void:
-	var mesh = preload("res://scripts/water_profile.gd").lake_mesh(lake)
+func _lake(lake: Dictionary, mesh: ArrayMesh) -> void:
+	if mesh == null: mesh = preload("res://scripts/water_profile.gd").lake_mesh(lake)
 	var material = _water_material(str(lake.kind))
 	material.set_shader_parameter("still_lake", true)
-	material.set_shader_parameter("foam_start", 1.0 - minf(0.18, 2.8 / minf(lake.extent.x, lake.extent.y)))
+	material.set_shader_parameter("foam_start", 0.84)
 	material.set_shader_parameter("wave_strength", 0.035)
 	var surface = B.mesh(self, mesh, material)
 	surface.name = "Lake_" + lake.kind; surface.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	if str(lake.kind) != "lava": _embankments(lake)
+	if str(lake.kind) != "lava":
+		_embankments(lake)
+		_shore_queue.append({"kind": "lake", "profile": lake})
 
 ## Where a lake's shore runs over ground lower than the water (and no river carries it on),
 ## a stone embankment holds the water in, so it never hangs in the air.
@@ -294,19 +534,10 @@ func _embankments(lake: Dictionary) -> void:
 		built += 1
 	set_meta("lake_embankments", int(get_meta("lake_embankments", 0)) + built)
 
-func _bridge(record: Dictionary) -> void:
-	var p = atlas.point(Vector2(record.point[0], record.point[1]))
-	var root = Node3D.new(); root.name = "RoadBridge"; add_child(root)
-	root.position = Vector3(p.x, world.surface_height_at(p.x, p.y), p.y)
-	root.rotation.y = -deg_to_rad(float(record.angle))
-	load("res://scripts/landmark_art.gd").bridge(root, Vector3.ZERO, 19, 4.5)
-	B.batch_static(root)
-	for mesh in root.find_children("*", "GeometryInstance3D", true, false): mesh.visibility_range_end = 280
+func _bridge(crossing: Dictionary) -> void:
+	preload("res://scripts/road_crossings.gd").build(self, world, crossing)
 
 func stream_at(position: Vector3) -> void:
-	if distant != null: distant.material_override.set_shader_parameter("viewer", Vector2(position.x, position.z))
-	if bank_material != null: bank_material.set_shader_parameter("viewer", Vector2(position.x, position.z))
-	for material in forest_materials: material.set_shader_parameter("viewer", Vector2(position.x, position.z))
 	var wanted = {}
 	for group in atlas.island_groups():
 		if Vector2(position.x, position.z).distance_to(group.pos) < 280:
@@ -369,6 +600,7 @@ func _volcanic_fire() -> void:
 	var cells = {}
 	for record in records:
 		var p: Vector3 = record.point; var size: float = record.size
+		if Fixed.rebuilt(): p.y = Fixed.height_at(Vector2(p.x, p.z))
 		var cell = Vector2i(floori(p.x / 192), floori(p.z / 192))
 		if not cells.has(cell): cells[cell] = []
 		var origin = Vector3(cell.x * 192, 0, cell.y * 192)

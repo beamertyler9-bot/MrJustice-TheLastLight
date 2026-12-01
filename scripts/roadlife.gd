@@ -22,7 +22,12 @@ var fish_age = 0.0
 var fish_bite = 0.0
 var fish_announced = false
 var fishing_visual: Node3D
-func setup(context) -> void:
+var roadside_queue: Array[int] = []
+var dock_queue: Array = []
+var dock_search := {}
+var dock_index := 0
+
+func setup(context, defer_docks := false) -> void:
  name = "RoadsideLife"; game = context; clock = game.state.journey_time
  var previous = ""; var line: Dictionary = {}
  for road in game.world.atlas.roads():
@@ -32,7 +37,10 @@ func setup(context) -> void:
    line = {"name": str(road.name), "points": [road.a], "lengths": [0.0], "length": 0.0}; previous = str(road.name)
   line.length += road.a.distance_to(road.b); line.points.append(road.b); line.lengths.append(line.length)
  if not line.is_empty(): _finish_route(line)
- _plan_docks()
+ dock_queue = game.world.atlas.lakes().filter(func (lake): return lake.kind != "lava" and float(lake.height) <= 700.0)
+ if not defer_docks:
+  while not roadside_queue.is_empty(): _place_stop(roadside_queue.pop_front())
+  while not dock_queue.is_empty() or not dock_search.is_empty(): _step_dock()
  set_meta("traveler_count", travelers.size()); set_meta("stop_count", stops.size())
 func _finish_route(line: Dictionary) -> void:
  if line.length < 80: return
@@ -42,6 +50,10 @@ func _finish_route(line: Dictionary) -> void:
   var kind = "trader" if i % 4 == 0 else "rider" if i % 3 == 0 else "walker"
   travelers.append({"id": "road_%d_%d" % [index, i], "route": index, "offset": line.length * (i + 0.25) / count, "kind": kind, "speed": 1.05 if kind == "trader" else 2.3 if kind == "rider" else 0.9})
 
+ roadside_queue.append(index)
+
+func _place_stop(index: int) -> void:
+ var line: Dictionary = routes[index]
  for fraction in [0.38, 0.62, 0.24, 0.76]:
   var sample = sample_route(index, line.length * fraction); var normal = Vector2(-sample.direction.y, sample.direction.x)
   var point: Vector2 = sample.point + normal * 12
@@ -58,23 +70,31 @@ func _camp_safe(p: Vector2) -> bool:
    for tree in fixed.chunk(Vector2i(x, z)).get("trees", []):
     if tree is Dictionary and tree.has("pos") and Vector2(tree.pos.x, tree.pos.z).distance_to(p) < 5: return false
  return true
-func _plan_docks() -> void:
- var index = 0
- for lake in game.world.atlas.lakes():
-  if lake.kind == "lava" or float(lake.height) > 700: continue
-  var best = {}; var score = INF
-  for edge in lake.outline:
-   var out: Vector2 = (edge - lake.pos).normalized()
-   for distance in [2.0, 5.0, 9.0, 14.0]:
-    var p: Vector2 = edge + out * distance; var h = game.world.surface_height_at(p.x, p.y)
-    var inner: Vector2 = p - out * 8.0
-    if not game.world.dry_surface_at(p, 0.6) or absf(h - lake.height) > 2.4: continue
-    if preload("res://scripts/water_profile.gd").liquid_at(inner).is_empty(): continue
-    if game.world.atlas.reserved(p, 3): continue
-    var road_distance = game.world.atlas.path_distance(p)
-    var cost = (road_distance if is_finite(road_distance) else 10000.0 + p.distance_to(lake.pos) * 0.01) + absf(h - lake.height) * 8
-    if cost < score: score = cost; best = {"id": "fishing_%d" % index, "kind": "dock", "point": p, "direction": -out, "water_height": float(lake.height), "name": "Cola Lake angling outpost" if lake.kind == "cola" else "Lakeside angling outpost"}
-  if not best.is_empty(): stops.append(best); index += 1
+func _step_dock() -> void:
+ if dock_search.is_empty():
+  if dock_queue.is_empty(): return
+  dock_search = {"lake": dock_queue.pop_front(), "edge": 0, "best": {}, "score": INF}
+ var lake: Dictionary = dock_search.lake
+ var edge: Vector2 = lake.outline[dock_search.edge]
+ var out: Vector2 = (edge - lake.pos).normalized()
+ for distance in [2.0, 5.0, 9.0, 14.0]:
+  var p: Vector2 = edge + out * distance
+  var h: float = game.world.surface_height_at(p.x, p.y)
+  if absf(h - lake.height) > 2.4 or not game.world.dry_surface_at(p, 0.6): continue
+  if preload("res://scripts/water_profile.gd").liquid_at(p - out * 8.0).is_empty(): continue
+  if game.world.atlas.reserved(p, 3): continue
+  var road_distance: float = game.world.atlas.path_distance(p)
+  var cost := (road_distance if is_finite(road_distance) else 10000.0 + p.distance_to(lake.pos) * 0.01) + absf(h - lake.height) * 8.0
+  if cost < dock_search.score:
+   dock_search.score = cost
+   dock_search.best = {"id": "fishing_%d" % dock_index, "kind": "dock", "point": p, "direction": -out, "water_height": float(lake.height), "name": "Cola Lake angling outpost" if lake.kind == "cola" else "Lakeside angling outpost"}
+ dock_search.edge += 1
+ if dock_search.edge < lake.outline.size(): return
+ if not dock_search.best.is_empty():
+  stops.append(dock_search.best)
+  dock_index += 1
+  set_meta("stop_count", stops.size())
+ dock_search.clear()
 func sample_route(index: int, distance: float) -> Dictionary:
  var route: Dictionary = routes[index]; var phase = fposmod(distance, route.length * 2); var reverse = phase > route.length
  var d = route.length * 2 - phase if reverse else phase
@@ -93,6 +113,12 @@ func traveler_position(record: Dictionary) -> Dictionary:
  return sample
 func _process(dt: float) -> void:
  if game == null or game.mode != "play" or not is_instance_valid(game.player): return
+ if not roadside_queue.is_empty():
+  _place_stop(roadside_queue.pop_front())
+  set_meta("stop_count", stops.size())
+ var deadline := Time.get_ticks_usec() + 460
+ while (not dock_queue.is_empty() or not dock_search.is_empty()) and Time.get_ticks_usec() < deadline:
+  _step_dock()
  clock += dt; select_clock -= dt
  if select_clock <= 0: select_clock = 0.25; refresh(game.player.global_position)
  for id in live:

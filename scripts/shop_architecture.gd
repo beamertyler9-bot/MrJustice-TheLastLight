@@ -4,6 +4,7 @@ const B = preload("res://scripts/build.gd")
 const O = preload("res://scripts/world_overhaul.gd")
 const A = preload("res://scripts/imported_assets.gd")
 const Details = preload("res://scripts/household_details.gd")
+const Furniture = preload("res://scripts/building_interiors.gd")
 
 static func service(purpose: String) -> bool: return purpose in ["stores", "workshop", "bakery", "inn", "smith_shop", "merchant_shop"]
 static func layout(width: float, depth: float, purpose: String, identity: String) -> Dictionary:
@@ -12,12 +13,9 @@ static func layout(width: float, depth: float, purpose: String, identity: String
 	return {"keeper": keeper, "customer": Vector3(-0.43, 0.035, keeper.z), "counter": Vector3(-1.35, 0.035, keeper.z), "counter_size": Vector3(0.64, 0.82, length), "staff": Rect2(-half + 0.22, -depth * 0.5 + 0.25, maxf(0.9, half - 1.98), depth - 0.5), "purpose": purpose, "identity": identity}
 
 static func prop(parent: Node3D, id: String, at: Vector3, size: Vector3, yaw: float = 0, solid: bool = false) -> Node3D:
-	if A.entry(id).is_empty(): return null
 	var fitted_size = Vector3(size.z, size.y, size.x) if absf(sin(yaw)) > 0.99 else size
-	var node = O.fit(parent, id, at, fitted_size, yaw)
-	if node != null:
-		node.set_meta("furniture_id", id); node.set_meta("furniture_size", size); node.set_meta("furniture_solid", solid)
-		if solid: O.support_box(node, Vector3(0, size.y * 0.5, 0) / node.scale, fitted_size / node.scale)
+	var node := Furniture.prop(parent, id, at, fitted_size, yaw, solid)
+	if node != null: node.set_meta("furniture_size", size)
 	return node
 
 static func furnish(house: Node3D, width: float, depth: float, purpose: String, identity: String, region: int) -> void:
@@ -33,10 +31,6 @@ static func furnish(house: Node3D, width: float, depth: float, purpose: String, 
 	counter.set_meta("furniture_id", "service_counter"); counter.set_meta("furniture_size", Vector3(size.x, 0.87, size.z)); counter.set_meta("furniture_solid", true)
 	for z in [-size.z * 0.4, 0, size.z * 0.4]: B.box(counter, Vector3(size.x * 0.5 + 0.014, 0.38, z), Vector3(0.028, 0.65, 0.045), edge)
 	for y in [0.13, 0.68]: B.box(counter, Vector3(size.x * 0.5 + 0.022, y, 0), Vector3(0.032, 0.055, size.z - 0.06), edge)
-	prop(room, "kaykit_journal_closed", data.counter + Vector3(0, 0.875, -size.z * 0.3), Vector3(0.32, 0.09, 0.26), 0.08)
-	var cup = "qprop_cup" if not A.entry("qprop_cup").is_empty() else "qprop_pot_1"
-	prop(room, cup, data.counter + Vector3(0.02, 0.875, size.z * 0.3), Vector3(0.15, 0.2, 0.15))
-	prop(room, "resource_iron_bars_stack_small" if house.get_meta("shop_kind") == "smith" else "qprop_farmcrate_apple", data.counter + Vector3(0, 0.875, 0.1), Vector3(0.42, 0.14, 0.4))
 	B.box(room, Vector3(0.22, 0.043, 0.45), Vector3(1.75, 0.014, 1.65), B.world_surface("cloth", "#8a7662"))
 	var wall_stock = Vector3(-half + 0.72, 0.95, back + 0.2)
 	if house.get_meta("shop_kind") == "smith":
@@ -78,11 +72,12 @@ static func smith_bay(house: Node3D, width: float, depth: float, region: int = 9
 			B.box(bay, Vector3(x, 1.42, z), Vector3(0.18, 2.84, 0.2), wood, true)
 		B.box(bay, Vector3(x, 2.75, 0), Vector3(0.22, 0.21, length + 0.25), wood)
 	B.box(bay, Vector3(middle, 2.78, -length * 0.5 + 0.18), Vector3(finish - start, 0.22, 0.22), wood)
-	var roof = B.box(bay, Vector3(middle, 2.95, 0), Vector3(finish - start + 0.42, 0.16, length + 0.5), B.world_surface("stone", "#5a6065")); roof.rotation.z = -0.12
+	var roof_color: String = preload("res://scripts/settlement_palettes.gd").roof_for(region)
+	var roof = B.box(bay, Vector3(middle, 2.95, 0), Vector3(finish - start + 0.42, 0.16, length + 0.5), B.world_surface("stone", roof_color)); roof.rotation.z = -0.12
 
 	for i in range(7):
 		var x = lerpf(start - 0.1, finish + 0.1, float(i) / 6)
-		var tile = B.box(bay, Vector3(x, 2.98 - (x - middle) * 0.12 + 0.014, 0), Vector3(0.61, 0.075, length + 0.52), B.world_surface("stone", "#61676c" if i % 2 else "#596066")); tile.rotation.z = -0.12
+		var tile = B.box(bay, Vector3(x, 2.98 - (x - middle) * 0.12 + 0.014, 0), Vector3(0.61, 0.075, length + 0.52), B.world_surface("stone", roof_color)); tile.rotation.z = -0.12
 	var hearth = Node3D.new(); hearth.name = "StoneForgeHearth"; hearth.position = Vector3(start + 0.95, 0.035, -length * 0.24); hearth.add_to_group("shop_hearth"); bay.add_child(hearth)
 	B.box(hearth, Vector3(0, 0.21, 0), Vector3(1.55, 0.42, 1.25), dark, true)
 	B.box(hearth, Vector3(0, 0.98, -0.48), Vector3(1.55, 1.55, 0.3), stone, true)
@@ -146,3 +141,7 @@ static func bind_vendor(actor: Node3D, house: Node3D) -> void:
 	var facing = actor.work_target - actor.position; actor.rotation.y = atan2(facing.x, facing.z)
 	actor.set_meta("shop_owner", actor.get_path_to(house)); actor.set_meta("shop_owner_id", house.get_meta("plot_id", house.name)); actor.add_to_group("shopkeeper")
 	house.set_meta("shop_vendor_id", str(actor.get_meta("id", actor.name)))
+	if house.get_meta("separate_interior", false):
+		house.set_meta("separate_room_vendor", weakref(actor))
+		actor.hide()
+		actor.process_mode = Node.PROCESS_MODE_DISABLED

@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Expansion = preload("res://scripts/settlement_expansion.gd")
+
 const B = preload("res://scripts/build.gd")
 const ORIGIN_OFFSET = Vector2(-130, 30)
 const DISTRICTS = [
@@ -28,6 +30,8 @@ static func _load() -> void:
  for route in _data.roads:
   for i in range(route.points.size() - 1):
    _streets.append({"a": _v(route.points[i]), "b": _v(route.points[i + 1]), "width": float(route.width), "owner": int(route.owner), "kind": str(route.kind)})
+ Expansion.append_to("alderhaven", _plots, _streets)
+
 static func plots() -> Array:
  _load(); return _plots.duplicate(true)
 static func streets() -> Array:
@@ -47,13 +51,14 @@ static func _cells(bounds: Rect2) -> Array:
 static func configure(center: Vector2, floor_height: float) -> void:
  _load(); _center = center; _floor = floor_height; _pads.clear(); _lanes.clear(); _water.clear()
  for plot in _plots:
+  if plot.get("expansion", false): continue
   var rect = Rect2(plot.p - plot.footprint * 0.5, plot.footprint).grow(2)
   var record = {"rect": rect, "height": _grade(plot.p)}
   for key in _cells(rect.grow(8)):
    if not _pads.has(key): _pads[key] = []
    _pads[key].append(record)
  for r in _streets:
-  if r.kind == "bridge": continue
+  if r.kind == "bridge" or r.get("expansion", false): continue
   var rect = Rect2(r.a, Vector2.ZERO).expand(r.b).grow(r.width * 0.5 + 9)
   for key in _cells(rect):
    if not _lanes.has(key): _lanes[key] = []
@@ -96,20 +101,23 @@ static func terrain_height(point: Vector2, original: float, _site_pos: Vector2, 
   if weight > strongest: strongest = weight; target = pad.height
  return lerpf(result, target, strongest)
 static func reserved(local: Vector2, padding: float) -> bool:
+ if Expansion.reserved("alderhaven", local, padding): return true
  _load()
  if Rect2(-18, -19, 36, 38).grow(padding).has_point(local): return true
  for p in _plots:
+  if p.get("expansion", false): continue
   if Rect2(p.p - p.footprint * 0.5, p.footprint).grow(padding + 3).has_point(local): return true
   var heading = Vector2(sin(p.heading), cos(p.heading))
   var door = p.p + heading * (p.d * 0.5 + 1.5)
   if local.distance_to(Geometry2D.get_closest_point_to_segment(local, door, p.approach)) < padding + 1.5: return true
  for r in _streets:
+  if r.get("expansion", false): continue
   if local.distance_to(Geometry2D.get_closest_point_to_segment(local, r.a, r.b)) < r.width * 0.5 + padding + 1: return true
  return Rect2(-106, 20, 35, 17).grow(padding).has_point(local)
-static func attach_path(world, house: Node3D, site: Dictionary, plot: Dictionary) -> void:
+static func attach_path(world, house: Node3D, site: Dictionary, plot: Dictionary, deck_height: float = -INF) -> void:
  var paths = load("res://scripts/building_paths.gd")
  var access = load("res://scripts/building_access.gd")
- access.ground_exterior(house, world)
+ access.ground_exterior(house, world, deck_height)
  var frame: Transform3D = paths.frame(house)
  var entry: Vector3 = frame * house.get_node("BuildingEntry").position
  var target: Vector2 = site.pos + plot.approach
@@ -149,9 +157,9 @@ static func _bridge(world, parent: Node3D, site: Dictionary, pier: bool = false)
   var outside = edge + Vector2(side * 5, 0)
   var ground: float = world.surface_height_at(site.pos.x + outside.x, site.pos.y + outside.y)
   var ramp = Node3D.new(); ramp.name = "CargoPierRamp" if pier else ("WestBridgeRampWest" if side < 0 else "WestBridgeRampEast"); parent.add_child(ramp)
-  ramp.position = Vector3((edge.x + outside.x) * 0.5, (top + ground) * 0.5 - 0.08, a.y)
-  ramp.rotation.z = atan2((ground - top) * side, 5.0)
-  B.box(ramp, Vector3.ZERO, Vector3(sqrt(25 + pow(ground - top, 2)), 0.16, width - 0.4), wood, true)
+  var shore := Vector3(site.pos.x + outside.x, ground, site.pos.y + outside.y)
+  var landing := Vector3(site.pos.x + edge.x, top, site.pos.y + edge.y)
+  preload("res://scripts/road_crossings.gd").build_approach(ramp, world, shore, landing, wood, width - 0.4)
  root.set_meta("deck_height", top); root.set_meta("start", site.pos + a); root.set_meta("end", site.pos + b)
 static func district_art(world, parent: Node3D, site: Dictionary, district: Dictionary) -> void:
  _load(); var P = load("res://scripts/locations.gd")
@@ -159,9 +167,7 @@ static func district_art(world, parent: Node3D, site: Dictionary, district: Dict
  for route in _streets:
   if route.owner != index: continue
   if route.kind == "bridge": _bridge(world, parent, site)
-  else: _paint_street(world, parent, site.pos, route.a, route.b, route.width)
  if index == 3:
-  _paint_street(world, parent, site.pos, Vector2(-16, 0), Vector2(16, 0), 34)
   var high: float = world.height_at(site.pos.x, site.pos.y)
   var stone = B.world_surface("stone", "#b8aa8c")
   B.cyl(parent, Vector3(0, high + 0.3, 0), 2.4, 0.6, stone, true)
@@ -199,18 +205,6 @@ static func path_distance(point: Vector2) -> float:
  var p = point - _center; var key = Vector2i(floori(p.x / 32), floori(p.y / 32)); var nearest = INF
  for r in _lanes.get(key, []): nearest = minf(nearest, p.distance_to(Geometry2D.get_closest_point_to_segment(p, r.a, r.b)))
  return nearest
-static func fit_distant(source: ArrayMesh) -> ArrayMesh:
- var result = ArrayMesh.new(); var fixed = load("res://scripts/fixed_world.gd"); var brindlewick = load("res://scripts/brindlewick_masterplan.gd")
- for surface in range(source.get_surface_count()):
-  var arrays = source.surface_get_arrays(surface); var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-  for i in range(vertices.size()):
-   var p = Vector2(vertices[i].x, vertices[i].z)
-   if affects(p) or brindlewick.affects(p): vertices[i].y = fixed.height_at(p)
-  arrays[Mesh.ARRAY_VERTEX] = vertices
-  result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-  result.surface_set_material(surface, source.surface_get_material(surface))
- return result
-
 static func support_house(world, house: Node3D, plot: Dictionary, collision: bool = true) -> void:
 
 
@@ -228,7 +222,7 @@ static func support_house(world, house: Node3D, plot: Dictionary, collision: boo
    var ground: float = world.surface_height_at(p.x, p.z)
    lowest = minf(lowest, ground - 0.3); samples.append(Vector3(p.x, ground, p.z))
  var bottom = lowest - house.global_position.y; var top = -0.2
- B.box(foundation, Vector3(0, (bottom + top) * 0.5, 0), Vector3(half.x * 2, top - bottom, half.y * 2), B.world_surface("stone", "#a09a87"), collision)
+ B.box(foundation, Vector3(0, (bottom + top) * 0.5, 0), Vector3(half.x * 2, top - bottom, half.y * 2), B.world_surface("stone", house.get_meta("settlement_foundation_color", "#a09a87")), collision)
  foundation.set_meta("bottom_world", lowest); foundation.set_meta("terrain_samples", samples)
  foundation.set_meta("floor_world", house.global_position.y)
 static func compact_forge(parent: Node3D, width: float, depth: float) -> void:

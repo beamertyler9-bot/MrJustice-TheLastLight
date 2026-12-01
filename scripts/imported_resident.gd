@@ -19,6 +19,7 @@ var elapsed = 0.0
 var context = "home"
 var travel_speed = 1.1
 var wave_weight = 0.0
+var task_weight := 0.0
 var initial_phase = 0.0
 var gaze_weight = 0.0
 var neck = -1
@@ -128,7 +129,7 @@ func _aim(bone: int, child: int, target: Vector3, weight: float) -> void:
 	var delta = q.inverse() * Quaternion(from.normalized(), to.normalized()) * q
 	skeleton.set_bone_pose_rotation(bone, (skeleton.get_bone_pose_rotation(bone) * Quaternion.IDENTITY.slerp(delta, weight)).normalized())
 	skeleton.force_update_all_bone_transforms()
-func animate(dt: float, moving: bool, greeting: bool) -> void:
+func animate(dt: float, moving: bool, greeting: bool, counter_task: Vector3 = Vector3.INF) -> void:
 	if player == null or dt < 0: return
 	if dt == 0 and elapsed > 0: return
 	var next = "walk" if moving else "natural/wait"
@@ -165,3 +166,13 @@ func animate(dt: float, moving: bool, greeting: bool) -> void:
 		var side = -1.0 if shoulder.x < 0 else 1.0
 		_aim(upper, lower, shoulder + Vector3(side * 0.38, -0.08, 0.16), wave_weight)
 		_aim(lower, hand, shoulder + Vector3(side * (0.25 + sin(elapsed * 5) * 0.035), 0.59, 0.28), wave_weight)
+	task_weight = lerpf(task_weight, 1.0 if counter_task.is_finite() else 0.0, 1.0 - exp(-dt * 5.5))
+	if task_weight > 0.001 and counter_task.is_finite() and upper >= 0 and lower >= 0:
+		var target := skeleton.to_local(counter_task)
+		var rhythm: float = elapsed * (5.3 if context == "smith" else 3.1) + initial_phase * TAU
+		target.x += sin(rhythm) * 0.07
+		target.y += 0.045 + absf(cos(rhythm)) * 0.1
+		var shoulder: Vector3 = skeleton.get_bone_global_pose(upper).origin
+		var crooked := target.lerp(shoulder, 0.38) + Vector3(signf(shoulder.x) * 0.11, -0.12, 0)
+		_aim(upper, lower, crooked, task_weight * 0.84)
+		_aim(lower, hand, target, task_weight * 0.86)

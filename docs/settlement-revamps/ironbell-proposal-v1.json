@@ -1,0 +1,813 @@
+{
+  "status": "proposal awaiting review",
+  "site": "ironbell",
+  "origin": [
+    2658,
+    834
+  ],
+  "region": 11,
+  "units": "metres",
+  "plots": [
+    {
+      "number": 1,
+      "title": "Roadward inn",
+      "position": [
+        -64,
+        -62
+      ],
+      "footprint": [
+        12,
+        12
+      ],
+      "type": "trade",
+      "door": "S",
+      "approach": [
+        -64,
+        -49
+      ]
+    },
+    {
+      "number": 2,
+      "title": "North watch",
+      "position": [
+        -38,
+        -62
+      ],
+      "footprint": [
+        14,
+        12
+      ],
+      "type": "civic",
+      "door": "S",
+      "approach": [
+        -38,
+        -49
+      ]
+    },
+    {
+      "number": 3,
+      "title": "Oren’s bell hall",
+      "position": [
+        -12,
+        -62
+      ],
+      "footprint": [
+        14,
+        12
+      ],
+      "type": "civic",
+      "door": "S",
+      "approach": [
+        -12,
+        -49
+      ]
+    },
+    {
+      "number": 4,
+      "title": "City records",
+      "position": [
+        12,
+        -62
+      ],
+      "footprint": [
+        14,
+        12
+      ],
+      "type": "civic",
+      "door": "S",
+      "approach": [
+        12,
+        -49
+      ]
+    },
+    {
+      "number": 5,
+      "title": "Stonemasons’ lodge",
+      "position": [
+        38,
+        -62
+      ],
+      "footprint": [
+        14,
+        12
+      ],
+      "type": "work",
+      "door": "S",
+      "approach": [
+        38,
+        -49
+      ]
+    },
+    {
+      "number": 6,
+      "title": "Quarry supply",
+      "position": [
+        64,
+        -62
+      ],
+      "footprint": [
+        12,
+        12
+      ],
+      "type": "trade",
+      "door": "S",
+      "approach": [
+        64,
+        -49
+      ]
+    },
+    {
+      "number": 7,
+      "title": "Travel tack shop",
+      "position": [
+        -64,
+        -35
+      ],
+      "footprint": [
+        12,
+        12
+      ],
+      "type": "trade",
+      "door": "S",
+      "approach": [
+        -64,
+        -22
+      ]
+    },
+    {
+      "number": 8,
+      "title": "Dori’s stone yard",
+      "position": [
+        -38,
+        -35
+      ],
+      "footprint": [
+        14,
+        12
+      ],
+      "type": "work",
+      "door": "S",
+      "approach": [
+        -38,
+        -22
+      ]
+    },
+    {
+      "number": 9,
+      "title": "Pella’s bakery",
+      "position": [
+        -12,
+        -35
+      ],
+      "footprint": [
+        14,
+        12
+      ],
+      "type": "trade",
+      "door": "S",
+      "approach": [
+        -12,
+        -22
+      ]
+    },
+    {
+      "number": 10,
+      "title": "Ilyra’s loomhouse",
+      "position": [
+        12,
+        -35
+      ],
+      "footprint": [
+        14,
+        12
+      ],
+      "type": "work",
+      "door": "S",
+      "approach": [
+        12,
+        -22
+      ]
+    },
+    {
+      "number": 11,
+      "title": "Toolmaker’s shop",
+      "position": [
+        38,
+        -35
+      ],
+      "footprint": [
+        14,
+        12
+      ],
+      "type": "work",
+      "door": "S",
+      "approach": [
+        38,
+        -22
+      ]
+    },
+    {
+      "number": 12,
+      "title": "East gate office",
+      "position": [
+        64,
+        -35
+      ],
+      "footprint": [
+        12,
+        12
+      ],
+      "type": "civic",
+      "door": "S",
+      "approach": [
+        64,
+        -22
+      ]
+    },
+    {
+      "number": 13,
+      "title": "Wagon repair",
+      "position": [
+        -64,
+        -8
+      ],
+      "footprint": [
+        12,
+        12
+      ],
+      "type": "work",
+      "door": "S",
+      "approach": [
+        -64,
+        8
+      ]
+    },
+    {
+      "number": 14,
+      "title": "Mara’s provisions",
+      "position": [
+        -38,
+        -8
+      ],
+      "footprint": [
+        14,
+        12
+      ],
+      "type": "trade",
+      "door": "S",
+      "approach": [
+        -38,
+        8
+      ]
+    },
+    {
+      "number": 15,
+      "title": "Hester’s forge",
+      "position": [
+        38,
+        -8
+      ],
+      "footprint": [
+        14,
+        12
+      ],
+      "type": "work",
+      "door": "S",
+      "approach": [
+        38,
+        8
+      ]
+    },
+    {
+      "number": 16,
+      "title": "Trade weighhouse",
+      "position": [
+        64,
+        -8
+      ],
+      "footprint": [
+        12,
+        12
+      ],
+      "type": "civic",
+      "door": "S",
+      "approach": [
+        64,
+        8
+      ]
+    },
+    {
+      "number": 17,
+      "title": "West lane cottage",
+      "position": [
+        -64,
+        24
+      ],
+      "footprint": [
+        12,
+        12
+      ],
+      "type": "home",
+      "door": "N",
+      "approach": [
+        -64,
+        8
+      ]
+    },
+    {
+      "number": 18,
+      "title": "Kitchen house",
+      "position": [
+        -38,
+        24
+      ],
+      "footprint": [
+        14,
+        12
+      ],
+      "type": "home",
+      "door": "N",
+      "approach": [
+        -38,
+        8
+      ]
+    },
+    {
+      "number": 19,
+      "title": "Sable’s apothecary",
+      "position": [
+        38,
+        24
+      ],
+      "footprint": [
+        14,
+        12
+      ],
+      "type": "trade",
+      "door": "N",
+      "approach": [
+        38,
+        8
+      ]
+    },
+    {
+      "number": 20,
+      "title": "Reed family home",
+      "position": [
+        64,
+        24
+      ],
+      "footprint": [
+        12,
+        12
+      ],
+      "type": "home",
+      "door": "N",
+      "approach": [
+        64,
+        8
+      ]
+    },
+    {
+      "number": 21,
+      "title": "Caravan stables",
+      "position": [
+        -64,
+        58
+      ],
+      "footprint": [
+        12,
+        12
+      ],
+      "type": "work",
+      "door": "N",
+      "approach": [
+        -64,
+        41
+      ]
+    },
+    {
+      "number": 22,
+      "title": "Grain store",
+      "position": [
+        -38,
+        58
+      ],
+      "footprint": [
+        14,
+        12
+      ],
+      "type": "work",
+      "door": "N",
+      "approach": [
+        -38,
+        41
+      ]
+    },
+    {
+      "number": 23,
+      "title": "Gorrin’s freight hall",
+      "position": [
+        -12,
+        58
+      ],
+      "footprint": [
+        14,
+        12
+      ],
+      "type": "civic",
+      "door": "N",
+      "approach": [
+        -12,
+        41
+      ]
+    },
+    {
+      "number": 24,
+      "title": "Windmill store",
+      "position": [
+        12,
+        58
+      ],
+      "footprint": [
+        14,
+        12
+      ],
+      "type": "trade",
+      "door": "N",
+      "approach": [
+        12,
+        41
+      ]
+    },
+    {
+      "number": 25,
+      "title": "South gate inn",
+      "position": [
+        38,
+        58
+      ],
+      "footprint": [
+        14,
+        12
+      ],
+      "type": "trade",
+      "door": "N",
+      "approach": [
+        38,
+        41
+      ]
+    },
+    {
+      "number": 26,
+      "title": "Meadow cottages",
+      "position": [
+        64,
+        58
+      ],
+      "footprint": [
+        12,
+        12
+      ],
+      "type": "home",
+      "door": "N",
+      "approach": [
+        64,
+        41
+      ]
+    }
+  ],
+  "roads": [
+    {
+      "name": "northwest",
+      "points": [
+        [
+          -84,
+          -77
+        ],
+        [
+          -72,
+          -77
+        ],
+        [
+          -51,
+          -77
+        ],
+        [
+          -51,
+          -49
+        ]
+      ],
+      "width": 6
+    },
+    {
+      "name": "north",
+      "points": [
+        [
+          -56,
+          -84
+        ],
+        [
+          -56,
+          -77
+        ],
+        [
+          -51,
+          -77
+        ]
+      ],
+      "width": 5
+    },
+    {
+      "name": "east",
+      "points": [
+        [
+          84,
+          4.2
+        ],
+        [
+          78,
+          8
+        ],
+        [
+          69,
+          8
+        ]
+      ],
+      "width": 6
+    },
+    {
+      "name": "southeast",
+      "points": [
+        [
+          84,
+          77.28
+        ],
+        [
+          78,
+          67
+        ],
+        [
+          78,
+          41
+        ],
+        [
+          69,
+          41
+        ]
+      ],
+      "width": 6
+    },
+    {
+      "name": "south",
+      "points": [
+        [
+          4.66666,
+          84
+        ],
+        [
+          0,
+          75
+        ],
+        [
+          0,
+          41
+        ]
+      ],
+      "width": 7
+    },
+    {
+      "name": "street x-51",
+      "points": [
+        [
+          -51,
+          -49
+        ],
+        [
+          -51,
+          70
+        ]
+      ],
+      "width": 5
+    },
+    {
+      "name": "street x-25",
+      "points": [
+        [
+          -25,
+          -49
+        ],
+        [
+          -25,
+          70
+        ]
+      ],
+      "width": 5
+    },
+    {
+      "name": "street x25",
+      "points": [
+        [
+          25,
+          -49
+        ],
+        [
+          25,
+          70
+        ]
+      ],
+      "width": 5
+    },
+    {
+      "name": "street x51",
+      "points": [
+        [
+          51,
+          -49
+        ],
+        [
+          51,
+          70
+        ]
+      ],
+      "width": 5
+    },
+    {
+      "name": "street z-49",
+      "points": [
+        [
+          -74,
+          -49
+        ],
+        [
+          74,
+          -49
+        ]
+      ],
+      "width": 5
+    },
+    {
+      "name": "street z-22",
+      "points": [
+        [
+          -74,
+          -22
+        ],
+        [
+          74,
+          -22
+        ]
+      ],
+      "width": 5
+    },
+    {
+      "name": "street z8",
+      "points": [
+        [
+          -74,
+          8
+        ],
+        [
+          74,
+          8
+        ]
+      ],
+      "width": 7
+    },
+    {
+      "name": "street z41",
+      "points": [
+        [
+          -74,
+          41
+        ],
+        [
+          74,
+          41
+        ]
+      ],
+      "width": 5
+    }
+  ],
+  "courts": [
+    {
+      "title": "Bell Market",
+      "position": [
+        0,
+        -7
+      ],
+      "footprint": [
+        38,
+        21
+      ],
+      "kiosks": [
+        [
+          -13,
+          -12
+        ],
+        [
+          -13,
+          -3
+        ],
+        [
+          13,
+          -12
+        ],
+        [
+          13,
+          -3
+        ]
+      ],
+      "bell": [
+        0,
+        -7
+      ],
+      "entry": [
+        [
+          0,
+          8
+        ],
+        [
+          0,
+          3.5
+        ]
+      ]
+    },
+    {
+      "title": "Willow Green",
+      "position": [
+        0,
+        25
+      ],
+      "footprint": [
+        38,
+        24
+      ],
+      "trees": [
+        [
+          -12,
+          17
+        ],
+        [
+          12,
+          17
+        ],
+        [
+          -12,
+          33
+        ],
+        [
+          12,
+          33
+        ]
+      ],
+      "beds": [
+        [
+          -9,
+          25
+        ],
+        [
+          9,
+          25
+        ]
+      ],
+      "entry": [
+        [
+          0,
+          8
+        ],
+        [
+          0,
+          13
+        ]
+      ]
+    }
+  ],
+  "road_ties": {
+    "Ironbell Road": [
+      -84,
+      -77.00005
+    ],
+    "Hollowmourn Approach": [
+      -56.00003,
+      -84
+    ],
+    "Prismere Trade Road": [
+      84,
+      4.199984
+    ],
+    "Sunspire Trade Road": [
+      84,
+      77.27997
+    ],
+    "Windmill Road": [
+      4.66666,
+      84
+    ]
+  },
+  "notes": [
+    "Keep the existing Windbell Plains site. Blend street grades and seat foundations on the surveyed bench.",
+    "Replace only the interior portions of the five radial roads. Retain regional destinations and quest coordinates.",
+    "Keep stable IDs for Mara, Oren, Sable, Hester, Dori, Pella, Ilyra and Gorrin. Retain the crypt entrance and the current quest progression."
+  ]
+}

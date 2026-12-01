@@ -1,0 +1,553 @@
+{
+  "site": "oasisrest",
+  "status": "proposal awaiting review",
+  "revision": 2,
+  "origin": [
+    6408,
+    2334
+  ],
+  "region": 12,
+  "units": "metres",
+  "plots": [
+    {
+      "number": 1,
+      "title": "Caravan Inn",
+      "type": "trade",
+      "street": "Inn Walk",
+      "position": [
+        -39.727756342435875,
+        -21.21039657103363
+      ],
+      "footprint": [
+        11,
+        10
+      ],
+      "inward": [
+        0.7295372041400852,
+        0.6839411288813299
+      ],
+      "approach": [
+        -32.25,
+        -14.2
+      ],
+      "heading": 0.8176450458327023
+    },
+    {
+      "number": 2,
+      "title": "Packkeeper’s Store",
+      "type": "work",
+      "street": "Inn Walk",
+      "position": [
+        -24.32224365756413,
+        -7.669603428966369
+      ],
+      "footprint": [
+        11,
+        10
+      ],
+      "inward": [
+        -0.7295372041400852,
+        -0.6839411288813299
+      ],
+      "approach": [
+        -31.8,
+        -14.68
+      ],
+      "heading": -2.323947607757091
+    },
+    {
+      "number": 3,
+      "title": "Water Keeper’s House",
+      "type": "work",
+      "street": "Oasis Road",
+      "position": [
+        9.0,
+        -34.44
+      ],
+      "footprint": [
+        11,
+        10
+      ],
+      "inward": [
+        -1.0,
+        0.0
+      ],
+      "approach": [
+        -2.0,
+        -34.44
+      ],
+      "heading": -1.5707963267948966
+    },
+    {
+      "number": 4,
+      "title": "Jar & Trough Workshop",
+      "type": "work",
+      "street": "Palm Walk",
+      "position": [
+        38.90189009656092,
+        -21.424268115873105
+      ],
+      "footprint": [
+        11,
+        10
+      ],
+      "inward": [
+        -0.6401843996644798,
+        0.7682212795973759
+      ],
+      "approach": [
+        32.34,
+        -13.55
+      ],
+      "heading": -0.6947382761967031
+    },
+    {
+      "number": 5,
+      "title": "Date Pantry",
+      "type": "trade",
+      "street": "Palm Walk",
+      "position": [
+        48.74111399919661,
+        4.426713083299859
+      ],
+      "footprint": [
+        11,
+        10
+      ],
+      "inward": [
+        -0.999133073092352,
+        -0.04163054471218133
+      ],
+      "approach": [
+        38.5,
+        4.0
+      ],
+      "heading": -1.6124389058934852
+    },
+    {
+      "number": 6,
+      "title": "Travel Provisions",
+      "type": "trade",
+      "street": "Palm Walk",
+      "position": [
+        16.533352688700443,
+        -47.46711184011019
+      ],
+      "footprint": [
+        11,
+        10
+      ],
+      "inward": [
+        -0.04343722427630694,
+        0.9990561583550596
+      ],
+      "approach": [
+        15.48,
+        -23.24
+      ],
+      "heading": -0.043450895391530846
+    },
+    {
+      "number": 7,
+      "title": "Cliffshade House",
+      "type": "home",
+      "street": "Inn Walk",
+      "position": [
+        -48.300797543961835,
+        3.543512936693992
+      ],
+      "footprint": [
+        10,
+        9
+      ],
+      "inward": [
+        0.9990561583550596,
+        -0.04343722427630694
+      ],
+      "approach": [
+        -38.56,
+        3.119999999999999
+      ],
+      "heading": 1.6142472221864275
+    },
+    {
+      "number": 8,
+      "title": "Tea Terrace House",
+      "type": "home",
+      "street": "Inn Walk",
+      "position": [
+        -36.00631979726623,
+        33.75814571539573
+      ],
+      "footprint": [
+        10,
+        9
+      ],
+      "inward": [
+        0.7719302356170498,
+        -0.6357072528610997
+      ],
+      "approach": [
+        -28.479999999999997,
+        27.560000000000002
+      ],
+      "heading": 2.259720715009758
+    },
+    {
+      "number": 9,
+      "title": "Palmshade House",
+      "type": "home",
+      "street": "Palm Walk",
+      "position": [
+        39.490157476074415,
+        29.441797896728676
+      ],
+      "footprint": [
+        10,
+        9
+      ],
+      "inward": [
+        -0.7682212795973759,
+        -0.6401843996644798
+      ],
+      "approach": [
+        32.0,
+        23.2
+      ],
+      "heading": -2.2655346029916
+    },
+    {
+      "number": 10,
+      "title": "Date Grower’s House",
+      "type": "home",
+      "street": "Palm Walk",
+      "position": [
+        2.0094235461753343,
+        27.754185390508173
+      ],
+      "footprint": [
+        10,
+        9
+      ],
+      "inward": [
+        0.17134117475124774,
+        0.9852117548196745
+      ],
+      "approach": [
+        3.6799999999999997,
+        37.36
+      ],
+      "heading": 0.17219081452293902
+    },
+    {
+      "number": 11,
+      "title": "Kitchen Garden House",
+      "type": "home",
+      "street": "Inn Walk",
+      "position": [
+        -10.14855397759201,
+        45.845059092441645
+      ],
+      "footprint": [
+        10,
+        9
+      ],
+      "inward": [
+        0.20395425411200102,
+        -0.978980419737605
+      ],
+      "approach": [
+        -8.16,
+        36.3
+      ],
+      "heading": 2.936197264400026
+    },
+    {
+      "number": 12,
+      "title": "Cistern Store",
+      "type": "work",
+      "street": "Kitchen Lane",
+      "position": [
+        11.27066158798647,
+        44.6378676824027
+      ],
+      "footprint": [
+        11,
+        10
+      ],
+      "inward": [
+        -0.9805806756909201,
+        0.19611613513818402
+      ],
+      "approach": [
+        1.71,
+        46.55
+      ],
+      "heading": -1.373400766945016
+    }
+  ],
+  "roads": [
+    {
+      "name": "Oasis Road",
+      "points": [
+        [
+          -4.35749,
+          -61
+        ],
+        [
+          -2,
+          -42
+        ],
+        [
+          -2,
+          -24
+        ]
+      ],
+      "width": 6
+    },
+    {
+      "name": "Inn Walk",
+      "points": [
+        [
+          -2,
+          -24
+        ],
+        [
+          -24,
+          -23
+        ],
+        [
+          -39,
+          -7
+        ],
+        [
+          -38,
+          16
+        ],
+        [
+          -24,
+          33
+        ],
+        [
+          0,
+          38
+        ]
+      ],
+      "width": 4.5
+    },
+    {
+      "name": "Palm Walk",
+      "points": [
+        [
+          -2,
+          -24
+        ],
+        [
+          21,
+          -23
+        ],
+        [
+          39,
+          -8
+        ],
+        [
+          38,
+          16
+        ],
+        [
+          23,
+          34
+        ],
+        [
+          0,
+          38
+        ]
+      ],
+      "width": 4.5
+    },
+    {
+      "name": "Kitchen Lane",
+      "points": [
+        [
+          0,
+          38
+        ],
+        [
+          3,
+          53
+        ]
+      ],
+      "width": 3.5
+    }
+  ],
+  "courts": [
+    {
+      "title": "Spring Court",
+      "position": [
+        0,
+        4
+      ],
+      "radius": 15,
+      "entry": [
+        [
+          0,
+          -23.9
+        ],
+        [
+          0,
+          -7.5
+        ]
+      ],
+      "kind": "water"
+    },
+    {
+      "title": "Packyard",
+      "position": [
+        -20,
+        -36
+      ],
+      "radius": 6,
+      "entry": [
+        [
+          -20,
+          -23.2
+        ],
+        [
+          -20,
+          -36
+        ]
+      ],
+      "kind": "yard"
+    },
+    {
+      "title": "Date Garden",
+      "position": [
+        15,
+        24
+      ],
+      "radius": 7,
+      "entry": [
+        [
+          25,
+          31.6
+        ],
+        [
+          15,
+          24
+        ]
+      ],
+      "kind": "planting"
+    }
+  ],
+  "pools": [
+    {
+      "center": [
+        0,
+        4
+      ],
+      "radii": [
+        9,
+        7
+      ],
+      "name": "Spring basin"
+    }
+  ],
+  "spring_walk": [
+    [
+      0.0,
+      -7.5
+    ],
+    [
+      3.7082039324993685,
+      -6.937149937394265
+    ],
+    [
+      7.053423027509678,
+      -5.303695435311896
+    ],
+    [
+      9.70820393249937,
+      -2.759530401363441
+    ],
+    [
+      11.412678195541842,
+      0.4463045646881043
+    ],
+    [
+      12.0,
+      3.999999999999999
+    ],
+    [
+      11.412678195541844,
+      7.553695435311894
+    ],
+    [
+      9.70820393249937,
+      10.75953040136344
+    ],
+    [
+      7.0534230275096785,
+      13.303695435311894
+    ],
+    [
+      3.7082039324993703,
+      14.937149937394265
+    ],
+    [
+      1.4695761589768238e-15,
+      15.5
+    ],
+    [
+      -3.7082039324993628,
+      14.937149937394269
+    ],
+    [
+      -7.053423027509677,
+      13.303695435311896
+    ],
+    [
+      -9.708203932499368,
+      10.759530401363442
+    ],
+    [
+      -11.412678195541842,
+      7.553695435311897
+    ],
+    [
+      -12.0,
+      4.000000000000002
+    ],
+    [
+      -11.412678195541844,
+      0.446304564688107
+    ],
+    [
+      -9.708203932499371,
+      -2.7595304013634383
+    ],
+    [
+      -7.05342302750968,
+      -5.303695435311894
+    ],
+    [
+      -3.708203932499371,
+      -6.937149937394265
+    ],
+    [
+      -2.9391523179536475e-15,
+      -7.5
+    ]
+  ],
+  "road_ties": {
+    "Oasis Road": [
+      -4.35749,
+      -61
+    ]
+  },
+  "notes": [
+    "Preserve the north connection on Oasis Road to Sunspire and the existing Sunspire gate.",
+    "Use the existing dry bench at about 45.4 m. Keep the approach clear of the northwest escarpment.",
+    "The spring basin and trough are proposed local waterworks. Keep circulation clear around both.",
+    "Preserve resident and merchant identities and verify that all foundations are seated on the graded bench."
+  ]
+}

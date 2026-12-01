@@ -16,6 +16,7 @@ var role := "neighbor"
 var race := "human"
 var body_radius := 0.34
 var work_target := Vector3.ZERO
+var counter_task := Vector3.INF
 var context: Node
 var visual: Node3D
 var head: Node3D
@@ -66,7 +67,7 @@ func configure(data: Dictionary, waypoints: PackedVector3Array) -> void:
 		context = context.get_parent()
 
 func tick(dt: float, player: Node3D) -> void:
-	if player == null or not is_instance_valid(player):
+	if process_mode == Node.PROCESS_MODE_DISABLED or player == null or not is_instance_valid(player):
 		return
 	var distance := global_position.distance_squared_to(player.global_position)
 	if distance > ANIMATION_DISTANCE * ANIMATION_DISTANCE:
@@ -134,7 +135,12 @@ func face(point: Vector3, dt: float, turn_speed: float) -> void:
 func animate(dt: float, moving: bool, greeting_pose: bool) -> void:
 	if imported_actor != null:
 		imported_actor.travel_speed = speed
-		imported_actor.animate(dt, moving, greeting_pose)
+		var task := Vector3.INF
+		if counter_task.is_finite() and not moving and not greeting_pose:
+			var point: Vector3 = get_parent().to_global(counter_task)
+			var ahead := global_basis.z.dot((point - global_position).normalized())
+			if ahead > 0.46: task = point
+		imported_actor.animate(dt, moving, greeting_pose, task)
 
 func make_visual(coat: String, _accessory: String) -> void:
 	var presenter = ImportedResident.new()

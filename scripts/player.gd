@@ -6,9 +6,12 @@ const Crafting = preload("res://scripts/crafting.gd")
 const HERO_HEIGHT: float = Hero.STANDING_HEIGHT_METRES
 const HERO_RATIO: float = Hero.MODEL_SCALE / 0.75
 const BODY_RADIUS: float = 0.28 * HERO_RATIO
-const WALK_SPEED: float = 1.9
-const RUN_SPEED: float = 3.8
-const CARRY_SPEED: float = 1.65
+const WALK_SPEED: float = 2.5
+const RUN_SPEED: float = 5.2
+const CARRY_SPEED: float = 1.9
+const AIM_MOVE_SCALE := 0.82
+const STICK_DEADZONE := 0.1
+const FLOOR_SNAP := 0.55
 const DODGE_DURATION: float = 0.62
 const DODGE_COOLDOWN: float = 0.8
 const DODGE_SPEED: float = 6.4
@@ -144,8 +147,9 @@ func _ready() -> void:
 	last_grounded_position = state.checkpoint if state != null else global_position
 	collision_layer = 2
 	collision_mask = 1 | 8
-	floor_snap_length = 0.45
-	floor_max_angle = deg_to_rad(49)
+	floor_snap_length = FLOOR_SNAP
+	floor_max_angle = deg_to_rad(72)
+	floor_constant_speed = true
 	var c = CollisionShape3D.new()
 	var capsule = CapsuleShape3D.new()
 	capsule.radius = BODY_RADIUS
@@ -163,8 +167,8 @@ func _ready() -> void:
 	camera = Camera3D.new()
 	camera.top_level = true
 	camera.fov = 62
-	camera.near = 0.08
-	camera.far = 14000 if state != null and state.get("expanded_world") == true else 220
+	camera.near = 0.14
+	camera.far = world.ATLAS_VIEW_DISTANCE if world != null and world.atlas != null else 220
 	camera.current = true
 	add_child(camera)
 	visual.aim_camera = camera
@@ -350,46 +354,7 @@ func _physics_process(dt: float) -> void:
 				if game != null:
 					game.foot_effect(global_position + Vector3.UP * 0.8, true, 0.3)
 	else:
-		coyote = 0.12 if is_on_floor() else maxf(0, coyote - dt)
-		if is_on_floor() or climbing or swimming: air_jumps = 0
-		var wants_run = (control_move.length() > 0.72 or sprinting or Input.is_physical_key_pressed(KEY_SHIFT)) and stick.length() > 0.2
-		var run = wants_run and is_on_floor() and not is_instance_valid(held_body) and not visual.is_throwing() and not ability_aiming
-		var speed = lerpf(WALK_SPEED, RUN_SPEED, smoothstep(0.55, 1.0, stick.length())) if run else WALK_SPEED
-		# Keepsakes and Cocoa Rush make you quicker.
-		if game != null: speed *= float(game.state.speed_bonus) * (game.food.speed_multiplier() if game.food != null else 1.0)
-		if is_instance_valid(held_body):
-			speed = CARRY_SPEED
-
-
-		if beam_locked:
-
-			run = false; speed = WALK_SPEED * BEAM_MOVE_SCALE
-		floor_snap_length = 0.16 if run else 0.45
-		speed *= supply_speed_multiplier()
-		var acceleration = 23.0 if is_on_floor() else 8.0
-		if stick.length() < 0.05 and is_on_floor():
-			acceleration = 20.0
-
-		var flat_now := Vector2(velocity.x, velocity.z)
-		var flat_want: Vector2 = Vector2(move.x, move.z) * speed
-		if is_on_floor() and flat_now.length() > 1.6 and flat_want.length() > 0.5 and flat_now.normalized().dot(flat_want.normalized()) < -0.3:
-			acceleration *= 2.1
-			skid_clock -= dt
-			if skid_clock <= 0.0:
-				skid_clock = 0.35
-				if game != null and game.has_method("foot_effect"): game.foot_effect(global_position, false, 0.3)
-				cue("step", 0.86)
-		else:
-			skid_clock = 0.0
-		velocity.x = move_toward(velocity.x, move.x * speed, dt * acceleration)
-		velocity.z = move_toward(velocity.z, move.z * speed, dt * acceleration)
-		if not is_on_floor():
-			velocity.y -= 19.6 * dt * _gravity_shape()
-		elif velocity.y < 0:
-			velocity.y = -0.6
-		motion = "run" if run else "walk" if Vector2(velocity.x, velocity.z).length() > 0.12 else "idle"
-		if not is_on_floor():
-			motion = "jump"
+		_step_locomotion(dt, stick, move)
 	if beam_locked and not climbing and magic_runtime() != null:
 
 		var beam_dir: Vector3 = magic_runtime().beam_direction
@@ -513,7 +478,7 @@ func _process(dt: float) -> void:
 	forward_climb_context()
 	visual.animate(dt, motion if active else "idle", Vector2(velocity.x, velocity.z).length() if active else 0.0)
 	if is_instance_valid(light_wings):
-		light_wings.tick(dt, active and light_flight.active, light_flight.powered(), velocity, bool(state.settings.get("low_flash", false)), motion)
+		light_wings.tick(dt, active and light_flight.active, light_flight.boosting(), velocity, bool(state.settings.get("low_flash", false)), motion)
 	if beam_contact >= 0:
 		beam_contact -= dt
 		if beam_contact <= 1.0e-06:
@@ -682,8 +647,57 @@ func update_camp_camera(dt: float) -> void:
 	camera.global_position = camera.global_position.lerp(desired, 1.0 - exp(-maxf(0, dt) * 9))
 	if camera.global_position.distance_to(focus) > 0.01: camera.look_at(focus)
 
+func _step_locomotion(dt: float, stick: Vector2, move: Vector3) -> void:
+	var grounded := is_on_floor()
+	coyote = 0.12 if grounded else maxf(0.0, coyote - dt)
+	if grounded: air_jumps = 0
+	floor_snap_length = FLOOR_SNAP
+
+	var carrying := is_instance_valid(held_body)
+	var can_sprint: bool = not carrying and not ability_aiming and not beam_locked and not visual.is_throwing()
+	var sprint_input := stick.length() if sprinting or Input.is_physical_key_pressed(KEY_SHIFT) else control_move.length()
+	var sprint_blend := smoothstep(0.7, 1.0, sprint_input) if can_sprint else 0.0
+	var speed_bonus := 1.0
+	if game != null: speed_bonus = float(game.state.speed_bonus) * (game.food.speed_multiplier() if game.food != null else 1.0)
+	var pace := lerpf(WALK_SPEED, RUN_SPEED, sprint_blend) * speed_bonus
+	if ability_aiming: pace *= AIM_MOVE_SCALE
+	if carrying: pace = CARRY_SPEED
+	if beam_locked: pace = WALK_SPEED * BEAM_MOVE_SCALE
+
+	var flat_now := Vector2(velocity.x, velocity.z)
+	var flat_want := Vector2(move.x, move.z) * pace * supply_speed_multiplier()
+	if not grounded and sprint_blend > 0.0 and flat_want.length_squared() > 0.001:
+
+		var direction := flat_want.normalized()
+		var air_pace := minf(flat_want.length(), maxf(WALK_SPEED * speed_bonus * stick.length(), flat_now.dot(direction)))
+		flat_want = direction * air_pace
+
+	var acceleration := 10.0
+	if grounded:
+		acceleration = 24.0 if stick.length_squared() < 0.0025 else 29.0
+	if grounded and flat_now.length_squared() > 2.56 and flat_want.length_squared() > 0.25 and flat_now.normalized().dot(flat_want.normalized()) < -0.3:
+		acceleration *= 2.1
+		skid_clock -= dt
+		if skid_clock <= 0.0:
+			skid_clock = 0.35
+			if game != null and game.has_method("foot_effect"): game.foot_effect(global_position, false, 0.3)
+			cue("step", 0.86)
+	else:
+		skid_clock = 0.0
+	var next := flat_now.move_toward(flat_want, dt * acceleration)
+	velocity.x = next.x
+	velocity.z = next.y
+	if not grounded:
+		velocity.y -= 19.6 * dt * _gravity_shape()
+		motion = "jump"
+	else:
+		if velocity.y < 0.0: velocity.y = -0.6
+		var running := sprint_blend > 0.0 and next.length() > WALK_SPEED * speed_bonus
+		motion = "run" if running else "walk" if next.length_squared() > 0.0144 else "idle"
+
 func movement_input() -> Vector2:
-	var stick = control_move
+	var magnitude := clampf(control_move.length(), 0.0, 1.0)
+	var stick := control_move.normalized() * inverse_lerp(STICK_DEADZONE, 1.0, maxf(magnitude, STICK_DEADZONE))
 	if game != null:
 		stick += Vector2(float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A)), float(Input.is_physical_key_pressed(KEY_S)) - float(Input.is_physical_key_pressed(KEY_W)))
 	return stick.limit_length()
@@ -1007,7 +1021,7 @@ func _step_light_flight(dt: float, stick: Vector2) -> void:
 			if ground > global_position.y + 0.05: velocity.x = 0.0; velocity.z = 0.0
 			elif next.y < ground + 0.03: velocity.y = maxf(0.0, (ground + 0.03 - global_position.y) / maxf(dt, 0.001))
 	floor_snap_length = 0.0
-	motion = "seraph_boost" if light_flight.boosting() else (("seraph_fly" if light_flight.powered() else "seraph_glide") if stick.y < -0.12 else "seraph_hover")
+	motion = "seraph_boost" if light_flight.boosting() else ("seraph_glide" if stick.length() > 0.12 else "seraph_hover")
 
 func _flight_view_angles() -> Vector2:
 	if is_instance_valid(camera) and camera.is_inside_tree():
@@ -1019,6 +1033,8 @@ func _flight_view_angles() -> Vector2:
 	return Vector2(yaw, pitch)
 
 func position_for_save() -> Vector3:
+	if world != null and world.interior_at(global_position) == "settlement_room":
+		return world.settlement_room.doorstep
 	return last_grounded_position if light_flight.active or _flight_safe_fall else global_position
 
 
@@ -1113,10 +1129,7 @@ func surface_is_terrain(node: Object) -> bool:
 func surface_climbable(node: Object, normal: Vector3) -> bool:
 	if node == null or not is_instance_valid(node) or not normal.is_finite():
 		return false
-	var normal_limit = 0.55
-	if normal.y >= 0.0:
-		normal_limit = 0.76 if surface_is_terrain(node) else maxf(0.55, cos(floor_max_angle) + 0.02)
-	if absf(normal.y) > normal_limit:
+	if normal.y >= cos(floor_max_angle) or normal.y < -0.55:
 		return false
 	return surface_supports_climbing(node)
 

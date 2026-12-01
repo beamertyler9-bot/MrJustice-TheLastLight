@@ -96,14 +96,10 @@ func _stream_mouths(point: Vector3) -> void:
 		var occupied = Occupancy.conflicts(world.state, Occupancy.oriented_rect(Vector2(gate.x, gate.z), footprint, yaw))
 		mouth.set_meta("placement_clearance_applied", occupied)
 		if not occupied:
-			var art = load("res://scripts/landmark_art.gd")
 			var stone = B.world_surface("stone", ["#76816a", "#96735a", "#989a7b", "#c7a37b", "#5a5150", "#64596b", "#a4a1b8"][int(record.region) - 9])
 			if record.kind == "cave": load("res://scripts/cave_entrance.gd").build(mouth, Color(["#76816a", "#96735a", "#989a7b", "#c7a37b", "#5a5150", "#64596b", "#a4a1b8"][int(record.region) - 9]), int(record.region), world)
 			elif record.id != "haunted-d01":
-				for side in [-1, 1]:
-					art.module(mouth, "dungeon_pillar_decorated", Vector3(side * 2.8, 0, -0.7), Vector3(1.3, 4, 2))
-					load("res://scripts/world_overhaul.gd").support_box(mouth, Vector3(side * 2.8, 2, -0.7), Vector3(1.3, 4, 2))
-				art.module(mouth, "u29_castle_wall_half", Vector3(0, 3.7, -0.7), Vector3(6.8, 0.8, 2))
+				preload("res://scripts/dungeon_threshold.gd").approach(mouth, world, int(record.region))
 			if record.id in ["desert-d02", "desert-d03"]:
 				for tier in range(6): B.box(mouth, Vector3(0, 1 + tier * 2, -18), Vector3(38 - tier * 5, 2, 34 - tier * 4.4), stone)
 		var target = S.entry_point(record.id) if not record.get("alias", "") == "dungeon" and record.id != "legacy_mine" else P.INTERIORS["dungeon" if record.id != "legacy_mine" else "mine"] + Vector3(0, 0.25, 1)
@@ -198,6 +194,16 @@ func _ground_decor(decor: Node3D, id: String, room: Dictionary):
 			if prop.has_meta("imported_asset") and (str(prop.get_meta("imported_asset")).begins_with("qnat_") or prop.get_meta("imported_asset") == "ruin_pillarsquarecut"): continue
 			var p: Vector2 = room.p + Vector2(prop.position.x, prop.position.z)
 			prop.position.y += S.floor_height(id, p, int(room.level)) - center
+			if prop.has_meta("desk_approach"):
+				var desk_inverse: Transform3D = prop.global_transform.affine_inverse()
+				for piece in prop.get_children():
+					if not piece is Node3D: continue
+					var seat: bool = str(piece.name) == "DeskChair" or piece.get_meta("desk_chair_support", false)
+					if not seat: continue
+					var at: Vector3 = decor.to_local(piece.global_position)
+					var spot: Vector2 = room.p + Vector2(at.x, at.z)
+					var shift: float = S.floor_height(id, spot, int(room.level)) - S.floor_height(id, p, int(room.level))
+					piece.position += desk_inverse.basis * (Vector3.UP * shift)
 			if prop.name == "OverhaulRoom":
 				for detail in prop.get_children():
 					if detail is Node3D: detail.position.y += S.floor_height(id, room.p + Vector2(detail.position.x, detail.position.z), int(room.level)) - center

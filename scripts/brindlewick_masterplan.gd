@@ -95,8 +95,6 @@ static func path_distance(point: Vector2) -> float:
 static func seat(world, p: Vector2) -> Vector3: return Vector3(p.x, world.surface_height_at(_center.x + p.x, _center.y + p.y), p.y)
 static func infrastructure(world, parent: Node3D, site: Dictionary):
  _load(); var P = load("res://scripts/locations.gd")
- for route in _streets: Shared._paint_street(world, parent, site.pos, route.a, route.b, route.width)
- Shared._paint_street(world, parent, site.pos, Vector2(-11, 0), Vector2(11, 0), 21)
  var green = Node3D.new(); green.name = "VillageGreen"; parent.add_child(green)
  for p in [Vector2(-7, -7), Vector2(7, 7)]:
   if free_site(world, p, Vector2(4, 2)): P.bench(green, seat(world, p), PI / 2)
@@ -128,8 +126,6 @@ static func infrastructure(world, parent: Node3D, site: Dictionary):
   for x in [-5.5, 5.5]:
    for z in [-8.5, 0, 8.5]: B.box(yard, Vector3(x, 1.55, z), Vector3(0.22, 3.1, 0.22), wood, true)
   B.box(yard, Vector3(0, 3.25, 0), Vector3(12.5, 0.22, 18.5), B.world_surface("stone", "#635b51"))
-  Shared._paint_street(world, parent, site.pos, Vector2(35, 32), Vector2(58, 32), 2.5)
-  Shared._paint_street(world, parent, site.pos, Vector2(58, 32), Vector2(58, 27), 2.5)
  var wood = B.world_surface("timber", "#70553b")
  for entry in [{"p": Vector2(17, 73), "title": "BRINDLEWICK"}, {"p": Vector2(-72, -55), "title": "FROSTHARBOR"}, {"p": Vector2(64, -29), "title": "BELLCROWN"}]:
   if not free_site(world, entry.p, Vector2(4, 1)): continue
