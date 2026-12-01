@@ -279,8 +279,8 @@ func face_build() -> Dictionary:
 	var f := {"jaw": 1.0, "chin": 1.0, "muzzle": 1.0, "long": 1.0, "nose": 1.0, "brow": 0.006, "cheek": 0.005, "cheek_y": 0.084,
 		"hollow": -0.0035, "chin_amp": 0.006, "chin_w": 0.02, "square": 2.75, "lips": 1.0, "temple": 1.0}
 	match race:
-		"orc": f.jaw = 1.24; f.chin = 1.15; f.muzzle = 1.12; f.brow = 0.014; f.nose = 1.2; f.chin_amp = 0.008; f.square = 2.9; f.cheek = 0.004
-		"dwarf": f.jaw = 1.1; f.brow = 0.01; f.nose = 1.45; f.cheek = 0.007; f.long = 0.95; f.hollow = -0.001
+		"orc": f.jaw = 1.24; f.chin = 1.15; f.muzzle = 1.12; f.brow = 0.014; f.nose = 1.2; f.chin_amp = 0.008; f.square = 2.9; f.cheek = 0.004; f.underbite = 0.009; f.lips = 1.3
+		"dwarf": f.jaw = 1.1; f.brow = 0.01; f.nose = 1.28; f.cheek = 0.007; f.long = 0.95; f.hollow = -0.001
 		"elf": f.jaw = 0.86; f.chin = 0.82; f.cheek = 0.008; f.cheek_y = 0.09; f.hollow = -0.0025; f.long = 1.04; f.nose = 0.92; f.brow = 0.003; f.chin_amp = 0.004
 		"smallfolk": f.jaw = 0.92; f.chin = 0.85; f.cheek = 0.009; f.cheek_y = 0.078; f.hollow = 0.0; f.long = 0.9; f.nose = 0.95; f.brow = 0.003
 	if female:
@@ -337,6 +337,8 @@ func _relief(x: float, y: float) -> float:
 	d += float(f.hollow) * g.call((ax - 0.05) / 0.016, (y - fy(0.056)) / 0.014)
 	d += 0.006 * g.call(x / 0.03, (y - fy(0.05)) / 0.02)
 	d += float(f.chin_amp) * g.call(x / float(f.chin_w), (y - fy(0.014)) / 0.012)
+	# An underbite: the lower jaw and lip pushed forward past the upper (orcs).
+	d += float(f.get("underbite", 0.0)) * g.call(x / 0.032, (y - fy(0.036)) / 0.012)
 	d += -0.004 * float(f.temple) * g.call((ax - 0.074) / 0.012, (y - 0.138) / 0.02)
 	return d
 
@@ -418,9 +420,9 @@ func head(skin_paint: int, lips_tone := Color(0.93, 0.76, 0.72)) -> void:
 	var tip_y := fy(0.075)
 	var tip := face_at(0, tip_y, 0.0, false) + Vector3(0, 0, 0.022 * nz * HS)
 	var mid := face_at(0, 0.098, 0.0, false) + Vector3(0, 0, 0.011 * nz * HS)
-	k.s.loft([root, mid, tip], [Vector3(0.007, 0.008, 0.004) * HS, Vector3(0.008 * nz, 0.01, 0.006) * HS, Vector3(0.01 * nz, 0.012, 0.007) * HS], sk,
+	k.s.loft([root, mid, tip], [Vector3(0.007, 0.008, 0.004) * HS, Vector3(0.0085 * nz, 0.01, 0.006) * HS, Vector3(0.0105 * nz, 0.012, 0.007) * HS], sk,
 		{"sides": 10, "per": 2, "up": Vector3.FORWARD, "shape": 1.8, "cap_len": 0.3})
-	k.s.blob(tip + Vector3(0, -0.002, -0.004) * HS, Vector3(0.0125, 0.011, 0.011) * nz * HS, sk, {"lat": 5, "lon": 10})
+	k.s.blob(tip + Vector3(0, -0.002, -0.0045) * HS, Vector3(0.0112, 0.0098, 0.0098) * nz * HS, sk, {"lat": 5, "lon": 10})
 	for side in [-1.0, 1.0]:
 		var wing := face_at(side * 0.013 * nz, fy(0.072), 0.004)
 		k.s.blob(wing, Vector3(0.009, 0.0075, 0.009) * nz * HS, sk, {"lat": 4, "lon": 8})
@@ -487,10 +489,21 @@ func head(skin_paint: int, lips_tone := Color(0.93, 0.76, 0.72)) -> void:
 			lid.append(c + tilt * v.call(sin(a) * er * 1.05, er * 0.42 + cos(a) * er * 0.12, cos(a) * er * 0.98)); lr2.append(lw * HS * (0.6 + 0.4 * cos(a)))
 		k.s.tube(lid, lr2, lash, {"sides": 5, "per": 2})
 	if race == "orc":
-		var tusk := fixed(Color("#e6d9b8"))
+		# Tusks after a boar's: the lower canines, broad at the root, rising from the jaw outside
+		# the upper lip, curving up and out and turning back a little at the tip; stained at the
+		# root and paler towards the point. Smaller on women.
+		var tusk := k.paint(func (p, n, vv, w): return Color("#bfa978").lerp(Color("#f3ecd8"), smoothstep(0.0, 0.7, vv)), -1)
+		var tl := 0.72 if female else 1.0
 		for side in [-1.0, 1.0]:
-			var base := face_at(side * 0.027, my - 0.006, 0.003)
-			k.s.tube([base, base + v.call(side * 0.003, 0.018, 0.01), base + v.call(side * 0.001, 0.03, 0.009)], [0.0065 * HS, 0.0045 * HS, 0.0012], tusk, {"sides": 6, "per": 2})
+			var base := face_at(side * 0.019, my - 0.013, -0.002)
+			var path := [base, base + v.call(side * 0.003, 0.011, 0.013) * tl, base + v.call(side * 0.008, 0.025, 0.017) * tl,
+				base + v.call(side * 0.012, 0.037, 0.013) * tl, base + v.call(side * 0.012, 0.046, 0.006) * tl]
+			k.s.tube(path, [0.0105 * HS * tl, 0.009 * HS * tl, 0.0068 * HS * tl, 0.0038 * HS * tl, 0.0008], tusk,
+				{"sides": 8, "per": 2})
+		# The lower front teeth show over the lip between the tusks.
+		var tooth := fixed(Color("#ece3cc"))
+		for x in [-0.0075, 0.0, 0.0075]:
+			k.s.blob(face_at(x, my - 0.002, 0.004), v.call(0.0042, 0.0048, 0.0026), tooth, {"lat": 3, "lon": 6})
 
 
 ## Eyebrows in the hair colour, lying on the brow ridge.
@@ -1480,8 +1493,8 @@ func _beard(style: String, hr: int) -> void:
 			var top := face_at(0, fy(0.02), 0.0)
 			var dn := Vector3(0, -1, 0.12).normalized()
 			sc.loft([top + Vector3(0, 0.02, -0.01) * HS, top + dn * 0.03 * HS, top + dn * length * 0.55 * HS, top + dn * length * HS],
-				[Vector3(0.06, 0.03, 0.02), Vector3(0.056, 0.035, 0.026), Vector3(0.04, 0.026, 0.022), Vector3(0.012, 0.01, 0.01)], hr,
-				{"sides": 12, "per": 2, "up": Vector3.FORWARD, "lump": 0.06, "cap0": false})
+				[Vector3(0.06, 0.03, 0.02), Vector3(0.056, 0.035, 0.026), Vector3(0.044, 0.028, 0.022), Vector3(0.022, 0.016, 0.014)], hr,
+				{"sides": 12, "per": 2, "up": Vector3.FORWARD, "lump": 0.06, "cap0": false, "cap_len": 1.2})
 			if style == "braided":
 				for i in 4:
 					sc.blob(top + dn * (length + 0.01 + i * 0.03) * HS, Vector3(0.018, 0.02, 0.018) * (1.0 - i * 0.12) * HS, hr, {"lat": 4, "lon": 7})
@@ -1559,9 +1572,10 @@ func _hat(style: String, slots: Dictionary) -> void:
 			var steel := sc.add_painter(func (p, n, v, w): return Color(1, 1, 1) * (0.9 + 0.1 * clampf(n.y, 0.0, 1.0)))
 			slots[steel] = METAL
 			# A kettle helm: rounded crown and a broad brim.
-			sc.blob(hp(0, 0.16, -0.015), Vector3(0.108, 0.1, 0.118), steel, {"lat": 8, "lon": 14})
-			sc.lathe(hp(0, 0.13, -0.015), [Vector2(0.1, 0.01), Vector2(0.17, -0.025), Vector2(0.175, -0.035), Vector2(0.1, -0.005)], steel, {"sides": 18})
-			sc.tube([hp(0, 0.255, -0.13), hp(0, 0.27, 0.0), hp(0, 0.255, 0.11)], [0.008, 0.01, 0.008], steel, {"sides": 5, "per": 2})
+			# The crown sits on the skull and the brim rides just above the brows, so the eyes show.
+			sc.blob(hp(0, 0.166, -0.012), Vector3(0.1, 0.09, 0.118) * HS, steel, {"lat": 8, "lon": 16})
+			sc.lathe(hp(0, 0.156, -0.012), [Vector2(0.094, 0.006) * HS, Vector2(0.148, -0.012) * HS, Vector2(0.152, -0.02) * HS, Vector2(0.094, -0.004) * HS], steel, {"sides": 20})
+			sc.tube([hp(0, 0.232, -0.105), hp(0, 0.252, 0.0), hp(0, 0.236, 0.09)], [0.007 * HS, 0.009 * HS, 0.007 * HS], steel, {"sides": 5, "per": 2})
 
 
 ## The gang mask, after the original: a tall shield-shaped plate cut in flat facets with a
