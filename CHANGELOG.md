@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.89.5
+
+- All weapons and tools (swords, axes, pickaxes, lances, daggers, hammers, mace, spear, halberd) are drawn 20% bigger; grips are re-seated so the fist stays on the handle. The fire staff and orb are unchanged.
+- Lances are gripped a little further back so the larger vamplate/crown clears the fist.
+- Fixed: after the Solar Railgun the hero stayed frozen in place. The cinematic movement lock now always counts down and is cleared when the special ends.
+
 ## 0.89.4
 
 - Impact frame on the Solar Railgun holds about twice as long, with the two tones swapping halfway, so it reads clearly.

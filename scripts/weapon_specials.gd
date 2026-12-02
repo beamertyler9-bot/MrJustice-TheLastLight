@@ -616,11 +616,12 @@ func _solar_railgun() -> void:
 	var beam_end := [Vector3.ZERO]
 	var driver := Fx.spawn(self, p.global_position, RAIL_END, func(_node: Node3D, age: float, dt: float) -> void:
 		if not is_instance_valid(p) or state.closed: return
+		p.set("cinematic", maxf(0.0, RAIL_END - 0.3 - age))
 		# Keep the point on the target, levelled from the lance tip.
 		if is_instance_valid(lance):
 			# Turn the lance about the point the fist holds, so it stays in the hand.
 			var g: Basis = lance.global_basis
-			var held_local := Vector3(0, -lance_rest.origin.y, 0)
+			var held_local := Vector3(0, -lance_rest.origin.y / maxf(0.01, lance_rest.basis.get_scale().y), 0)
 			var pivot: Vector3 = lance.to_global(held_local)
 			var up: Vector3 = dir[0]
 			var side := up.cross(Vector3.UP).normalized() if absf(up.y) < 0.97 else Vector3.RIGHT
@@ -727,6 +728,7 @@ func _solar_railgun() -> void:
 			if game.get("hud") is CanvasItem: game.hud.visible = hud_was
 			if is_instance_valid(lance): lance.transform = lance_rest
 			p.visual.release_strike_hold()
+			p.set("cinematic", 0.0)
 			cam.queue_free()
 			if is_instance_valid(spin):
 				spin.rotation.y = 0.0

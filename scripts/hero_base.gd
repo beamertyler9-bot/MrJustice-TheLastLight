@@ -101,7 +101,10 @@ var _offhand_weapons: Dictionary = {}
 var _caster_props: Dictionary = {}
 const STAFF_REST := Vector3(0.6, -0.1, -0.32)
 const SWORD_GRIP_SHIFT := 0.11
-const LANCE_GRIP_SHIFT := {"steel_lance": 0.17, "sunsteel_lance": 0.12}
+## Every held weapon and tool (not the fire staff or the orb) is drawn this much bigger
+## than its authored model; grip shifts scale with it so the fist stays on the grip.
+const GEAR_SCALE := 1.2
+const LANCE_GRIP_SHIFT := {"steel_lance": 0.24, "sunsteel_lance": 0.16}
 ## The staff stands out at the side, its top leaning away so it never crosses the head.
 const STAFF_LEAN := 0.2
 ## Spell gestures layered over everything else: "palm_out" (one open hand slowly raised at
@@ -430,19 +433,21 @@ func _create_equipment() -> void:
 		_weapon_mount.add_child(weapon)
 		_weapons[id] = weapon
 		WeaponModels.build(weapon, id)
+		weapon.scale = Vector3.ONE * GEAR_SCALE
 		if kind == "pickaxe": weapon.rotation.y = deg_to_rad(12)
 		# Blades are built with the grip just below the origin; slide them up so the fist
 		# closes round the middle of the grip, not up against the guard.
-		if kind in ["sword", "katana", "rapier", "daggers"]: weapon.position.y = SWORD_GRIP_SHIFT
+		if kind in ["sword", "katana", "rapier", "daggers"]: weapon.position.y = SWORD_GRIP_SHIFT * GEAR_SCALE
 		# Lances: the fist closes round the grip just behind the vamplate, not inside it.
-		if kind == "lance": weapon.position.y = LANCE_GRIP_SHIFT.get(id, 0.14)
+		if kind == "lance": weapon.position.y = float(LANCE_GRIP_SHIFT.get(id, 0.14)) * GEAR_SCALE
 		weapon.visible = false
 		if kind == "daggers":
 			var other = Node3D.new()
 			other.name = id
 			_offhand_mount.add_child(other)
 			WeaponModels.build(other, id)
-			other.position.y = SWORD_GRIP_SHIFT
+			other.scale = Vector3.ONE * GEAR_SCALE
+			other.position.y = SWORD_GRIP_SHIFT * GEAR_SCALE
 			other.visible = false
 			_offhand_weapons[id] = other
 	_held_mount = Node3D.new()
@@ -758,6 +763,7 @@ func _create_tool(id: String) -> void:
 	_weapon_mount.add_child(tool)
 	_weapons[id] = tool
 	EquipmentArt.build_tool(tool, id)
+	tool.scale = Vector3.ONE * GEAR_SCALE
 func _tool_head_mesh(id: String) -> ArrayMesh:
 	var authored = EquipmentArt.head(id)
 	if authored != null: return authored

@@ -223,6 +223,9 @@ func supply_speed_multiplier() -> float:
 	return 1.0
 
 func _physics_process(dt: float) -> void:
+	# The cinematic lock always runs out on its own, even if the effect that set it
+	# was cut short; effects that need it longer keep topping it up.
+	cinematic = maxf(0.0, cinematic - dt)
 	if not active or state == null or world == null:
 		cancel_dodge()
 		clear_lock_on()
