@@ -772,6 +772,10 @@ static func build(parent: Node3D, id: String) -> bool:
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	parent.add_child(node)
 	var g: Dictionary = Arsenal.gear(id)
+	if str(g.get("class", "")) == "lance":
+		# Lances are built compact and stretched to full length here: about twice a sword,
+		# the length they have always been in the hero's hands.
+		node.scale = Vector3(1.25, 1.62, 1.25)
 	if g.get("element", "") == "fire" and str(g["class"]) in ["sword", "katana"]:
 		_flames(parent, 0.12, 1.26 if g["class"] == "katana" else 1.12, g["class"] == "katana")
 	if str(g["class"]) == "staff": _flames(parent, 1.32, 1.62, false, 0.09)

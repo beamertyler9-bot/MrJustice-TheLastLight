@@ -54,8 +54,9 @@ func _build() -> void:
 		var count := 10 + k * 2
 		for i in count:
 			var a := TAU * float(i) / float(count)
-			var e := _eye(0.42, Color("#ffd36a") if i % 2 else Color("#8fd8ff"))
-			e.position = Vector3(cos(a) * radii[k], 0, sin(a) * radii[k])
+			var e := _eye(0.72, Color("#ffb340") if i % 2 else Color("#4fb7ff"))
+			# Set on the outside of the rim so the gold never swallows them.
+			e.position = Vector3(cos(a), 0, sin(a)) * (radii[k] + 0.62)
 			wheel.add_child(e)
 			eyes.append(e)
 		wheels.append(wheel)
@@ -73,14 +74,14 @@ func _build() -> void:
 func _eye(radius: float, iris_color: Color) -> Node3D:
 	var root := Node3D.new()
 	root.set_meta("radius", radius)
-	var white := StandardMaterial3D.new(); white.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; white.albedo_color = Color(0.96, 0.95, 0.9)
+	var white := StandardMaterial3D.new(); white.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; white.albedo_color = Color(0.86, 0.84, 0.78)
 	Fx.sphere(root, radius, white, 16)
-	var iris := Fx.sphere(root, radius * 0.55, Fx.solid_glow(iris_color, 1.1), 12)
+	var iris := Fx.sphere(root, radius * 0.6, Fx.solid_glow(iris_color, 0.9), 12)
 	iris.name = "Iris"
 	iris.scale = Vector3(1, 1, 0.35); iris.position.z = -radius * 0.86
 	var pupil_mat := StandardMaterial3D.new(); pupil_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; pupil_mat.albedo_color = Color(0.01, 0.0, 0.02)
-	var pupil := Fx.sphere(root, radius * 0.28, pupil_mat, 10)
-	pupil.scale = Vector3(1, 1.25, 0.3); pupil.position.z = -radius * 0.99
+	var pupil := Fx.sphere(root, radius * 0.3, pupil_mat, 10)
+	pupil.scale = Vector3(1, 1.25, 0.3); pupil.position.z = -radius * 1.05
 	# A gold almond-shaped lid ring round the eye, facing out with it.
 	var lid_mat := StandardMaterial3D.new(); lid_mat.albedo_color = Color("#d8b25a"); lid_mat.metallic = 0.85; lid_mat.roughness = 0.3
 	var ring := TorusMesh.new(); ring.inner_radius = radius * 0.92; ring.outer_radius = radius * 1.12; ring.rings = 20; ring.ring_segments = 6

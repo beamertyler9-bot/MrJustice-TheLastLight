@@ -339,51 +339,72 @@ func _erase_target(target: Vector3) -> Node3D:
 		if off < best_off: best_off = off; best = enemy
 	return best
 
+## Erase, after the Void: no light show. Mr. Justice slowly raises one open hand toward
+## the target, and it is simply gone, leaving only its shadow burned flat onto the ground
+## where it stood. Bosses are too strong to erase outright: their shadow flickers on the
+## ground and they lose a third of their health.
 func _shadow_erase(target: Vector3) -> void:
 	var victim := _erase_target(target)
 	if victim == null:
 		game.toast("Erase needs a living target. Lock on, or aim right at one.", 2.5)
 		return
-	_sound("erase", -3.0)
+	var p = game.player
 	var boss := is_boss(victim)
-	var foot: Vector3 = _ground(victim.global_position)
-	var original: Vector3 = victim.scale
-	var ink := Fx.glow_material(Color("#7a4cff"), 1.2)
-	var shade := StandardMaterial3D.new(); shade.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; shade.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	shade.albedo_color = Color(0.02, 0.0, 0.05, 0.0); shade.cull_mode = BaseMaterial3D.CULL_DISABLED
-	var done := [false]
-	var duration := 1.6
-	var fx := Fx.spawn(self, foot + Vector3.UP * 0.06, duration + 0.8, func(node: Node3D, age: float, dt: float) -> void:
-		var t := minf(1.0, age / duration)
-		var disc: Node3D = node.get_child(0)
-		disc.scale = Vector3.ONE * lerpf(0.3, 2.4, smoothstep(0.0, 0.5, t)) * (1.0 - smoothstep(1.0, 1.5, age / duration))
-		shade.albedo_color.a = 0.85 * smoothstep(0.0, 0.3, t) * (1.0 - smoothstep(1.05, 1.5, age / duration))
-		var swirl: Node3D = node.get_child(1)
-		swirl.rotation.y += dt * 6.0
-		swirl.scale = Vector3(1.0, lerpf(2.6, 0.1, smoothstep(0.2, 0.9, t)), 1.0) * (1.0 - smoothstep(0.95, 1.1, age / duration))
-		Fx.fade(ink, 1.0 - smoothstep(0.85, 1.0, t))
-		if is_instance_valid(victim) and not boss:
-			victim.scale = Vector3(original.x * lerpf(1.0, 1.4, t), original.y * lerpf(1.0, 0.04, smoothstep(0.25, 0.95, t)), original.z * lerpf(1.0, 1.4, t))
-		if t >= 1.0 and not done[0]:
-			done[0] = true
-			if is_instance_valid(victim):
-				if boss:
-					victim.take_damage(maxi(1, ceili(float(max_hp(victim)) / 3.0)))
-					game.comic_impact("ERASED -⅓", victim.global_position + Vector3.UP * 3.0, Color("#b48cff"))
-				else:
-					var hp = victim.get("health")
-					victim.take_damage(int(hp) + 999 if hp != null else 9999)
-					if is_instance_valid(victim) and victim.get("health") != null and int(victim.get("health")) > 0:
-						victim.scale = original
-					game.comic_impact("ERASED", foot + Vector3.UP * 1.6, Color("#b48cff"))
-			game.burst(foot + Vector3.UP * 0.5, Color("#3a1a6a"), 16)
+	var toward: Vector3 = victim.global_position - p.global_position; toward.y = 0.0
+	toward = toward.normalized() if toward.length() > 0.1 else -p.visual.global_basis.z
+	_hold_cast(toward, 1.6)
+	if p.visual.has_method("play_gesture"): p.visual.play_gesture("palm_out", 2.0)
+	_sound("erase", -6.0)
+	get_tree().create_timer(0.85, false).timeout.connect(func() -> void:
+		if not is_instance_valid(victim) or not is_instance_valid(p): return
+		var foot: Vector3 = _ground(victim.global_position)
+		var away: Vector3 = victim.global_position - p.global_position; away.y = 0.0
+		away = away.normalized() if away.length() > 0.1 else toward
+		var shade := _burn_shadow(victim, foot, away, 10.0 if not boss else 1.4)
+		_shake(0.12, 60)
+		if boss:
+			victim.take_damage(maxi(1, ceili(float(max_hp(victim)) / 3.0)))
+			game.comic_impact("ERASED -1/3", victim.global_position + Vector3.UP * 3.0, Color("#b9b2c8"))
+			return
+		var was_visible: bool = victim.visible
+		victim.visible = false
+		game.burst(foot + Vector3.UP * 0.9, Color("#0b0810"), 10)
+		var hp = victim.get("health")
+		victim.take_damage(int(hp) + 999 if hp != null else 9999)
+		if is_instance_valid(victim) and victim.get("health") != null and int(victim.get("health")) > 0:
+			# It could not be erased here (a scripted foe): it reappears and the shadow fades.
+			victim.visible = was_visible
+			if is_instance_valid(shade): shade.queue_free()
 	)
-	var disc := Fx.mesh_node(fx, Fx.sigil(6), shade)
-	disc.position.y = 0.02
-	var swirl := Node3D.new(); fx.add_child(swirl)
-	for i in 5:
-		var band := Fx.mesh_node(swirl, Fx.ring(0.85, 1.0, 32), ink)
-		band.position.y = 0.3 + float(i) * 0.35; band.scale = Vector3.ONE * (1.1 - float(i) * 0.12)
+
+## Copies the target's silhouette, laid flat on the ground and stretched away from Mr.
+## Justice like a shadow burned there, then fades it out after `linger` seconds.
+func _burn_shadow(victim: Node3D, foot: Vector3, away: Vector3, linger: float) -> Node3D:
+	var ink := StandardMaterial3D.new()
+	ink.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	ink.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	ink.albedo_color = Color(0.015, 0.01, 0.02, 0.9)
+	ink.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var figure := Node3D.new()
+	var count := 0
+	for mesh in victim.find_children("*", "MeshInstance3D", true, false):
+		if not mesh.is_visible_in_tree() or mesh.mesh == null or count > 80: continue
+		var copy := MeshInstance3D.new()
+		copy.mesh = mesh.mesh
+		copy.material_override = ink
+		copy.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		figure.add_child(copy)
+		copy.transform = Transform3D(Basis.IDENTITY, -foot) * mesh.global_transform
+		count += 1
+	var holder := Fx.spawn(self, foot + Vector3.UP * 0.04, linger + 2.0, func(_node: Node3D, age: float, _dt: float) -> void:
+		ink.albedo_color.a = 0.9 * (1.0 - smoothstep(linger, linger + 2.0, age))
+	)
+	holder.add_child(figure)
+	# Lay the figure down along the ground, pointing away from the hero, and press it flat.
+	var side := away.cross(Vector3.UP).normalized()
+	var lay := Basis(side, -PI * 0.5)
+	figure.basis = Basis.from_scale(Vector3(1.0, 0.015, 1.0)) * lay.scaled(Vector3(1.0, 1.0, 1.0)) * Basis.from_scale(Vector3(1.0, 1.25, 1.0))
+	return holder
 
 func _sun_bomb(target: Vector3) -> void:
 	var p = game.player
@@ -397,6 +418,7 @@ func _sun_bomb(target: Vector3) -> void:
 	var ahead: Vector3 = aim_point - p.global_position; ahead.y = 0.0
 	ahead = ahead.normalized() if ahead.length() > 0.5 else -p.visual.global_basis.z
 	_hold_cast(ahead, form_time)
+	if p.visual.has_method("play_gesture"): p.visual.play_gesture("hands_up", form_time + 0.55, form_time)
 	var core := Fx.solid_glow(Color("#ffe9a8"), 1.25)
 	var shell := Fx.glow_material(Color("#ffa820"), 1.1)
 	var flare := Fx.glow_material(Color("#ff6a10"), 0.6)
@@ -413,7 +435,8 @@ func _sun_bomb(target: Vector3) -> void:
 		(node.get_child(3) as OmniLight3D).light_energy = 2.0 + size * 2.0
 		node.get_child(4).scale = Vector3.ONE * size * (1.3 + 0.08 * sin(age * 13.0))
 		if age < form_time:
-			if is_instance_valid(p): node.global_position = p.global_position + ahead * (3.5 + size * 1.0) + Vector3.UP * (2.2 + size * 0.45)
+			# Gathered between his raised hands, rising above his head as it grows.
+			if is_instance_valid(p): node.global_position = p.global_position + ahead * (0.8 + size * 0.55) + Vector3.UP * (2.6 + size * 0.85)
 			feed[0] -= dt
 			if feed[0] <= 0.0:
 				feed[0] = 0.05

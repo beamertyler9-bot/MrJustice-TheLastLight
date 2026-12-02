@@ -98,7 +98,14 @@ var _offhand_mount: Node3D
 var _offhand_weapons: Dictionary = {}
 var _caster_props: Dictionary = {}
 const STAFF_REST := Vector3(0.42, -0.04, -0.3)
-const STAFF_PALM := Basis(Vector3(-1, 0, 0), Vector3(0, 0, -1), Vector3(0, -1, 0))
+const SWORD_GRIP_SHIFT := 0.11
+## Spell gestures layered over everything else: "palm_out" (one open hand slowly raised at
+## the target) and "hands_up" (both hands high over the head, then thrown forward).
+var _gesture := ""
+var _gesture_age := 0.0
+var _gesture_total := 0.0
+var _gesture_release := 0.0
+const STAFF_PALM := Basis(Vector3(-1, 0, 0), Vector3(0, 0, -1), Vector3(0, -1, 0)) * Basis(Vector3.UP, -PI * 0.5) * Basis(Vector3.RIGHT, PI)
 
 ## Every weapon swings with one of the hero's animation families: swords (and katanas,
 ## rapiers, lances, spears), one-handed chops (axes, maces), two-handed overhead blows
@@ -418,12 +425,16 @@ func _create_equipment() -> void:
 		_weapons[id] = weapon
 		WeaponModels.build(weapon, id)
 		if kind == "pickaxe": weapon.rotation.y = deg_to_rad(12)
+		# Blades are built with the grip just below the origin; slide them up so the fist
+		# closes round the middle of the grip, not up against the guard.
+		if kind in ["sword", "katana", "rapier", "daggers"]: weapon.position.y = SWORD_GRIP_SHIFT
 		weapon.visible = false
 		if kind == "daggers":
 			var other = Node3D.new()
 			other.name = id
 			_offhand_mount.add_child(other)
 			WeaponModels.build(other, id)
+			other.position.y = SWORD_GRIP_SHIFT
 			other.visible = false
 			_offhand_weapons[id] = other
 	_held_mount = Node3D.new()
@@ -457,8 +468,9 @@ func _create_equipment() -> void:
 		WeaponModels.build(prop, id)
 		if id == "fire_staff":
 			# Gripped upright in the weapon hand, the crystal above head height.
-			prop.position = Vector3(-0.02, -0.1, -0.1)
-			prop.rotation = Vector3(-PI * 0.5, 0, 0)
+			# Through the fist along the same grip channel the swords use.
+			prop.position = Vector3(0, -0.12, 0.12)
+			prop.rotation = Vector3(0, 0, PI * 0.5)
 		else:
 			# Floating just above the open palm.
 			prop.position = Vector3(0, -0.36, 0.16)
@@ -547,8 +559,10 @@ func _refresh_grimoire(motion: String) -> void:
 		return
 	var showing := is_grimoire_equipped() and held_item_id.is_empty() and not _grimoire_blocked(motion)
 	_grimoire.visible = showing and weapon_item == "grimoire"
+	# The staff and orb stay in hand while aiming and charging: spells pour from them.
+	var holding := is_grimoire_equipped() and held_item_id.is_empty() and not _caster_blocked(motion)
 	for key in _caster_props:
-		_caster_props[key].visible = showing and key == weapon_item
+		_caster_props[key].visible = holding and key == weapon_item
 	if not is_grimoire_casting():
 		_grimoire_rune.visible = false
 		_grimoire_cover.rotation.z = 2.8
@@ -556,10 +570,13 @@ func _refresh_grimoire(motion: String) -> void:
 
 func _apply_grimoire_rest(dt: float) -> void:
 	if weapon_item == "fire_staff":
-		# Staff planted upright in the weapon hand, held a little out from the body.
-		_solve_arm(1, Vector3(STAFF_REST.x, STAFF_REST.y, STAFF_REST.z), _grimoire_pose_weight)
-		_orient_palm(1, torso.basis.orthonormalized().inverse() * STAFF_PALM, _grimoire_pose_weight)
+		# Staff planted upright in the weapon hand, held a little out from the body. While
+		# aiming or charging the aim pose points the crystal at the target instead.
+		var rest := _grimoire_pose_weight * (1.0 - clampf(aim_weight, 0.0, 1.0))
 		hands[1].set_pose(dt, 0.95, 1.5, 0.8, 0.0, 36.0)   # a closed grip round the staff
+		if rest <= 0.001: return
+		_solve_arm(1, Vector3(STAFF_REST.x, STAFF_REST.y, STAFF_REST.z), rest)
+		_orient_palm(1, torso.basis.orthonormalized().inverse() * STAFF_PALM, rest)
 		return
 	_solve_arm(0, Vector3(-0.44, 0.06, -0.46), _grimoire_pose_weight)
 	_orient_palm(0, torso.basis.orthonormalized().inverse() * Basis(Vector3.RIGHT, Vector3.FORWARD, Vector3.UP), _grimoire_pose_weight)
@@ -576,10 +593,54 @@ func spell_focus() -> Variant:
 		if child is OmniLight3D: return child.global_position
 	return focus.global_position
 
+func play_gesture(kind: String, duration: float, release: float = -1.0) -> void:
+	_gesture = kind
+	_gesture_age = 0.0
+	_gesture_total = maxf(0.2, duration)
+	_gesture_release = release if release >= 0.0 else duration
+	cancel_grimoire_cast()
+
+func gesture_active() -> bool:
+	return not _gesture.is_empty()
+
+func _apply_gesture(dt: float) -> void:
+	_gesture_age += dt
+	if _gesture_age >= _gesture_total:
+		_gesture = ""
+		return
+	var into := smoothstep(0.0, 0.45, _gesture_age)
+	var out := 1.0 - smoothstep(_gesture_total - 0.3, _gesture_total, _gesture_age)
+	var w := into * out
+	var to_torso := torso.basis.orthonormalized().inverse()
+	match _gesture:
+		"palm_out":
+			# Slow and deliberate: the arm comes up straight, fingers spread, palm to the target.
+			var reach := smoothstep(0.0, 0.8, _gesture_age)
+			_solve_arm(1, Vector3(0.14, lerpf(0.05, 0.36, reach), lerpf(-0.4, -0.7, reach)), w)
+			_orient_palm(1, to_torso * Basis(Quaternion(Vector3.BACK, Vector3(0.05, 0.12, -1.0).normalized())), w)
+			hands[1].set_pose(dt, 0.0, 0.02, 0.0, 1.0, 40.0)
+			head.rotation.x = lerp_angle(head.rotation.x, -0.08, w * (1.0 - exp(-dt * 10.0)))
+		"hands_up":
+			# Both hands high over the head gathering the light, then thrown at the target.
+			var thrown := smoothstep(_gesture_release, _gesture_release + 0.2, _gesture_age)
+			for i in 2:
+				var side := -1.0 if i == 0 else 1.0
+				var high := Vector3(side * 0.62, 1.15, 0.0)
+				var forward := Vector3(side * 0.12, 0.42, -0.72)
+				_solve_arm(i, high.lerp(forward, thrown), w)
+				var up_palm := Basis(Quaternion(Vector3.BACK, Vector3(-side * 0.25, 1.0, -0.15).normalized()))
+				var out_palm := Basis(Quaternion(Vector3.BACK, Vector3(side * -0.1, 0.1, -1.0).normalized()))
+				_orient_palm(i, to_torso * up_palm.slerp(out_palm, thrown), w)
+				hands[i].set_pose(dt, 0.05, 0.1, 0.0, 0.9, 40.0)
+			head.rotation.x = lerp_angle(head.rotation.x, lerpf(0.35, -0.05, thrown), w * (1.0 - exp(-dt * 8.0)))
+
 func caster_prop_visible() -> bool:
 	for key in _caster_props:
 		if _caster_props[key].visible: return true
 	return false
+
+func _caster_blocked(motion: String) -> bool:
+	return carry_pose or is_throwing() or attack_time > 0.0 or maxf(float(_event_left.jump), float(_event_left.hurt)) > 0.0 or dodge_progress >= 0.0 or bag_progress > 0.01 or bag_target > 0.01 or grapple.active() or maxf(_weights.climb, maxf(_weights.mantle, _weights.swim)) > 0.05 or motion in ["jump", "climb", "mantle", "swim", "hook"] or not rest_pose.is_empty()
 
 func is_grimoire_casting() -> bool:
 	return _grimoire_left > 0.0
@@ -1382,6 +1443,14 @@ func _advance_pose(dt: float, motion: String, speed: float) -> void:
 				var palm_right = (-aim_camera.global_basis.y).cross(palm_direction).normalized()
 				if palm_right.length_squared() > 0.1:
 					facing = Basis(palm_right, palm_direction.cross(palm_right).normalized(), palm_direction)
+			if weapon_item == "fire_staff" and caster_prop_visible():
+				# Point the staff's crystal at the target, a little raised, gripped firmly.
+				var shaft := (palm_direction + Vector3.UP * 0.45).normalized()
+				var z := -shaft
+				var x := z.cross(Vector3.UP).normalized() if absf(shaft.y) < 0.97 else Vector3.RIGHT
+				var y := z.cross(x).normalized()
+				facing = Basis(y.cross(z).normalized(), y, z) * Basis(Vector3.UP, -PI * 0.5) * Basis(Vector3.RIGHT, PI)
+				hands[i].set_pose(dt, 0.95, 1.5, 0.8, 0.0, 36.0)
 			_orient_palm(i, torso.global_basis.orthonormalized().inverse() * facing, aim_weight)
 		if tool_striking and i == 1:
 
@@ -1476,6 +1545,8 @@ func _advance_pose(dt: float, motion: String, speed: float) -> void:
 		_apply_grimoire_pose(dt)
 	elif _grimoire.visible or caster_prop_visible():
 		_apply_grimoire_rest(dt)
+	if not _gesture.is_empty():
+		_apply_gesture(dt)
 	supply_pour.pose(dt)
 	_dodge_tuck = 0.0
 	if dodge_progress >= 0.0 and not _hand_occupied() and maxf(climb, mantle) < 0.1:
