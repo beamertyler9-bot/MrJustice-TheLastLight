@@ -251,7 +251,7 @@ static func apply(actor, progress: float, remaining: float, contact := false) ->
 	var elbows = _value(row, 4, progress, recovery_phase)
 	for i in range(actor.arms.size()):
 		_rotate(actor.arms[i], _value(row, 2 + i % 2, progress, recovery_phase), weight)
-		if i < actor.forearms.size(): _rotate(actor.forearms[i], Vector3(elbows.x if i % 2 == 0 else elbows.y, 0, 0), weight)
+		if i < actor.forearms.size(): _rotate(actor.forearms[i], Vector3(-(elbows.x if i % 2 == 0 else elbows.y), 0, 0), weight)  # authored negative = flex (+x on these rigs)
 	var legs = _value(row, 6, progress, recovery_phase)
 	for i in range(actor.feet.size()):
 		var front = 1.0 if i < 2 else 0.55

@@ -398,7 +398,7 @@ static func _enemy_pose(actor, dt: float, speed: float, contact: bool) -> void:
 		elif str(p.idle) == "beater_wind": arm_pose.y = sin(t * 2.2 + i * PI) * 0.13 * idle
 		elif kind == "stalk": arm_pose.x += sin(t * 1.23 + i) * 0.035 * idle; arm_pose.z += side * 0.035 * idle
 		_rotate(actor.arms[i], arm_pose)
-		if i < actor.forearms.size(): _rotate(actor.forearms[i], Vector3(-0.1 - load * (0.22 + weight * 0.13) - settle * 0.055, side * load * float(p.accent) * 0.22, 0))
+		if i < actor.forearms.size(): _rotate(actor.forearms[i], Vector3(0.1 + load * (0.22 + weight * 0.13) + settle * 0.055, side * load * float(p.accent) * 0.22, 0))
 
 
 	var secondary_release = release
@@ -452,7 +452,7 @@ static func enemy_hurt_pose(actor) -> void:
 	for i in range(actor.arms.size()):
 		var limb_side = -1.0 if i % 2 == 0 else 1.0
 		actor.arms[i].rotation += Vector3(arm, side * 0.07, limb_side * 0.14) * hurt
-		if i < actor.forearms.size(): actor.forearms[i].rotation.x -= 0.23 * hurt
+		if i < actor.forearms.size(): actor.forearms[i].rotation.x += 0.23 * hurt
 	for i in range(actor.feet.size()):
 		var limb_side = -1.0 if i % 2 == 0 else 1.0
 		actor.feet[i].rotation += Vector3(-brace, limb_side * brace * 0.6, limb_side * brace) * hurt

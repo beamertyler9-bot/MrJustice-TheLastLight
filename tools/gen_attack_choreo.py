@@ -654,6 +654,13 @@ S("club_smash",
  (1.18,"o",dict(p=(0,-0.13,0.3),r=(-0.36,-0.15,0),fl=0.45,hl=-0.3,kn=-0.5,sh=0.45)),
  (1.4,"s",dict(p=(0,-0.1,0.28),r=(-0.3,-0.12,0),fl=0.4,hl=-0.25,kn=-0.45)),
  (1.65,"s",dict(p=(0,0,0.1))))
+S("maul_nova",
+ (0.6,"s",dict(p=(0,0.06,-0.1),r=(0.2,0.1,0),hl=0.2,hd=(0.3,0,0))),
+ (0.88,"s",dict(p=(0,0.08,-0.12),r=(0.26,0.12,0),hl=0.2,hd=(0.35,0,0),sh=0.45,sq=0.04)),
+ (0.95,"i",dict(p=(0,0.0,0.08),r=(0.0,0.03,0),fl=0.2,kn=-0.3)),
+ (1.0,"l",dict(p=(0,-0.22,0.25),r=(-0.55,0,0),kn=-0.75,fl=0.35,hl=-0.3,hd=(-0.25,0,0),sq=-0.1)),
+ (1.3,"l",dict(p=(0,-0.2,0.25),r=(-0.5,0,0),kn=-0.7,fl=0.35,hl=-0.3,hd=(-0.2,0,0),sh=0.5)),
+ (1.65,"s",dict(p=(0,-0.02,0.08),r=(-0.05,0,0))))
 S("sceptre_chop",
  (0.6,"s",dict(p=(0,0.03,-0.08),r=(0.15,0.2,0),hl=0.25,kn=-0.15,hd=(0.2,-0.1,0))),
  (0.88,"s",dict(p=(0,0.04,-0.1),r=(0.2,0.25,0),hl=0.25,kn=-0.2,hd=(0.25,-0.1,0),sh=0.3)),
@@ -727,7 +734,7 @@ variants = {
  "mourning_knight": [("rising_slash","melee"),("overhead_cut","melee"),("blade_sky","strike")],
  "pale_watcher": [("gaze","ranged"),("ram","melee"),("cast_float","strike")],
  "blackthorn_regent": [("royal_cleave","melee"),("sword_sweep","melee"),("thorn_sky","strike")],
- "shard_sentinel": [("hammer_quake","melee"),("maul_sweep","melee"),("cast_quake","nova")],
+ "shard_sentinel": [("hammer_quake","melee"),("maul_sweep","melee"),("maul_nova","nova")],
  "prismstalker": [("refract","melee"),("swipe_paw","melee"),("cast_roar","volley")],
  "geode_mimic": [("geode_crush","melee"),("body_slam","melee"),("cast_roar","volley")],
  "celestine_boxcrab": [("claw_hammer","melee"),("pincer_snap","melee"),("cast_rear","strike")],
@@ -827,7 +834,7 @@ out.append("const VARIANTS = {")
 for k,v in variants.items(): out.append('\t"%s": [%s],'%(k, ", ".join('["%s", "%s"]'%(a,b) for a,b in v)))
 out.append("}\n")
 WEAPON_STYLES = ["overhead_cut", "rising_slash", "blade_sky", "diagonal_cut", "greatsword_thrust", "shield_bash",
-    "royal_cleave", "sword_sweep", "thorn_sky", "hammer_quake", "maul_sweep", "club_smash", "sceptre_chop"]
+    "royal_cleave", "sword_sweep", "thorn_sky", "hammer_quake", "maul_sweep", "club_smash", "sceptre_chop", "maul_nova"]
 fixed = sorted(set(WEAPON_STYLES) | (set(json.load(open(_sol_path)).keys()) if os.path.exists(_sol_path) else set()))
 out.append("## Weapon moves solved for one rig (tools/solve_swings.gd): their a0/a1 mean the arm with")
 out.append("## that index. Everywhere else a0 is the right arm and a1 the left, whatever the rig.")

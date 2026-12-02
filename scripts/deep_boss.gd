@@ -220,7 +220,7 @@ func _animate_furnace(charge: float, settling: float, walk: float) -> void:
 		Motion._rotate(knees[i], Vector3(-pow(maxf(0.0, raw), 1.25) * walk * 0.34 - load * 0.055, 0, 0))
 		var attack := _attack_arm_pose(charge) * (1.0 + side * 0.025 * sin(charge * PI))
 		Motion._rotate(arms[i], Vector3(attack if windup > 0 else 0.56 * settling + stride * 0.18, side * load * 0.035, side * (0.035 + load * 0.09)))
-		Motion._rotate(forearms[i], Vector3(-0.045 - maxf(0.0, -raw) * walk * 0.25 - load * 0.37 - settling * 0.055, 0, 0))
+		Motion._rotate(forearms[i], Vector3(0.045 + maxf(0.0, -raw) * walk * 0.25 + load * 0.37 + settling * 0.055, 0, 0))
 
 func _animate_bellkeeper(charge: float, settling: float, walk: float) -> void:
 	var cycle := clock * float(animation_profile.rate)
@@ -241,7 +241,7 @@ func _animate_bellkeeper(charge: float, settling: float, walk: float) -> void:
 		var attack := _attack_arm_pose(charge) + side * 0.055 * sin(charge * PI)
 		var carry := (0.035 if i == 0 else 0.095) * (1.0 - settling)
 		Motion._rotate(arms[i], Vector3(attack if windup > 0 else 0.6 * settling - stride * (0.2 if i == 0 else 0.11) + carry, side * load * 0.045, side * (0.055 + load * (0.13 if i == 0 else 0.09))))
-		Motion._rotate(forearms[i], Vector3(-0.1 - load * (0.29 if i == 0 else 0.38) - settling * 0.035, 0, 0))
+		Motion._rotate(forearms[i], Vector3(0.1 + load * (0.29 if i == 0 else 0.38) + settling * 0.035, 0, 0))
 
 func _attack_arm_pose(progress: float) -> float:
 	var peak := (2.16 if interior == "mine" else 2.3) if attack_type == "cleave" else (1.72 if interior == "mine" else 1.85)

@@ -72,27 +72,27 @@ const JOBS := [
 		"1.65": {"rest": 0.5, "o": [0.3, -0.3, 0.6]}}],
 	# One-handed sword with a lantern in the other hand, swung back for balance.
 	["blackthorn_regent", "royal_cleave", {
-		"0.55": {"h": [0.0, 0.95, 0.0], "d": [0.0, 0.75, -0.65], "o": [0.2, -0.6, 0.25]},
-		"0.88": {"h": [0.0, 1.0, -0.15], "d": [0.05, 0.1, -1.0], "o": [0.1, -0.65, 0.0]},
-		"0.95": {"h": [-0.05, 0.85, 0.4], "d": [0.0, 1.0, 0.15], "o": [0.1, -0.65, 0.1]},
-		"1.00": {"h": [-0.15, -0.35, 0.9], "aim": "chest", "edge": true, "o": [0.0, -0.7, -0.15]},
-		"1.20": {"h": [-0.2, -0.6, 0.75], "d": [0.0, -0.85, 0.5], "edge": true, "o": [0.0, -0.7, -0.1]},
-		"1.40": {"h": [-0.2, -0.62, 0.72], "d": [0.0, -0.85, 0.45], "o": [0.05, -0.7, 0.0]},
+		"0.55": {"h": [0.0, 0.95, 0.0], "d": [0.0, 0.75, -0.65], "o": [0.20, -0.60, 0.25]},
+		"0.88": {"h": [0.0, 1.0, -0.15], "d": [0.05, 0.1, -1.0], "o": [0.10, -0.62, 0.12]},
+		"0.95": {"h": [-0.05, 0.85, 0.4], "d": [0.0, 1.0, 0.15], "o": [0.10, -0.62, 0.12]},
+		"1.00": {"h": [-0.15, -0.35, 0.9], "aim": "chest", "edge": true, "o": [0.00, -0.62, 0.12]},
+		"1.20": {"h": [-0.2, -0.6, 0.75], "d": [0.0, -0.85, 0.5], "edge": true, "o": [0.00, -0.62, 0.12]},
+		"1.40": {"h": [-0.2, -0.62, 0.72], "d": [0.0, -0.85, 0.45], "o": [0.05, -0.62, 0.12]},
 		"1.70": {"rest": 0.5, "o": [0.25, -0.55, 0.35]}}],
 	# A flat cut driven by the hips, carried well past the centre line before it is stopped.
 	["blackthorn_regent", "sword_sweep", {
 		"0.60": {"h": [0.55, 0.05, -0.35], "d": [0.45, 0.1, -0.85], "o": [0.25, -0.55, 0.45]},
-		"0.88": {"h": [0.6, 0.1, -0.45], "d": [0.35, 0.1, -0.95], "o": [0.3, -0.5, 0.5]},
-		"0.95": {"h": [0.6, -0.05, 0.4], "d": [0.95, -0.1, -0.15], "o": [0.15, -0.6, 0.2]},
-		"1.00": {"h": [0.0, -0.2, 0.95], "aim": "chest", "edge": true, "o": [-0.05, -0.65, -0.1]},
-		"1.12": {"h": [-0.75, -0.2, 0.5], "d": [-0.95, -0.25, 0.25], "edge": true, "o": [-0.05, -0.6, -0.2]},
-		"1.30": {"h": [-0.75, -0.22, 0.48], "d": [-0.95, -0.3, 0.2], "o": [0.0, -0.6, -0.15]},
+		"0.88": {"h": [0.6, 0.1, -0.45], "d": [0.35, 0.1, -0.95], "o": [0.30, -0.50, 0.50]},
+		"0.95": {"h": [0.6, -0.05, 0.4], "d": [0.95, -0.1, -0.15], "o": [0.15, -0.60, 0.20]},
+		"1.00": {"h": [0.0, -0.2, 0.95], "aim": "chest", "edge": true, "o": [-0.05, -0.62, 0.12]},
+		"1.12": {"h": [-0.75, -0.2, 0.5], "d": [-0.95, -0.25, 0.25], "edge": true, "o": [-0.05, -0.60, 0.12]},
+		"1.30": {"h": [-0.75, -0.22, 0.48], "d": [-0.95, -0.3, 0.2], "o": [0.00, -0.60, 0.12]},
 		"1.65": {"rest": 0.5, "o": [0.25, -0.55, 0.35]}}],
 	["blackthorn_regent", "thorn_sky", {
-		"0.50": {"h": [0.0, 1.05, 0.15], "d": [0.0, 1.0, 0.05], "o": [0.25, -0.5, 0.45]},
-		"0.88": {"h": [0.0, 1.1, 0.1], "d": [0.0, 1.0, 0.0], "o": [0.25, -0.5, 0.45]},
-		"1.00": {"h": [-0.1, -0.35, 0.9], "aim": "chest", "o": [0.15, -0.6, 0.2]},
-		"1.20": {"h": [-0.1, -0.37, 0.88], "aim": "chest", "o": [0.15, -0.6, 0.2]},
+		"0.50": {"h": [0.0, 1.05, 0.15], "d": [0.0, 1.0, 0.05], "o": [0.25, -0.50, 0.45]},
+		"0.88": {"h": [0.0, 1.1, 0.1], "d": [0.0, 1.0, 0.0], "o": [0.25, -0.50, 0.45]},
+		"1.00": {"h": [-0.1, -0.35, 0.9], "aim": "chest", "o": [0.15, -0.60, 0.20]},
+		"1.20": {"h": [-0.1, -0.37, 0.88], "aim": "chest", "o": [0.15, -0.60, 0.20]},
 		"1.65": {"rest": 0.5, "o": [0.25, -0.55, 0.35]}}],
 	# Sledgehammer: off hand fixed at the butt, the lead hand starts up near the head and
 	# slides down to meet it as the head falls; gravity and the drop do the work.
@@ -103,10 +103,17 @@ const JOBS := [
 		"1.00": {"h": [-0.35, -0.6, 0.8], "aim": "ground", "gs": 0.0},
 		"1.30": {"h": [-0.35, -0.62, 0.78], "aim": "ground", "gs": 0.0},
 		"1.65": {"rest": 0.5}}],
+	["shard_sentinel", "maul_nova", {
+		"0.60": {"h": [-0.3, 0.8, -0.05], "d": [0.15, 0.45, -0.85], "gs": 0.45},
+		"0.88": {"h": [-0.3, 0.9, -0.15], "d": [0.1, 0.0, -1.0], "gs": 0.5},
+		"0.95": {"h": [-0.35, 0.75, 0.35], "d": [0.0, 1.0, 0.2], "gs": 0.3},
+		"1.00": {"h": [-0.35, -0.65, 0.7], "aim": "ground", "gs": 0.0},
+		"1.30": {"h": [-0.35, -0.67, 0.68], "aim": "ground", "gs": 0.0},
+		"1.65": {"rest": 0.5}}],
 	["shard_sentinel", "maul_sweep", {
 		"0.60": {"h": [0.35, 0.05, -0.35], "d": [0.55, 0.3, -0.75], "gs": 0.35},
 		"0.88": {"h": [0.4, 0.1, -0.45], "d": [0.6, 0.35, -0.7], "gs": 0.4},
-		"0.95": {"h": [0.3, -0.2, 0.4], "d": [0.95, 0.05, -0.1], "gs": 0.15},
+		"0.95": {"h": [0.15, -0.45, 0.4], "d": [0.9, 0.2, -0.25], "gs": 0.15},
 		"1.00": {"h": [-0.25, -0.35, 0.85], "aim": "chest", "gs": 0.0},
 		"1.15": {"h": [-0.7, -0.25, 0.4], "d": [-0.95, 0.1, 0.2], "gs": 0.0},
 		"1.35": {"h": [-0.7, -0.27, 0.38], "d": [-0.9, 0.1, 0.25], "gs": 0.0},
@@ -199,6 +206,40 @@ func _blade_width() -> Vector3:
 		if hi - lo > spread: spread = hi - lo; best = w
 	return best
 
+## How far a pose is from what a real arm does: the upper arm stays in front of the torso
+## (no winding back behind it), the elbow points down and out (never up or toward the
+## target), and the weapon leaves the fist within a wrist's reach of the forearm line.
+func _anatomy(i: int, hand_world: Vector3, blade: Vector3) -> float:
+	var body: Basis = actor.model.global_basis.orthonormalized().inverse()
+	var to_body := func(v: Vector3) -> Vector3:
+		var b: Vector3 = body * v
+		return Vector3(b.x, b.y, -b.z)
+	var shoulder: Vector3 = actor.arms[i].global_position
+	var elbow: Vector3 = actor.forearms[i].global_position
+	var side := 1.0 if (actor.model.global_transform.affine_inverse() * shoulder).x > 0.0 else -1.0
+	var upper: Vector3 = to_body.call(elbow - shoulder).normalized()
+	var pen := 0.0
+	pen += pow(maxf(0.0, -0.3 - upper.z), 2.0) * 8.0          # not swung back behind the body
+	pen += pow(maxf(0.0, -0.5 - upper.x * side), 2.0) * 4.0    # not wrapped far across the chest
+	var reach: Vector3 = to_body.call(hand_world - shoulder)
+	var line := reach.normalized()
+	var off: Vector3 = to_body.call(elbow - shoulder)
+	off -= line * off.dot(line)
+	if off.length() > 0.04 and reach.length() > 0.05:
+		var pole := Vector3(side * 0.55, -1.0, -0.3).normalized()
+		pole -= line * pole.dot(line)
+		if pole.length() > 0.15:
+			var c := off.normalized().dot(pole.normalized())
+			pen += pow(maxf(0.0, 0.2 - c), 2.0) * 6.0 + (1.0 - c) * 0.12
+	if blade != Vector3.ZERO:
+		var fore: Vector3 = to_body.call(hand_world - elbow).normalized()
+		var angle := fore.angle_to(to_body.call(blade).normalized())
+		pen += pow(maxf(0.0, angle - deg_to_rad(105.0)), 2.0) * 6.0
+	return pen
+
+func _weapon_anatomy() -> float:
+	return _anatomy(arm_index, rig.pivot.global_position, rig.pivot.global_basis * rig.axis)
+
 func _descend(params: Array, lows: Array, highs: Array, cost: Callable, steps: Array) -> Array:
 	var best: float = cost.call(params)
 	for step in steps:
@@ -285,12 +326,14 @@ func _run() -> void:
 		var prev_arm := []
 		var prev_wrist := [0.0, 0.0, 0.0]
 		var prev_off: Array = []
+		var prev_t := 0.0
 		for key in keys:
 			var label := "%.2f" % float(key[0])
 			if not abs_hand.has(label): continue
 			var tg: Dictionary = targets[label]
 			var d: Dictionary = key[2]
 			var t := float(key[0])
+			var t_mid := (t + prev_t) * 0.5
 			var H: Vector3 = abs_hand[label]
 			var D: Vector3 = abs_dir[label]
 			var gs := float(tg.get("gs", 0.0))
@@ -304,23 +347,27 @@ func _run() -> void:
 			var start: Vector3 = d.get(arm_key, Vector3.ZERO)
 			var seeds: Array = [[start.x, start.y, start.z, float(d.get("fa", 0.0))]]
 			if not prev_arm.is_empty(): seeds.push_front(prev_arm)
-			seeds.append([0.0, 0.0, 0.0, -0.3])
+			for extra in [[0.0, 0.0, 0.0, -0.3], [1.2, 0.0, 0.2, -0.8], [2.4, 0.0, 0.3, -1.2], [0.6, 0.0, 0.3, -1.5], [1.6, 0.4, 0.0, -1.8]]: seeds.append(extra)
 			# 1) the arm and elbow put the grip on the hand target
 			d["wr"] = Vector3(prev_wrist[0], prev_wrist[1], prev_wrist[2])
 			var hand_cost := func(v: Array) -> float:
 				d[arm_key] = Vector3(v[0], v[1], v[2]); d["fa"] = v[3]
-				Choreo._cache.clear(); _pose(t)
+				Choreo._cache.clear()
+				_pose(t_mid)
+				var path := _weapon_anatomy()
+				_pose(t)
 				var reg := 0.0
 				if not prev_arm.is_empty():
 					for k in 4: reg += pow(float(v[k]) - float(prev_arm[k]), 2.0)
-				return _grip().distance_squared_to(H) * 4.0 + reg * 0.004
+				for k in 3: reg += pow(float(v[k]), 2.0) * 0.5
+				return _grip().distance_squared_to(H) * 4.0 + reg * 0.004 + (_weapon_anatomy() + path) * 1.5
 			var best_arm: Array = []
 			var best_c := INF
 			for seed in seeds:
-				var got := _descend(seed, [-3.4, -3.4, -3.4, -2.5], [3.4, 3.4, 3.4, 0.3], hand_cost, [0.5, 0.25, 0.12, 0.06, 0.03])
+				var got := _descend(seed, [-3.4, -3.4, -3.4, -2.4], [3.4, 3.4, 3.4, 0.1], hand_cost, [0.5, 0.25, 0.12, 0.06, 0.03])
 				var c: float = hand_cost.call(got)
 				if c < best_c: best_c = c; best_arm = got
-			best_arm = _descend(best_arm, [-3.4, -3.4, -3.4, -2.5], [3.4, 3.4, 3.4, 0.3], hand_cost, [0.015])
+			best_arm = _descend(best_arm, [-3.4, -3.4, -3.4, -2.4], [3.4, 3.4, 3.4, 0.1], hand_cost, [0.015])
 			hand_cost.call(best_arm)
 			# 2) the wrist turns the weapon onto its line (and its edge into the cut)
 			var wrist_cost := func(w: Array) -> float:
@@ -345,10 +392,10 @@ func _run() -> void:
 			var joint_cost := func(v: Array) -> float:
 				var c: float = hand_cost.call(v.slice(0, 4)) * 6.0
 				return c + wrist_cost.call(v.slice(4, 7))
-			var joint := _descend(best_arm + best_wrist, [-3.4, -3.4, -3.4, -2.5, -2.4, -2.4, -2.4], [3.4, 3.4, 3.4, 0.3, 2.4, 2.4, 2.4], joint_cost, [0.25, 0.12, 0.06, 0.03, 0.015])
+			var joint := _descend(best_arm + best_wrist, [-3.4, -3.4, -3.4, -2.4, -2.4, -2.4, -2.4], [3.4, 3.4, 3.4, 0.1, 2.4, 2.4, 2.4], joint_cost, [0.25, 0.12, 0.06, 0.03, 0.015])
 			joint_cost.call(joint)
 			best_arm = joint.slice(0, 4); best_wrist = joint.slice(4, 7)
-			prev_arm = best_arm; prev_wrist = best_wrist
+			prev_arm = best_arm; prev_wrist = best_wrist; prev_t = t
 			var entry := {"arm": arm_key, "v": [best_arm[0], best_arm[1], best_arm[2]], "fa": best_arm[3],
 				"wr": best_wrist, "gs": gs}
 			var miss_h := _grip().distance_to(H)
@@ -362,13 +409,18 @@ func _run() -> void:
 				var off_cost := func(v: Array) -> float:
 					d[off_key] = Vector3(v[0], v[1], v[2]); d["fb"] = v[3]
 					Choreo._cache.clear(); _pose(t)
-					return _off_hand().distance_squared_to(O) * 4.0 + (pow(float(v[0]), 2.0) + pow(float(v[1]), 2.0) + pow(float(v[2]), 2.0)) * 0.002
+					var off_err: float = _off_hand().distance_squared_to(O)
+					var off_pen := _anatomy(off_index, actor.forearms[off_index].global_transform * off_hand, Vector3.ZERO)
+					_pose(t_mid)
+					off_pen += _anatomy(off_index, actor.forearms[off_index].global_transform * off_hand, Vector3.ZERO)
+					_pose(t)
+					return off_err * 4.0 + (pow(float(v[0]), 2.0) + pow(float(v[1]), 2.0) + pow(float(v[2]), 2.0)) * 0.002 + off_pen * 1.5
 				var got: Array = []
 				var got_c := INF
-				var off_seeds: Array = [[off_start.x, off_start.y, off_start.z, float(d.get("fb", 0.0))], [0.0, 0.0, 0.0, -0.3], [1.2, 0.0, 0.0, -1.0], [0.8, 0.5, 0.0, -1.4], [0.8, -0.5, 0.0, -1.4]]
+				var off_seeds: Array = [[off_start.x, off_start.y, off_start.z, float(d.get("fb", 0.0))], [0.0, 0.0, 0.0, -0.3], [1.2, 0.0, 0.0, -1.0], [0.8, 0.5, 0.0, -1.4], [0.8, -0.5, 0.0, -1.4], [0.6, 0.0, 0.3, -1.6]]
 				if not prev_off.is_empty(): off_seeds.push_front(prev_off)
 				for seed in off_seeds:
-					var tried := _descend(seed, [-3.4, -3.4, -3.4, -2.5], [3.4, 3.4, 3.4, 0.3], off_cost, [0.5, 0.25, 0.12, 0.06, 0.03, 0.015])
+					var tried := _descend(seed, [-3.4, -3.4, -3.4, -2.4], [3.4, 3.4, 3.4, 0.1], off_cost, [0.5, 0.25, 0.12, 0.06, 0.03, 0.015])
 					var tc: float = off_cost.call(tried)
 					if tc < got_c: got_c = tc; got = tried
 				off_cost.call(got)

@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.88.1 — Elbows bend the right way (2026-12-01)
+
+- Fixed enemy elbows bending backwards. The enemy rigs fold the elbow forward on the
+  opposite rotation from the one the animation code used, so every enemy that bent its
+  arm (raised wind-ups, thrusts, the walk and idle arm swing, the hurt flinch, the
+  dungeon bosses) was hyperextending. That is why raised arms seemed to wind backwards.
+  All of it now bends the natural way.
+- The weapon swings were re-solved with real joint limits, checked at every key pose and
+  halfway between: the elbow only flexes forward and points down and out, the upper arm
+  does not swing far behind the body, and the weapon stays within a wrist's reach of the
+  forearm line.
+- Two-handed grips can no longer straighten the off arm past straight.
+- The regent's lantern arm stays at his side instead of swinging behind him.
+- The shard sentinel's spell is now a two-handed maul slam that keeps both hands on the
+  haft, instead of the generic arms-up cast.
+
 ## 0.88.0 — Enemies hold and use their weapons properly (2026-12-01)
 
 Reworked from research into historical sword, sledgehammer and staff technique and how

@@ -219,7 +219,8 @@ static func _arms(actor, pose: Dictionary, clock: float) -> void:
 		# On a weapon move fa bends the weapon arm's elbow and fb the other one.
 		var bend := fore
 		if by_index and i != weapon_arm: bend = float(pose.get("fb", 0.0))
-		if bend != 0.0: actor.forearms[i].rotation.x += bend
+		# Authored negative = flex; on the enemy rigs the elbow folds forward on +x.
+		if bend != 0.0: actor.forearms[i].rotation.x -= bend
 
 static func _legs(actor, rig: Dictionary, pose: Dictionary, clock: float) -> void:
 	var feet: Array = actor.feet
@@ -366,17 +367,19 @@ static func _reach(actor, index: int, hand_local: Vector3, target: Vector3, weig
 	var straight := start_bend
 	var best := -1.0
 	for k in 25:
-		var x := start_bend - 2.6 + 3.2 * float(k) / 24.0
+		var x := start_bend - 0.6 + 3.2 * float(k) / 24.0
 		var s: float = span.call(x)
 		if s > best: best = s; straight = x
-	var lo := straight - 2.7
-	var hi := straight
-	if want >= best: lo = straight
+	# The elbow flexes toward +x, so search from straight toward +x: the span shrinks as it bends.
+	straight = maxf(straight, 0.0)  # never past straight: no hyperextended elbow
+	var lo := straight
+	var hi := straight + 2.7
+	if want >= span.call(straight): hi = straight
 	else:
 		for k in 16:
 			var mid := (lo + hi) * 0.5
-			if span.call(mid) > want: hi = mid
-			else: lo = mid
+			if span.call(mid) > want: lo = mid
+			else: hi = mid
 	fore.rotation.x = (lo + hi) * 0.5
 	var shoulder: Vector3 = arm.global_position
 	var hand: Vector3 = fore.global_transform * hand_local
