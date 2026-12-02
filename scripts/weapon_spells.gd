@@ -403,7 +403,7 @@ func _burn_shadow(victim: Node3D, foot: Vector3, away: Vector3, linger: float) -
 	# Lay the figure down along the ground, pointing away from the hero, and press it flat.
 	var side := away.cross(Vector3.UP).normalized()
 	var lay := Basis(side, -PI * 0.5)
-	figure.basis = Basis.from_scale(Vector3(1.0, 0.015, 1.0)) * lay.scaled(Vector3(1.0, 1.0, 1.0)) * Basis.from_scale(Vector3(1.0, 1.25, 1.0))
+	figure.basis = Basis.from_scale(Vector3(1.0, 0.015, 1.0)) * lay * Basis.from_scale(Vector3(1.35, 1.8, 1.35))
 	return holder
 
 func _sun_bomb(target: Vector3) -> void:

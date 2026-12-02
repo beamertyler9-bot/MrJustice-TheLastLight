@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.89.2 — Staff grip, Erase and Sun Bomb (2026-12-02)
+
+- The fire staff runs through Mr. Justice's closed fist the right way round, like his
+  sword grip. While aiming or charging he points the crystal at the target, and the
+  charge and every staff spell come out of the crystal itself.
+- Swords, the katana, the rapier and the daggers are held lower in the hand: the fist
+  closes round the middle of the grip instead of up against the guard.
+- Lances are back to their full length.
+- Erase reworked after the Void: no light show. He slowly raises one open hand toward
+  the target and it is simply gone, leaving only its shadow burned flat on the ground,
+  which fades after a few seconds. Bosses lose a third of their health instead.
+- Sun Bomb: he raises both hands high above his head while the sun gathers between them,
+  then throws it forward.
+- The seraph's wheels show their eyes clearly: set just outside each gold rim.
+
 ## 0.89.1 — Arsenal tweaks (2026-12-02)
 
 - The fire staff is held in the weapon hand, upright, crystal up. It stays upright on
