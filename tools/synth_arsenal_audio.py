@@ -334,6 +334,54 @@ def smite():
     return mix(zap, boom(s, 130, 50, 6.0) * 0.9, bell(1318.5, s, 4.0) * 0.2)
 
 
+# --- solar railgun ----------------------------------------------------------------------
+def rail_spinup():
+    """A turbine whine climbing in pitch, with metal ticking faster and faster."""
+    s = 1.1
+    tt = t(s)
+    f = np.interp(tt, [0, 1.1], [220, 1900]) ** 1.0
+    phase = 2 * np.pi * np.cumsum(f) / SR
+    whine = np.sin(phase) + 0.4 * np.sin(phase * 2.01) + 0.2 * np.sin(phase * 3.02)
+    ticks = np.zeros(len(tt))
+    rate = np.interp(tt, [0, 1.1], [8, 60])
+    pos = np.cumsum(rate) / SR
+    edges = np.nonzero(np.diff(np.floor(pos)) > 0)[0]
+    for e in edges:
+        n = min(len(ticks) - e, int(SR * 0.008))
+        ticks[e:e + n] += rng.uniform(-1, 1, n) * np.exp(-np.arange(n) / SR * 600)
+    return mix(whine * np.linspace(0.2, 1.0, len(tt)) * 0.6, highpass(ticks, 2000) * 0.8, lowpass(noise(s), 600) * 0.3) * env(len(tt), 0.05, 0.05)
+
+
+def rail_unlock():
+    """Four heavy clamps releasing at once: a metal clank and a pressurised hiss."""
+    s = 0.9
+    clank = sum(bell(f, s, 9.0) for f in (310, 465, 1240)) + boom(s, 140, 60, 12.0)
+    hiss = bandpass(noise(s), 2500, 9000) * decay(s, 5.0)
+    return mix(clank * 1.2, hiss * 0.8)
+
+
+def rail_charge():
+    """A rising electric hum with crackling arcs and a choir swelling underneath."""
+    s = 1.7
+    tt = t(s)
+    f = np.interp(tt, [0, 1.7], [90, 260])
+    hum = lowpass(saw(f, s), 1400) + 0.5 * np.sin(2 * np.pi * np.cumsum(f * 4) / SR)
+    zaps = highpass(crackle(s, 80, 90), 1500) * np.linspace(0.3, 1.2, len(tt))
+    whine = np.sin(2 * np.pi * np.cumsum(np.interp(tt, [0, 1.7], [1800, 5200])) / SR) * np.linspace(0.0, 0.25, len(tt))
+    c = choir([220, 277.2, 329.6, 440], s) * np.linspace(0.0, 0.6, len(tt))
+    return mix(hum * 0.7, zaps, whine, c) * env(len(tt), 0.1, 0.02)
+
+
+def rail_fire():
+    """The release: a hard crack, a massive boom and a long screaming beam tail."""
+    s = 2.6
+    tt = t(s)
+    crack = highpass(noise(0.08), 1200) * decay(0.08, 30)
+    tail = bandpass(noise(s), 800, 6000) * np.exp(-tt * 1.4)
+    scream = np.sin(2 * np.pi * np.cumsum(np.interp(tt, [0, 2.6], [1400, 700])) / SR) * np.exp(-tt * 1.2) * 0.35
+    return mix(pad(crack, 0) * 1.4, boom(s, 95, 24, 1.3) * 2.2, tail * 0.9, scream, choir([293.7, 370, 440, 587.3], s) * np.exp(-tt * 1.5) * 0.5)
+
+
 SOUNDS = {
     "arc_slash": arc_slash, "flame_x": flame_x, "phoenix_cry": phoenix_cry, "phoenix_impact": phoenix_impact,
     "judgement_choir": judgement_choir, "judgement_strike": judgement_strike,
@@ -342,8 +390,13 @@ SOUNDS = {
     "sun_bomb_charge": sun_bomb_charge, "sun_bomb_throw": sun_bomb_throw, "sun_bomb_impact": sun_bomb_impact,
     "storm_gather": storm_gather, "thunder": thunder, "rift_crack": rift_crack, "rift_open": rift_open,
     "holy_beam": holy_beam, "seraph_call": seraph_call, "judgement_rain": judgement_rain, "smite": smite,
+    "rail_spinup": rail_spinup, "rail_unlock": rail_unlock, "rail_charge": rail_charge, "rail_fire": rail_fire,
 }
 
 if __name__ == "__main__":
+    import sys
+    only = set(sys.argv[1:])
     for key, make in SOUNDS.items():
-        write(key, make())
+        sound = make()
+        if not only or key in only:
+            write(key, sound)

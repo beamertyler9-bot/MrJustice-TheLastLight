@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.89.3 — Solar Railgun (2026-12-02)
+
+- Both lances rebuilt at full length with more detail. The steel lance has a flared steel
+  vamplate with a rolled brass rim and rivets, brass bands and spiral flutes up a long
+  storm-grey point. The sunsteel lance's point is now four separate faceted rails, gold
+  seams between them and glowing sunfire inside.
+- New sunsteel lance special, **Solar Railgun** (Special button / Z, 24 s cooldown),
+  staged with anime charge-attack grammar: Mr. Justice thrusts and holds the lance out,
+  the point spins up, splits into four rails, golden accelerator rings stack up in front
+  of it while light and lightning pour into a sun at the tip and speed lines close in;
+  then one impact frame, a white-out and a huge beam with a spiralling helix and
+  shockwave rings. Short camera cuts (a low hero shot, a push-in on the rails, a hard cut
+  to a wide side view of the beam). Hits everything along the line, bosses included.
+  The "Low flash" setting skips the impact frame and white-out.
+
 ## 0.89.2 — Staff grip, Erase and Sun Bomb (2026-12-02)
 
 - The fire staff runs through Mr. Justice's closed fist the right way round, like his

@@ -57,7 +57,7 @@ const GEAR := {
 	"sunsteel_sword": {"name": "Sunsteel sword", "class": "sword", "tier": "sunsteel", "damage": 6, "reach": 2.8, "speed": 1.2, "element": "light", "special": "sunsteel_judgement"},
 	"sunsteel_axe": {"name": "Sunsteel axe", "class": "axe", "tier": "sunsteel", "damage": 6, "reach": 2.3, "speed": 1.2, "element": "light"},
 	"sunsteel_pickaxe": {"name": "Sunsteel pickaxe", "class": "pickaxe", "tier": "sunsteel", "damage": 6, "reach": 2.4, "speed": 1.1, "element": "light"},
-	"sunsteel_lance": {"name": "Sunsteel lance", "class": "lance", "tier": "sunsteel", "damage": 7, "reach": 3.4, "speed": 1.05, "element": "light"},
+	"sunsteel_lance": {"name": "Sunsteel lance", "class": "lance", "tier": "sunsteel", "damage": 7, "reach": 3.4, "speed": 1.05, "element": "light", "special": "solar_railgun"},
 	"sun_orb": {"name": "Sunsteel orb", "class": "orb", "tier": "sunsteel", "damage": 0, "reach": 18.0, "speed": 1.0, "magic": true,
 		"spells": ["orb_black_hole", "orb_shadow_erase", "orb_spirit_bomb", "orb_seraph_rift"]},
 	# Regional and legendary blades, kept from earlier versions.
@@ -69,6 +69,7 @@ const GEAR := {
 const SPECIALS := {
 	"mythril_arc": {"name": "Mythril Arc", "cooldown": 7.0, "color": "#7fd2ff", "text": "A crescent of blue magic sweeps out ahead."},
 	"ember_phoenix": {"name": "Phoenix Cross", "cooldown": 14.0, "color": "#ff7a2a", "text": "An X of fire, then a phoenix crashes down from the sky."},
+	"solar_railgun": {"name": "Solar Railgun", "cooldown": 24.0, "color": "#ffd84a", "text": "The point spins up, splits into four rails and fires a charged beam of sunfire."},
 	"sunsteel_judgement": {"name": "Final Judgement", "cooldown": 30.0, "color": "#ffe27a", "text": "Wings and halo lift you skyward; a colossal Judgement Pillar falls."},
 }
 

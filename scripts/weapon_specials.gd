@@ -80,6 +80,7 @@ func trigger() -> bool:
 		"mythril_arc": _mythril_arc()
 		"ember_phoenix": _phoenix_cross()
 		"sunsteel_judgement": _final_judgement()
+		"solar_railgun": _solar_railgun()
 	return true
 
 # --- shared --------------------------------------------------------------------------
@@ -523,3 +524,401 @@ func _final_judgement() -> void:
 			p.special_velocity = Vector3.ZERO
 			p._flight_safe_fall = true
 	)
+
+
+# --- Solar Railgun (sunsteel lance) ---------------------------------------------------
+# Built on the anime charge-attack grammar: a long anticipation that gathers energy inward
+# (the point spinning up, splitting into four rails, accelerator rings stacking up in front,
+# motes and lightning pouring into a growing sun at the tip, speed lines closing in), then
+# a single-beat release with an impact frame, a white-out, a beam layered core-to-halo with
+# a spiral and shockwave rings racing along it, and a long settle as the rails close.
+
+const RAIL_SPIN := 1.0       # the point spins up
+const RAIL_SPLIT := 1.0      # ...splits into four rails
+const RAIL_CHARGE := 1.35    # ...and charges
+const RAIL_FIRE := 2.95      # release
+const RAIL_BEAM := 1.0       # beam time
+const RAIL_END := 4.7
+
+func _lance_spin() -> Node3D:
+	var visual = game.player.visual
+	var lance = visual.get("_weapons").get("sunsteel_lance") if visual.get("_weapons") is Dictionary else null
+	if not is_instance_valid(lance): return null
+	return lance.get_node_or_null("LanceHead/Spin")
+
+func _overlay() -> ColorRect:
+	var layer := CanvasLayer.new(); layer.layer = 60; layer.name = "AnimeOverlay"
+	add_child(layer)
+	var rect := ColorRect.new()
+	rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var m := ShaderMaterial.new(); m.shader = load("res://shaders/anime_overlay.gdshader")
+	rect.material = m
+	layer.add_child(rect)
+	return rect
+
+func _solar_railgun() -> void:
+	var p = game.player
+	var target := aim_point(40.0) + Vector3.UP * 0.9
+	var low_flash := bool(game.state.settings.get("low_flash", false))
+	_busy = RAIL_END
+	p.cancel_melee(); p.cancel_beam(); p.end_ability_aim(false)
+	p.set("cinematic", RAIL_END - 0.3)
+	var flat: Vector3 = target - p.global_position; flat.y = 0.0
+	if flat.length() > 0.3: p.visual.rotation.y = atan2(-flat.x, -flat.z)
+	var spin := _lance_spin()
+	var start_dir: Vector3 = Vector3(target.x - p.global_position.x, 0, target.z - p.global_position.z).normalized()
+	if start_dir.length() < 0.5: start_dir = _facing()
+	# Thrust and hold: the lance driven out at full extension for the whole special.
+	p.visual.hold_strike()
+	_sound("rail_spinup", -4.0)
+	var overlay := _overlay()
+	var om: ShaderMaterial = overlay.material
+	var base_fov: float = p.camera.fov if is_instance_valid(p.camera) else 70.0
+	var omega := [0.0]
+	var state := {"unlocked": false, "charging": false, "fired": false, "closed": false}
+	var arcs := ImmediateMesh.new()
+	var arc_node := MeshInstance3D.new(); arc_node.mesh = arcs; arc_node.material_override = Fx.glow_material(Color("#fff3b0"), 2.6)
+	arc_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(arc_node); arc_node.top_level = true
+	var ring_mats := [Fx.glow_material(Color("#ffb52a"), 1.2), Fx.glow_material(Color("#ffe08a"), 1.4)]
+	var ball_core := Fx.solid_glow(Color("#fff8e0"), 2.4)
+	var ball_shell := Fx.glow_material(Color("#ffc23a"), 1.6)
+	var tip_fx := Node3D.new(); add_child(tip_fx); tip_fx.top_level = true
+	var ball := Fx.sphere(tip_fx, 1.0, ball_core, 16)
+	var shell := Fx.sphere(tip_fx, 1.0, ball_shell, 16)
+	var flare_mat := Fx.glow_material(Color("#ffe9a0"), 2.2)
+	var flare := Node3D.new(); tip_fx.add_child(flare)
+	for k in 2:
+		var q := Fx.mesh_node(flare, Fx.crescent(30.0, 0.9), flare_mat)
+		q.rotation = Vector3(PI * 0.5, 0, PI * 0.5 * float(k))
+	var tip_light := Fx.light(tip_fx, Color("#ffd75a"), 0.0, 8.0)
+	var rings := Node3D.new(); add_child(rings); rings.top_level = true
+	var ring_spacing := [0.9, 1.9, 3.1, 4.6]
+	for i in ring_spacing.size():
+		var holder := Node3D.new(); rings.add_child(holder)
+		Fx.mesh_node(holder, Fx.sigil(6 + i * 2), ring_mats[i % 2])
+		var band := Fx.mesh_node(holder, Fx.ring(0.86, 1.0, 48), ring_mats[(i + 1) % 2]); band.scale = Vector3.ONE * 1.15
+		holder.visible = false
+	var mote_mat := Fx.glow_material(Color("#fff0a0"), 2.2)
+	var mote_clock := [0.0]
+	var dir := [start_dir]
+	# The lance itself is levelled at the target for the whole special.
+	var lance: Node3D = p.visual.get("_weapons").get("sunsteel_lance")
+	var lance_rest: Transform3D = lance.transform if is_instance_valid(lance) else Transform3D.IDENTITY
+	# Cinematic camera: low three-quarter shot, push in on the rails, hard cut to the side.
+	var cam := Camera3D.new(); cam.fov = 58.0; cam.far = 600.0
+	add_child(cam); cam.top_level = true
+	if is_instance_valid(p.camera): cam.global_transform = p.camera.global_transform
+	cam.make_current()
+	var hud_was: bool = game.hud.visible if game.get("hud") is CanvasItem else true
+	if game.get("hud") is CanvasItem: game.hud.visible = false
+	var beam_end := [Vector3.ZERO]
+	var driver := Fx.spawn(self, p.global_position, RAIL_END, func(_node: Node3D, age: float, dt: float) -> void:
+		if not is_instance_valid(p) or state.closed: return
+		# Keep the point on the target, levelled from the lance tip.
+		if is_instance_valid(lance):
+			var g: Basis = lance.global_basis
+			var up: Vector3 = dir[0]
+			var side := up.cross(Vector3.UP).normalized() if absf(up.y) < 0.97 else Vector3.RIGHT
+			var fwd := side.cross(up).normalized()
+			lance.global_basis = Basis(side, up, fwd).scaled(g.get_scale())
+		var tip_world: Vector3 = (spin.to_global(Vector3(0, 1.67, 0)) if is_instance_valid(spin) else p.global_position + Vector3.UP * 1.0 + dir[0] * 1.8)
+		var grip: Vector3 = lance.global_position if is_instance_valid(lance) else p.global_position + Vector3.UP * 0.8
+		# Point straight ahead at the target: level, only a slight tilt up or down.
+		var aim: Vector3 = target - grip
+		var level := Vector3(aim.x, 0, aim.z).normalized() if Vector2(aim.x, aim.z).length() > 0.3 else _facing()
+		var pitch := clampf(atan2(aim.y, Vector2(aim.x, aim.z).length()), -0.15, 0.15)
+		aim = (level * cos(pitch) + Vector3.UP * sin(pitch)).normalized()
+		if age < RAIL_FIRE: dir[0] = aim
+		var d: Vector3 = dir[0]
+		var face := Basis.looking_at(d, Vector3.UP if absf(d.y) < 0.97 else Vector3.FORWARD)
+		var muzzle: Vector3 = tip_world + d * 0.25
+		# Spin: up during the spin-up, held through the charge, flung faster at release.
+		var want := 0.0
+		if age < RAIL_SPLIT: want = 46.0 * smoothstep(0.0, RAIL_SPIN, age)
+		elif age < RAIL_FIRE: want = 46.0
+		elif age < RAIL_FIRE + RAIL_BEAM: want = 90.0
+		else: want = 46.0 * (1.0 - smoothstep(RAIL_FIRE + RAIL_BEAM, RAIL_END - 0.3, age))
+		omega[0] = move_toward(omega[0], want, dt * 120.0)
+		var open := smoothstep(RAIL_SPLIT, RAIL_SPLIT + 0.3, age) * (1.0 - smoothstep(RAIL_FIRE + RAIL_BEAM + 0.1, RAIL_END - 0.35, age))
+		var kick := smoothstep(RAIL_FIRE, RAIL_FIRE + 0.05, age) * (1.0 - smoothstep(RAIL_FIRE + 0.1, RAIL_FIRE + 0.6, age))
+		if is_instance_valid(spin):
+			spin.rotation.y += omega[0] * dt
+			for k in 4:
+				var petal: Node3D = spin.get_node_or_null("Petal%d" % k)
+				if petal == null: continue
+				var ak := TAU * (float(k) + 0.5) / 4.0
+				var radial := Vector3(cos(ak), 0, sin(ak))
+				var tangent := Vector3(-sin(ak), 0, cos(ak))
+				petal.basis = Basis(tangent, -(0.13 * open + 0.06 * kick))
+				petal.position = radial * (0.15 * open + 0.05 * kick) + Vector3.UP * (0.08 * open - 0.1 * kick)
+			var core: Node3D = spin.get_node_or_null("Core")
+			if core: core.scale = Vector3.ONE * (1.0 + open * (0.35 + 0.15 * sin(age * 40.0)))
+		if age >= RAIL_SPLIT and not state.unlocked:
+			state.unlocked = true
+			_sound("rail_unlock", -3.0)
+			_shake(0.15, 70)
+			game.burst(tip_world, Color("#ffe27a"), 14)
+		# Charge: rings stack up in front, the sun at the tip swells, motes pour in.
+		var charge := clampf((age - RAIL_CHARGE) / (RAIL_FIRE - RAIL_CHARGE), 0.0, 1.0)
+		if age >= RAIL_CHARGE and not state.charging:
+			state.charging = true
+			_sound("rail_charge", -3.0)
+		for i in rings.get_child_count():
+			var holder: Node3D = rings.get_child(i)
+			var show := smoothstep(RAIL_CHARGE + 0.18 * float(i), RAIL_CHARGE + 0.18 * float(i) + 0.25, age) * (1.0 - smoothstep(RAIL_FIRE + 0.15, RAIL_FIRE + 0.55, age))
+			holder.visible = show > 0.01
+			var dist: float = ring_spacing[i] * (1.0 + 0.9 * smoothstep(RAIL_FIRE, RAIL_FIRE + 0.4, age))
+			holder.global_position = muzzle + d * dist
+			var size := lerpf(0.3, 0.62 - 0.07 * float(i), show) * (1.0 + 0.6 * smoothstep(RAIL_FIRE, RAIL_FIRE + 0.4, age))
+			holder.global_basis = (face * Basis(Vector3.RIGHT, PI * 0.5) * Basis(Vector3.UP, age * (2.5 if i % 2 == 0 else -3.2))).scaled(Vector3.ONE * size)
+		for m in ring_mats: Fx.fade(m, 1.0 - smoothstep(RAIL_FIRE + 0.15, RAIL_FIRE + 0.55, age))
+		var swell := 0.05 + 0.24 * charge * charge
+		if age >= RAIL_FIRE: swell *= 1.0 - smoothstep(RAIL_FIRE + RAIL_BEAM - 0.2, RAIL_FIRE + RAIL_BEAM, age)
+		tip_fx.global_position = muzzle
+		tip_fx.global_basis = face
+		ball.scale = Vector3.ONE * swell * (0.7 + 0.08 * sin(age * 55.0)) * float(age >= RAIL_SPLIT)
+		shell.scale = Vector3.ONE * swell * 1.35 * float(age >= RAIL_SPLIT)
+		flare.scale = Vector3.ONE * (charge * 0.9 + kick * 2.4) * float(age < RAIL_FIRE + RAIL_BEAM)
+		flare.rotation.z += dt * 3.0
+		tip_light.light_energy = 1.0 * open + 5.0 * charge + 10.0 * kick
+		mote_clock[0] -= dt
+		if age > RAIL_SPLIT and age < RAIL_FIRE and mote_clock[0] <= 0.0:
+			mote_clock[0] = 0.025
+			_rail_mote(muzzle, mote_mat)
+		# Lightning arcing between the four rails while they are open.
+		arcs.clear_surfaces()
+		if open > 0.2 and age < RAIL_FIRE + RAIL_BEAM and is_instance_valid(spin):
+			var tips := []
+			for k in 4:
+				var petal: Node3D = spin.get_node_or_null("Petal%d" % k)
+				if petal: tips.append(petal.to_global(Vector3(0, lerpf(0.5, 1.2, randf()), 0)))
+			if tips.size() == 4:
+				arcs.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+				for k in 4:
+					if randf() < 0.75: _zigzag(arcs, tips[k], tips[(k + 1) % 4] if randf() < 0.6 else muzzle, 0.012 + 0.01 * charge)
+				arcs.surface_end()
+		# Speed lines close in through the charge; camera pushes in, then punches out.
+		var lines := smoothstep(RAIL_CHARGE, RAIL_FIRE, age) * 0.75 + kick * 0.25
+		lines *= 1.0 - smoothstep(RAIL_FIRE + 0.3, RAIL_FIRE + RAIL_BEAM + 0.2, age)
+		om.set_shader_parameter("lines", lines * (0.5 if low_flash else 1.0))
+		_rail_camera(cam, p, age, dt, muzzle, d, beam_end[0], charge, kick)
+		var sp: Vector2 = cam.unproject_position(muzzle)
+		var vs: Vector2 = get_viewport().get_visible_rect().size
+		om.set_shader_parameter("focus", Vector2(clampf(sp.x / vs.x, 0.1, 0.9), clampf(sp.y / vs.y, 0.1, 0.9)))
+		if age >= RAIL_FIRE + RAIL_BEAM + 0.35 and cam.current and is_instance_valid(p.camera):
+			p.camera.make_current()
+			if game.get("hud") is CanvasItem: game.hud.visible = hud_was
+		# Release.
+		if age >= RAIL_FIRE and not state.fired:
+			state.fired = true
+			beam_end[0] = _rail_fire(muzzle, d, low_flash, om)
+		if age >= RAIL_END - 0.05 and not state.closed:
+			state.closed = true
+			if is_instance_valid(p.camera):
+				p.camera.fov = base_fov
+				p.camera.make_current()
+			if game.get("hud") is CanvasItem: game.hud.visible = hud_was
+			if is_instance_valid(lance): lance.transform = lance_rest
+			p.visual.release_strike_hold()
+			cam.queue_free()
+			if is_instance_valid(spin):
+				spin.rotation.y = 0.0
+				for k in 4:
+					var petal: Node3D = spin.get_node_or_null("Petal%d" % k)
+					if petal: petal.transform = Transform3D.IDENTITY
+				var core: Node3D = spin.get_node_or_null("Core")
+				if core: core.scale = Vector3.ONE
+			overlay.get_parent().queue_free()
+			arc_node.queue_free(); tip_fx.queue_free(); rings.queue_free()
+	)
+	# Run after the hero's own pose each frame so the levelled lance is what gets drawn.
+	driver.process_priority = 1000
+
+## Anime staging: hold on the hero and the spinning point, push in on the rails as the
+## charge builds, then cut hard to a wide side view so the beam crosses the whole screen.
+func _rail_camera(cam: Camera3D, p, age: float, dt: float, muzzle: Vector3, d: Vector3, end: Vector3, charge: float, kick: float) -> void:
+	var flat := Vector3(d.x, 0, d.z).normalized() if Vector2(d.x, d.z).length() > 0.05 else _facing()
+	var right := flat.cross(Vector3.UP).normalized()
+	var hero: Vector3 = p.global_position + Vector3.UP * 1.0
+	var want: Transform3D
+	var rate := 6.0
+	if age < RAIL_CHARGE:
+		var t := smoothstep(0.0, RAIL_CHARGE, age)
+		var at := hero + right * lerpf(2.6, 2.2, t) + flat * lerpf(2.4, 1.9, t) + Vector3.UP * lerpf(-0.2, 0.1, t)
+		want = Transform3D(Basis.IDENTITY, at).looking_at(hero.lerp(muzzle, 0.6), Vector3.UP)
+		rate = 3.5 if age > 0.1 else 60.0
+	elif age < RAIL_FIRE:
+		var t := smoothstep(RAIL_CHARGE, RAIL_FIRE, age)
+		var at := muzzle + right * lerpf(3.2, 2.2, t) - flat * lerpf(1.6, 0.9, t) + Vector3.UP * lerpf(0.5, 0.3, t)
+		var blocked: Dictionary = p.ray(muzzle, at, 1)
+		if not blocked.is_empty(): at = (blocked.position as Vector3) + (muzzle - at).normalized() * 0.5
+		want = Transform3D(Basis.IDENTITY, at).looking_at(muzzle + flat * lerpf(1.2, 1.8, t), Vector3.UP)
+		rate = 5.0
+	else:
+		# The side shot is chosen once, on the clear side, so the camera never sits in a wall.
+		if not cam.has_meta("side_at"):
+			var far: Vector3 = end if end != Vector3.ZERO else muzzle + d * 30.0
+			var mid := muzzle.lerp(far, 0.3)
+			var reach := clampf(muzzle.distance_to(far) * 0.35, 6.0, 11.0)
+			var best := mid + Vector3.UP * 3.0; var best_room := -1.0
+			for sign: float in [1.0, -1.0]:
+				var at: Vector3 = mid + right * sign * reach - flat * 2.0 + Vector3.UP * 2.6
+				var hit: Dictionary = p.ray(mid + Vector3.UP * 0.8, at, 1)
+				var room: float = reach if hit.is_empty() else (hit.position as Vector3).distance_to(mid) - 0.8
+				if room > best_room:
+					best_room = room
+					best = at if hit.is_empty() else (hit.position as Vector3) + (mid - at).normalized() * 0.8
+			cam.set_meta("side_at", best)
+			cam.set_meta("side_look", mid + Vector3.DOWN * 0.3)
+		var side_at: Vector3 = cam.get_meta("side_at")
+		want = Transform3D(Basis.IDENTITY, side_at).looking_at(cam.get_meta("side_look"), Vector3.UP)
+		rate = 60.0 if age < RAIL_FIRE + 0.05 else 8.0
+	cam.global_transform = cam.global_transform.interpolate_with(want, 1.0 - exp(-dt * rate))
+	cam.fov = 58.0 - 8.0 * charge * float(age < RAIL_FIRE) + 14.0 * kick
+	var shake: float = float(p.camera_trauma) * 0.22
+	if shake > 0.01: cam.global_position += Vector3(randf_range(-1, 1), randf_range(-1, 1), randf_range(-1, 1)) * shake
+
+func _zigzag(mesh: ImmediateMesh, a: Vector3, b: Vector3, width: float) -> void:
+	var cam: Camera3D = get_viewport().get_camera_3d()
+	var to_cam: Vector3 = (cam.global_position - a).normalized() if cam else Vector3.BACK
+	var points := [a]
+	var steps := 6
+	var span := a.distance_to(b)
+	for i in range(1, steps):
+		var f := float(i) / float(steps)
+		points.append(a.lerp(b, f) + Vector3(randf_range(-1, 1), randf_range(-1, 1), randf_range(-1, 1)) * span * 0.12)
+	points.append(b)
+	for i in points.size() - 1:
+		var p0: Vector3 = points[i]; var p1: Vector3 = points[i + 1]
+		var side := (p1 - p0).cross(to_cam).normalized() * width
+		for v in [p0 - side, p0 + side, p1 + side, p0 - side, p1 + side, p1 - side]:
+			mesh.surface_set_color(Color(1, 1, 1, 1)); mesh.surface_add_vertex(v)
+
+func _rail_mote(centre: Vector3, material: Material) -> void:
+	var from := centre + Vector3(randf_range(-1, 1), randf_range(-1, 1), randf_range(-1, 1)).normalized() * randf_range(3.0, 7.0)
+	var streak := Fx.spawn(self, from, 0.32, func(node: Node3D, age: float, _dt: float) -> void:
+		var t := smoothstep(0.0, 0.32, age)
+		node.global_position = from.lerp(centre, t * t)
+		var to := (centre - node.global_position)
+		if to.length() > 0.05: node.global_basis = Basis.looking_at(to.normalized(), Vector3.UP if absf(to.normalized().y) < 0.97 else Vector3.FORWARD)
+	)
+	var line := Fx.sphere(streak, 0.05, material, 6)
+	line.scale = Vector3(0.6, 0.6, 7.0)
+
+func _rail_fire(muzzle: Vector3, d: Vector3, low_flash: bool, om: ShaderMaterial) -> Vector3:
+	var p = game.player
+	_sound("rail_fire", 0.0)
+	_shake(1.0, 500)
+	p.feel_hit_stop(0.1)
+	var reach := 60.0
+	var hit: Dictionary = p.ray(muzzle, muzzle + d * reach, 1)
+	var end: Vector3 = hit.position if not hit.is_empty() else muzzle + d * reach
+	var length := muzzle.distance_to(end)
+	# Impact frame (two tones, inverted) on the release beat, then a white-out.
+	if not low_flash:
+		var frames := [0]
+		Fx.spawn(self, muzzle, 0.5, func(_n: Node3D, age: float, _dt: float) -> void:
+			om.set_shader_parameter("impact", 1.0 if age < 0.09 else 0.0)
+			om.set_shader_parameter("flash", 0.0 if age < 0.09 else 0.75 * (1.0 - smoothstep(0.09, 0.45, age)))
+			frames[0] += 1
+		)
+	# Damage: everything along the line takes the hit, bosses included.
+	var struck := 0
+	for enemy in p.combat_damage_targets():
+		var c: Vector3 = enemy.global_position + Vector3.UP * 0.8
+		var near := Geometry3D.get_closest_point_to_segment(c, muzzle, end)
+		if near.distance_to(c) < 2.1:
+			enemy.take_damage(45)
+			struck += 1
+			if enemy.has_method("receive_impulse"): enemy.receive_impulse(d * 9.0 + Vector3.UP * 2.5)
+			game.burst(c, Color("#fff2b0"), 14)
+	game.comic_impact("SOLAR RAILGUN!", muzzle + Vector3.UP * 1.6, Color("#ffe27a"))
+	# The beam: white core, gold body, wide soft halo, a double helix and racing shock rings.
+	var core_mat := Fx.solid_glow(Color("#fffbea"), 2.2)
+	var body_mat := Fx.glow_material(Color("#ffc84a"), 1.8)
+	var halo_mat := Fx.glow_material(Color("#ff9a2a"), 0.7)
+	var helix_mat := Fx.glow_material(Color("#fff0b0"), 2.2)
+	var shock_mat := Fx.glow_material(Color("#ffe9a0"), 2.4)
+	var beam_basis := Basis(Quaternion(Vector3.UP, d))
+	var rings_left := [0.0]
+	Fx.spawn(self, muzzle, RAIL_BEAM + 0.3, func(node: Node3D, age: float, dt: float) -> void:
+		var life := clampf(age / RAIL_BEAM, 0.0, 1.0)
+		var width := (0.55 + 0.45 * smoothstep(0.0, 0.08, age)) * (1.0 - smoothstep(0.7, 1.0, life)) * (1.0 + 0.08 * sin(age * 70.0))
+		var beam: Node3D = node.get_child(0)
+		beam.scale = Vector3(maxf(0.001, width), 1.0, maxf(0.001, width))
+		var helix: Node3D = node.get_child(1)
+		helix.rotation.y += dt * 22.0
+		helix.scale = Vector3(width, 1.0, width)
+		Fx.fade(halo_mat, (1.0 - life) * 0.8)
+		rings_left[0] -= dt
+		if rings_left[0] <= 0.0 and life < 0.8:
+			rings_left[0] = 0.07
+			_shock_ring(muzzle, d, length, shock_mat)
+		var flare: Node3D = node.get_child(2)
+		flare.global_position = end
+		flare.scale = Vector3.ONE * (1.0 + 0.3 * sin(age * 40.0)) * (1.0 - life) * 2.6
+	)
+	var fx := get_child(get_child_count() - 1)
+	fx.global_basis = beam_basis
+	var beam := Node3D.new(); fx.add_child(beam)
+	Fx.column(beam, 0.3, length, core_mat, 12).position.y = length * 0.5
+	Fx.column(beam, 0.72, length, body_mat, 16).position.y = length * 0.5
+	Fx.column(beam, 1.6, length, halo_mat, 20).position.y = length * 0.5
+	var helix := Node3D.new(); fx.add_child(helix)
+	helix.add_child(_helix_mesh(length, 0.95, 2, helix_mat))
+	var end_fx := Node3D.new(); fx.add_child(end_fx); end_fx.top_level = true
+	Fx.sphere(end_fx, 1.0, body_mat, 16)
+	Fx.light(end_fx, Color("#ffd75a"), 8.0, 16.0)
+	Fx.light(fx, Color("#ffe27a"), 10.0, 18.0).position.y = 1.0
+	# Ground blast at the hero's feet and the shockwave at the far end.
+	_ground_blast(_ground(p.global_position) + Vector3.UP * 0.1, 0.6)
+	_ground_blast(_ground(end) + Vector3.UP * 0.1, 1.6)
+	for i in 16:
+		game.burst(end + Vector3(randf_range(-2, 2), randf_range(0, 3), randf_range(-2, 2)), Color("#fff2b0") if i % 2 else Color("#ffb84a"), 4)
+	return end
+
+func _helix_mesh(length: float, radius: float, strands: int, material: Material) -> MeshInstance3D:
+	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var turns := length / 2.2
+	var steps := int(length * 6.0)
+	for s in strands:
+		var phase := TAU * float(s) / float(strands)
+		for i in steps:
+			var f0 := float(i) / float(steps); var f1 := float(i + 1) / float(steps)
+			var a0 := phase + f0 * turns * TAU; var a1 := phase + f1 * turns * TAU
+			var p0 := Vector3(cos(a0) * radius, f0 * length, sin(a0) * radius)
+			var p1 := Vector3(cos(a1) * radius, f1 * length, sin(a1) * radius)
+			var w := 0.07
+			var o0 := Vector3(cos(a0), 0, sin(a0)) * w; var o1 := Vector3(cos(a1), 0, sin(a1)) * w
+			var fade := Color(1, 1, 1, 1.0 - f0 * 0.6)
+			for v in [p0 - o0, p0 + o0, p1 + o1, p0 - o0, p1 + o1, p1 - o1]:
+				st.set_color(fade); st.add_vertex(v)
+			var u0 := Vector3.UP * w * 0.8
+			for v in [p0 - u0, p0 + u0, p1 + u0, p0 - u0, p1 + u0, p1 - u0]:
+				st.set_color(fade); st.add_vertex(v)
+	var mi := MeshInstance3D.new(); mi.mesh = st.commit(); mi.material_override = material
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return mi
+
+func _shock_ring(muzzle: Vector3, d: Vector3, length: float, material: Material) -> void:
+	var flight := 0.45
+	var mat: StandardMaterial3D = material.duplicate()
+	var fx := Fx.spawn(self, muzzle, flight, func(node: Node3D, age: float, _dt: float) -> void:
+		var t := age / flight
+		node.global_position = muzzle + d * minf(length, length * t * 1.2)
+		node.scale = Vector3.ONE * lerpf(1.0, 3.2, t)
+		Fx.fade(mat, 1.0 - t)
+	)
+	fx.global_basis = Basis(Quaternion(Vector3.UP, d))
+	Fx.mesh_node(fx, Fx.ring(0.8, 1.0, 40), mat)
+
+func _ground_blast(at: Vector3, size: float) -> void:
+	var dust := Fx.glow_material(Color("#ffe2a0"), 1.2)
+	var fx := Fx.spawn(self, at, 0.9, func(node: Node3D, age: float, _dt: float) -> void:
+		var t := age / 0.9
+		node.scale = Vector3.ONE * lerpf(0.5, 6.0, sqrt(t)) * size
+		Fx.fade(dust, 1.0 - t)
+	)
+	Fx.mesh_node(fx, Fx.ring(0.7, 1.0, 48), dust)

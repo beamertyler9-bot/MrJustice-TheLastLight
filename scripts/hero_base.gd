@@ -45,6 +45,8 @@ var phase: float = 0.0
 var bag_progress: float = 0.0
 var bag_target: float = 0.0
 var attack_time: float = 0.0
+## When >= 0, the current strike is frozen at this many seconds in (a held pose).
+var _strike_hold := -1.0
 var carry_pose: bool = false
 var carry_half_width: float = 0.52
 var carry_half_height: float = 0.47
@@ -105,6 +107,7 @@ var _gesture := ""
 var _gesture_age := 0.0
 var _gesture_total := 0.0
 var _gesture_release := 0.0
+var _gesture_dir := Vector3.FORWARD
 const STAFF_PALM := Basis(Vector3(-1, 0, 0), Vector3(0, 0, -1), Vector3(0, -1, 0)) * Basis(Vector3.UP, -PI * 0.5) * Basis(Vector3.RIGHT, PI)
 
 ## Every weapon swings with one of the hero's animation families: swords (and katanas,
@@ -593,7 +596,18 @@ func spell_focus() -> Variant:
 		if child is OmniLight3D: return child.global_position
 	return focus.global_position
 
-func play_gesture(kind: String, duration: float, release: float = -1.0) -> void:
+## Strike with the equipped weapon and hold the pose at full extension (a held thrust).
+func hold_strike(seconds_in: float = -1.0) -> void:
+	trigger_action("attack", 1.0, 0)
+	_strike_hold = seconds_in if seconds_in >= 0.0 else strike_contact(weapon_item, 0) + 0.03
+
+func release_strike_hold() -> void:
+	if _strike_hold >= 0.0:
+		_strike_hold = -1.0
+		attack_time = minf(attack_time, 0.12)
+
+func play_gesture(kind: String, duration: float, release: float = -1.0, direction := Vector3.ZERO) -> void:
+	if direction.length() > 0.01: _gesture_dir = direction.normalized()
 	_gesture = kind
 	_gesture_age = 0.0
 	_gesture_total = maxf(0.2, duration)
@@ -620,6 +634,22 @@ func _apply_gesture(dt: float) -> void:
 			_orient_palm(1, to_torso * Basis(Quaternion(Vector3.BACK, Vector3(0.05, 0.12, -1.0).normalized())), w)
 			hands[1].set_pose(dt, 0.0, 0.02, 0.0, 1.0, 40.0)
 			head.rotation.x = lerp_angle(head.rotation.x, -0.08, w * (1.0 - exp(-dt * 10.0)))
+		"lance_aim":
+			# Braced like a couched lance: the weapon hand low and forward at the hip, the
+			# point levelled at the target, the off hand steadying the shaft behind it.
+			var kick := smoothstep(_gesture_release, _gesture_release + 0.06, _gesture_age) * (1.0 - smoothstep(_gesture_release + 0.1, _gesture_release + 0.6, _gesture_age))
+			_solve_arm(1, Vector3(0.24, 0.1 + kick * 0.05, -0.46 + kick * 0.12), w)
+			var lance: Node3D = _weapons.get(weapon_item)
+			if is_instance_valid(lance) and lance.is_visible_in_tree():
+				var axis := lance.global_basis.y.normalized()
+				var want := _gesture_dir.normalized()
+				if axis.dot(want) < 0.9999:
+					var turn := Basis(Quaternion(axis, want)).orthonormalized()
+					var wrist := wrists[1]
+					wrist.global_basis = Basis.IDENTITY.slerp(turn, w) * wrist.global_basis
+				var rear: Vector3 = hands[1].global_position - _gesture_dir * 0.42 + Vector3.DOWN * 0.03
+				_solve_arm(0, torso.to_local(rear), w * 0.9)
+				hands[0].set_pose(dt, 0.9, 1.4, 0.8, 0.0, 40.0)
 		"hands_up":
 			# Both hands high over the head gathering the light, then thrown at the target.
 			var thrown := smoothstep(_gesture_release, _gesture_release + 0.2, _gesture_age)
@@ -1131,6 +1161,7 @@ func _advance_pose(dt: float, motion: String, speed: float) -> void:
 		_motion_age += dt
 	bag_progress = move_toward(bag_progress, clampf(bag_target, 0.0, 1.0), dt * 0.8)
 	attack_time = maxf(0.0, attack_time - dt)
+	if _strike_hold >= 0.0: attack_time = maxf(0.001, _strike_duration - _strike_hold)
 	_throw_left = maxf(0.0, _throw_left - dt)
 	for event in _event_left:
 		_event_left[event] = maxf(0.0, float(_event_left[event]) - dt)
