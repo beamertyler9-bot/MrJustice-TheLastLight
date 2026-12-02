@@ -123,10 +123,10 @@ func _build_crack() -> void:
 
 func _draw_crack(reveal: float, width: float) -> void:
 	crack_mesh.clear_surfaces()
-	if reveal <= 0.0: return
+	var n := crack_points.size() - 1
+	if reveal * float(n) * 0.5 < 0.6: return
 	var to_cam: Vector3 = (cam.global_position - rift_centre).normalized()
 	crack_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
-	var n := crack_points.size() - 1
 	for i in n:
 		var f := absf((float(i) + 0.5) / float(n) * 2.0 - 1.0)
 		if f > reveal: continue

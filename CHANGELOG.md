@@ -1,5 +1,56 @@
 # Changelog
 
+## 0.89.0 — The arsenal: six tiers of tools and weapons (2026-12-02)
+
+Every tool and weapon was remodelled from research into how real blades, axes, pickaxes
+and polearms are made, plus fantasy and sci-fi weapon design (clear silhouettes, one
+focal point, materials that tell their story).
+
+### The progression
+- **Stone** – sword, axe and pickaxe from sticks and stones at a crafting table.
+- **Iron** – mine iron ore (any pickaxe) and smelt it into iron ingots.
+- **Steel** – iron ore and coal make steel ingots. Steel sword, axe and pickaxe, plus a
+  one-handed lance, a halberd and a mace.
+- **Mythril** – mythril ore needs a steel pickaxe. Sword, axe and pickaxe, plus a spear,
+  dual daggers and a rapier.
+- **Ember** – ember ore (Ashfall Caldera) needs a mythril pickaxe. Sword, axe and
+  pickaxe, plus a flaming katana, a two-handed warhammer and a fire staff. Ember weapons
+  set enemies on fire, and the sword and katana blades burn with animated flame.
+- **Sunsteel** – strike iron ore with Judgement Pillar or Lantern Beam and it drinks in
+  the light and glows sun-gold. Mine it with an ember pickaxe for sunsteel ore, then
+  refine it with crystal. Sword, axe and pickaxe, a radiant one-handed lance, and the
+  sunsteel orb.
+- Everything above stone is smelted and smithed at a **forge**. Towns have one beside
+  their crafting table, smithies count too, and you can craft your own (8 stone and 1
+  coal at a table) and place it anywhere.
+- Coal and iron seams appear in rocks everywhere; mythril in the crystal and grave lands.
+  A pickaxe that is too weak bounces off and tells you which tier you need. Better axes
+  fell trees and better picks break rock in fewer blows.
+- Every axe and pickaxe tier has its own shape: a ground stone axe, a Hudson Bay trade
+  axe, a double-bit felling axe, an elven crescent, a bearded ember axe with flame teeth,
+  a sunsteel labrys; an antler pick, a pick-mattock, a railroad pick and more. Pickaxe
+  heads curve down toward the handle like a real pick.
+
+### Special button
+Mythril, ember and sunsteel swords have a special ability on its own cooldown (the new
+Special button, or Z on a keyboard):
+- **Mythril Arc** – a sweeping crescent of blue magic flies out as a horizontal slash.
+- **Phoenix Cross** – an X of flame, then a phoenix crashes down from the sky.
+- **Final Judgement** – wings and a halo lift Mr. Justice into the air and a colossal
+  Judgement Pillar, ringed with wheeling beams and climbing sigils, falls on the enemy.
+
+### Caster weapons
+Holding the fire staff or the sunsteel orb swaps the grimoire's slots for the weapon's own:
+- Fire staff: Fireball, Flamethrower, Plasma Beam (a thin charged beam) and Meteor Shower.
+- Sunsteel orb: Black Hole, Erase (turns a living thing into a shadow; bosses lose a third
+  of their health instead), Sun Bomb (gathers light from all around into a sun and
+  throws it), and **Seraph Rift**: the clouds turn grey and rain falls, a crack opens in
+  the sky and slowly splits open, a beam of holy light comes down and a biblically
+  accurate angel – wheels within wheels full of eyes, six wings, fire – descends, stops
+  in mid-air, calls out, and brings down light and lightning on every enemy, bosses
+  included. It plays as a short cinematic.
+- New synthesised sounds for every special and spell.
+
 ## 0.88.1 — Elbows bend the right way (2026-12-01)
 
 - Fixed enemy elbows bending backwards. The enemy rigs fold the elbow forward on the
