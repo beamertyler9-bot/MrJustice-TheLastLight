@@ -54,9 +54,9 @@ func _build() -> void:
 		var count := 10 + k * 2
 		for i in count:
 			var a := TAU * float(i) / float(count)
-			var e := _eye(0.72, Color("#ffb340") if i % 2 else Color("#4fb7ff"))
+			var e := _eye(0.42, Color("#ffb340") if i % 2 else Color("#4fb7ff"))
 			# Set on the outside of the rim so the gold never swallows them.
-			e.position = Vector3(cos(a), 0, sin(a)) * (radii[k] + 0.62)
+			e.position = Vector3(cos(a), 0, sin(a)) * (radii[k] + 0.4)
 			wheel.add_child(e)
 			eyes.append(e)
 		wheels.append(wheel)
