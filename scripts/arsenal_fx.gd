@@ -150,6 +150,42 @@ static func flame_sheet(parent: Node3D, width: float, height: float, material: M
 		q.rotation.y = PI * 0.5 * float(k) + 0.3
 	return holder
 
+## A stream of billboarded fire puffs pouring along local +Y (a flamethrower, a jet).
+## Puffs live in world space so the stream bends as the emitter turns.
+static func fire_stream(parent: Node3D, speed: float = 13.0, spread_degrees: float = 11.0, amount: int = 150, life: float = 0.6, colors: Array = []) -> CPUParticles3D:
+	var p := CPUParticles3D.new()
+	p.amount = amount; p.lifetime = life; p.local_coords = false
+	p.direction = Vector3.UP; p.spread = spread_degrees
+	p.initial_velocity_min = speed * 0.8; p.initial_velocity_max = speed * 1.1
+	p.gravity = Vector3(0, 2.0, 0); p.damping_min = 2.0; p.damping_max = 4.0
+	p.scale_amount_min = 0.35; p.scale_amount_max = 0.6
+	var grow := Curve.new(); grow.add_point(Vector2(0, 0.25)); grow.add_point(Vector2(0.5, 1.4)); grow.add_point(Vector2(1, 2.4))
+	p.scale_amount_curve = grow
+	var ramp := Gradient.new()
+	var stops: Array = colors if not colors.is_empty() else [Color(1, 0.97, 0.75, 1), Color(1, 0.62, 0.18, 0.95), Color(0.85, 0.22, 0.05, 0.6), Color(0.25, 0.06, 0.02, 0)]
+	ramp.offsets = PackedFloat32Array([0.0, 0.25, 0.65, 1.0])
+	ramp.colors = PackedColorArray(stops)
+	p.color_ramp = ramp
+	p.angle_min = 0.0; p.angle_max = 360.0
+	var quad := QuadMesh.new(); quad.size = Vector2(1, 1)
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	m.vertex_color_use_as_albedo = true
+	m.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	var tex := GradientTexture2D.new(); tex.fill = GradientTexture2D.FILL_RADIAL; tex.fill_from = Vector2(0.5, 0.5); tex.fill_to = Vector2(1.0, 0.5)
+	var soft := Gradient.new(); soft.offsets = PackedFloat32Array([0.0, 0.45, 1.0]); soft.colors = PackedColorArray([Color(1, 1, 1, 1), Color(1, 1, 1, 0.5), Color(1, 1, 1, 0)])
+	tex.gradient = soft; tex.width = 64; tex.height = 64
+	m.albedo_texture = tex
+	quad.material = m
+	p.mesh = quad
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(p)
+	p.emitting = true
+	return p
+
 static func fade(material: Material, amount: float) -> void:
 	if material is StandardMaterial3D:
 		var c: Color = material.albedo_color; c.a = clampf(amount, 0.0, 1.0); material.albedo_color = c

@@ -49,7 +49,7 @@ func busy() -> bool:
 func deliver(spell: Dictionary, origin: Vector3, target: Vector3) -> void:
 	match str(spell.get("custom", "")):
 		"flamethrower": _flamethrower(origin)
-		"plasma_beam": _plasma_beam(origin)
+		"plasma_beam": _plasma_beam(origin, target)
 		"meteor_shower": _meteor_shower(target)
 		"black_hole": _black_hole(target)
 		"shadow_erase": _shadow_erase(target)
@@ -58,9 +58,13 @@ func deliver(spell: Dictionary, origin: Vector3, target: Vector3) -> void:
 
 # --- helpers ---------------------------------------------------------------------------
 
+## Where the hero is aiming: the camera's line, kept close to level so breath and beams
+## don't plough into the ground right in front of him.
 func _aim() -> Vector3:
 	var p = game.player
 	var d: Vector3 = -p.camera.global_basis.z if is_instance_valid(p.camera) else -p.visual.global_basis.z
+	d = d.normalized()
+	d.y = clampf(d.y + 0.12, -0.2, 0.5)
 	return d.normalized()
 
 func _hand() -> Vector3:
@@ -120,7 +124,7 @@ func _light_spell() -> Dictionary:
 # --- Fire staff ------------------------------------------------------------------------
 
 func _flamethrower(_origin: Vector3) -> void:
-	var duration := 2.6
+	var duration := 3.1
 	_sound("flamethrower", -5.0)
 	_hold_cast(_aim(), duration)
 	var fire := Fx.flame_material(Color("#ffd080"), Color("#ff3a08"), 1.5, 4.0)
@@ -133,6 +137,8 @@ func _flamethrower(_origin: Vector3) -> void:
 		node.global_position = _hand() + dir * 0.25
 		node.global_basis = _basis_along(dir)
 		var swell := smoothstep(0.0, 0.25, age) * (1.0 - smoothstep(duration - 0.35, duration, age))
+		var jet: CPUParticles3D = node.get_node_or_null("Stream")
+		if jet: jet.emitting = age < duration - 0.45
 		node.scale = Vector3(1.0, maxf(0.05, swell), 1.0)
 		node.rotation_degrees.y += 0.0
 		Fx.fade(fire, 1.5 * swell); Fx.fade(inner, 1.3 * swell)
@@ -152,14 +158,18 @@ func _flamethrower(_origin: Vector3) -> void:
 					enemy.take_damage(2)
 					if game.get("specials") != null: game.specials.ignite(enemy, 3)
 	)
-	for spec in [[0.7, 8.0, fire], [1.7, 6.6, fire], [2.8, 5.0, fire], [0.5, 5.5, inner]]:
+	var stream := Fx.fire_stream(fx, 14.0, 10.0, 170, 0.6)
+	stream.name = "Stream"
+	for spec in [[0.7, 8.0, fire], [1.7, 6.6, fire], [0.5, 5.5, inner]]:
 		var sheet := Fx.flame_sheet(fx, spec[0], spec[1], spec[2])
 		sheet.rotation.y = randf() * TAU
 	var glow := Fx.light(fx, Color("#ff8a3a"), 3.5, 9.0); glow.position.y = 3.0
 
-func _plasma_beam(_origin: Vector3) -> void:
+func _plasma_beam(_origin: Vector3, target: Vector3) -> void:
+	var hand := _hand()
 	var dir := _aim()
-	var start := _hand() + dir * 0.3
+	if target.is_finite() and target.distance_to(hand) > 1.5: dir = (target + Vector3.UP * 0.6 - hand).normalized()
+	var start := hand + dir * 0.3
 	var hit: Dictionary = game.player.ray(start, start + dir * 42.0, 1 | 8)
 	var end: Vector3 = hit.position if not hit.is_empty() else start + dir * 42.0
 	_hold_cast(dir, 1.1)
@@ -212,7 +222,7 @@ func _meteor_shower(target: Vector3) -> void:
 	for i in 16:
 		var delay := 0.15 + float(i) * 0.2 + randf_range(0.0, 0.12)
 		var spot := centre + Vector3(randf_range(-7.0, 7.0), 0, randf_range(-7.0, 7.0))
-		get_tree().create_timer(delay, false).timeout.connect(_meteor.bind(_ground(spot), sky_dir, 0.9 + randf() * 0.6))
+		get_tree().create_timer(delay, false).timeout.connect(_meteor.bind(_ground(spot), sky_dir, 1.2 + randf() * 0.8))
 
 func _meteor(land: Vector3, sky_dir: Vector3, size: float) -> void:
 	var start := land + sky_dir * 34.0
@@ -240,7 +250,7 @@ func _meteor_impact(land: Vector3, size: float) -> void:
 	_area(land, 3.0 * size, 7, true, 3.0)
 	game.burst(land + Vector3.UP * 0.4, Color("#ff7a2a"), 10)
 	var ring_mat := Fx.glow_material(Color("#ff8a2a"), 2.0)
-	var ball_mat := Fx.glow_material(Color("#ffc060"), 1.8)
+	var ball_mat := Fx.glow_material(Color("#ff8a2a"), 1.2)
 	Fx.spawn(self, land + Vector3.UP * 0.1, 0.7, func(node: Node3D, age: float, _dt: float) -> void:
 		var t := age / 0.7
 		node.get_child(0).scale = Vector3.ONE * lerpf(0.6, 4.0 * size, sqrt(t))
@@ -260,9 +270,10 @@ func _black_hole(target: Vector3) -> void:
 	var duration := 5.5
 	_sound("black_hole", -3.0)
 	var dark := StandardMaterial3D.new(); dark.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; dark.albedo_color = Color(0, 0, 0)
-	var disk_hot := Fx.glow_material(Color("#ffb070"), 2.2)
-	var disk_cool := Fx.glow_material(Color("#9a6cff"), 1.8)
-	var lens := Fx.glow_material(Color("#5a3cff"), 0.6)
+	var disk_hot := Fx.glow_material(Color("#ffc890"), 2.6)
+	var disk_cool := Fx.glow_material(Color("#ff7a3a"), 1.4)
+	var lens := Fx.glow_material(Color("#c8a8ff"), 2.0)
+	var halo := Fx.glow_material(Color("#6a3cff"), 0.9)
 	var tick := [0.0]; var pull := [0.0]; var ended := [false]
 	Fx.spawn(self, centre, duration, func(node: Node3D, age: float, dt: float) -> void:
 		var grow := smoothstep(0.0, 0.8, age)
@@ -273,7 +284,9 @@ func _black_hole(target: Vector3) -> void:
 		disks.scale = Vector3.ONE * maxf(0.01, size)
 		disks.get_child(0).rotation.y += dt * 4.5
 		disks.get_child(1).rotation.y -= dt * 3.0
-		node.get_child(2).scale = Vector3.ONE * maxf(0.01, 3.4 * size * (1.0 + 0.05 * sin(age * 9.0)))
+		var facing_ring: Node3D = node.get_child(2)
+		var cam_at: Vector3 = get_viewport().get_camera_3d().global_position if get_viewport().get_camera_3d() != null else centre + Vector3.BACK
+		facing_ring.global_basis = _basis_along((cam_at - centre).normalized()).scaled(Vector3.ONE * maxf(0.01, size * (1.0 + 0.04 * sin(age * 9.0))))
 		pull[0] -= dt
 		if pull[0] <= 0.0 and size > 0.3:
 			pull[0] = 0.2
@@ -303,7 +316,9 @@ func _black_hole(target: Vector3) -> void:
 	disks.rotation = Vector3(0.35, 0, 0.18)
 	Fx.mesh_node(disks, Fx.ring(1.15, 2.6, 64), disk_hot)
 	var outer := Fx.mesh_node(disks, Fx.ring(1.4, 4.2, 64), disk_cool); outer.rotation.z = 0.1
-	Fx.sphere(fx, 1.0, lens, 20)
+	var facing_ring := Node3D.new(); fx.add_child(facing_ring)
+	Fx.mesh_node(facing_ring, Fx.ring(1.72, 2.05, 64), lens)
+	Fx.mesh_node(facing_ring, Fx.ring(1.9, 3.6, 64), halo)
 	Fx.light(fx, Color("#9a6cff"), 4.0, 14.0)
 
 func _erase_target(target: Vector3) -> Node3D:
@@ -379,9 +394,12 @@ func _sun_bomb(target: Vector3) -> void:
 	var flight := 1.0
 	var above: Vector3 = p.global_position + Vector3.UP * 7.5
 	_sound("sun_bomb_charge", -4.0)
-	_hold_cast(Vector3.UP, form_time)
-	var core := Fx.solid_glow(Color("#fff4c8"), 2.6)
-	var shell := Fx.glow_material(Color("#ffc23a"), 1.6)
+	var ahead: Vector3 = aim_point - p.global_position; ahead.y = 0.0
+	ahead = ahead.normalized() if ahead.length() > 0.5 else -p.visual.global_basis.z
+	_hold_cast(ahead, form_time)
+	var core := Fx.solid_glow(Color("#ffe9a8"), 1.25)
+	var shell := Fx.glow_material(Color("#ffa820"), 1.1)
+	var flare := Fx.glow_material(Color("#ff6a10"), 0.6)
 	var corona := Fx.glow_material(Color("#ff9a2a"), 1.4)
 	var mote_mat := Fx.glow_material(Color("#fff0a0"), 2.2)
 	var launched := [false]; var boomed := [false]; var feed := [0.0]
@@ -393,8 +411,9 @@ func _sun_bomb(target: Vector3) -> void:
 		rings.scale = Vector3.ONE * size * 1.35
 		rings.get_child(0).rotation.y += dt * 2.0; rings.get_child(1).rotation.x += dt * 1.6; rings.get_child(2).rotation.z += dt * 2.4
 		(node.get_child(3) as OmniLight3D).light_energy = 2.0 + size * 2.0
+		node.get_child(4).scale = Vector3.ONE * size * (1.3 + 0.08 * sin(age * 13.0))
 		if age < form_time:
-			if is_instance_valid(p): node.global_position = p.global_position + Vector3.UP * (4.0 + size * 0.9)
+			if is_instance_valid(p): node.global_position = p.global_position + ahead * (3.5 + size * 1.0) + Vector3.UP * (2.2 + size * 0.45)
 			feed[0] -= dt
 			if feed[0] <= 0.0:
 				feed[0] = 0.05
@@ -418,6 +437,7 @@ func _sun_bomb(target: Vector3) -> void:
 	for axis in [Vector3(0.0, 0, 0.3), Vector3(PI * 0.5, 0, 0), Vector3(0.6, 0, PI * 0.5)]:
 		var r := Fx.mesh_node(rings, Fx.ring(0.9, 1.0, 48), corona); r.rotation = axis
 	Fx.light(fx, Color("#ffd24a"), 3.0, 24.0)
+	Fx.sphere(fx, 1.0, flare, 20)
 
 ## A mote of light streaming into the forming sun from all around.
 func _mote(centre: Vector3, size: float, material: Material) -> void:
@@ -435,14 +455,14 @@ func _sun_bomb_impact(at: Vector3) -> void:
 	_area(at, 11.0, 30, true, 9.0)
 	game.comic_impact("SUN BOMB!", at + Vector3.UP * 6.0, Color("#fff2b0"))
 	var flash := Fx.glow_material(Color("#fff6d0"), 2.4)
-	var fire := Fx.glow_material(Color("#ffb040"), 1.6)
+	var fire := Fx.glow_material(Color("#ff9a30"), 1.0)
 	var ring_mat := Fx.glow_material(Color("#ffe27a"), 2.2)
 	Fx.spawn(self, at, 2.4, func(node: Node3D, age: float, _dt: float) -> void:
 		var t := age / 2.4
-		node.get_child(0).scale = Vector3.ONE * lerpf(1.0, 13.0, sqrt(minf(1.0, age / 0.5)))
-		Fx.fade(flash, 1.0 - smoothstep(0.05, 0.4, t))
-		node.get_child(1).scale = Vector3.ONE * lerpf(2.0, 10.0, sqrt(minf(1.0, age / 0.9)))
-		Fx.fade(fire, 1.0 - smoothstep(0.2, 0.75, t))
+		node.get_child(0).scale = Vector3.ONE * lerpf(1.0, 8.5, sqrt(minf(1.0, age / 0.45)))
+		Fx.fade(flash, 0.8 * (1.0 - smoothstep(0.02, 0.25, t)))
+		node.get_child(1).scale = Vector3.ONE * lerpf(2.0, 8.0, sqrt(minf(1.0, age / 0.9)))
+		Fx.fade(fire, 0.5 * (1.0 - smoothstep(0.1, 0.6, t)))
 		var rings: Node3D = node.get_child(2)
 		for i in rings.get_child_count():
 			rings.get_child(i).scale = Vector3.ONE * lerpf(2.0, 30.0, sqrt(clampf((age - float(i) * 0.2) / 1.4, 0.0, 1.0)))

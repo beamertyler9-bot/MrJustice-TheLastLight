@@ -37,6 +37,10 @@ var _strike_queue: Array = []
 var _strike_clock := 0.0
 var _flash := 0.0
 var _hud_was_visible := true
+var storm: MeshInstance3D
+var _storm_mat: StandardMaterial3D
+## The rift's plane faces back toward where the hero stands.
+var rift_basis := Basis.IDENTITY
 
 func begin(owner_game, spells) -> void:
 	game = owner_game; owner_spells = spells
@@ -46,6 +50,7 @@ func begin(owner_game, spells) -> void:
 	ground = _ground(p.global_position + facing * 22.0)
 	hover = ground + Vector3.UP * 13.0
 	rift_centre = ground + Vector3.UP * 52.0
+	rift_basis = Basis.looking_at((p.global_position + Vector3.UP * 2.0 - rift_centre).normalized() * -1.0, Vector3.UP)
 	p.set("cinematic", LENGTH)
 	player_cam = p.camera
 	cam = Camera3D.new(); cam.fov = 62.0; cam.far = 4000.0
@@ -53,6 +58,7 @@ func begin(owner_game, spells) -> void:
 	cam.global_transform = player_cam.global_transform
 	cam.make_current()
 	_letterbox(true)
+	_build_storm()
 	_build_crack()
 	_build_lens()
 	_build_beam()
@@ -75,23 +81,40 @@ func _once(key: String) -> bool:
 
 # --- build -----------------------------------------------------------------------------
 
+## A grey storm veil drawn round the camera behind everything near: it greys the sky and
+## the distance as the clouds roll in.
+func _build_storm() -> void:
+	var dome := SphereMesh.new(); dome.radius = 700.0; dome.height = 1400.0; dome.radial_segments = 24; dome.rings = 12
+	_storm_mat = StandardMaterial3D.new()
+	_storm_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_storm_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_storm_mat.cull_mode = BaseMaterial3D.CULL_FRONT
+	_storm_mat.albedo_color = Color(0.36, 0.38, 0.42, 0.0)
+	_storm_mat.disable_fog = true
+	_storm_mat.render_priority = -100
+	_storm_mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	storm = MeshInstance3D.new(); storm.mesh = dome; storm.material_override = _storm_mat
+	storm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(storm)
+
 ## The crack: a jagged line across the sky (facing the hero), with forks.
 func _build_crack() -> void:
 	var rng := RandomNumberGenerator.new(); rng.seed = 9073
-	var right := facing.cross(Vector3.UP).normalized()
+	var right: Vector3 = rift_basis.x
+	var upward: Vector3 = rift_basis.y
 	crack_points = []
 	var n := 34
 	for i in n + 1:
 		var f := float(i) / float(n) * 2.0 - 1.0
-		var jag := Vector3.UP * rng.randf_range(-1.6, 1.6) * (1.0 - absf(f) * 0.5)
+		var jag := upward * rng.randf_range(-1.6, 1.6) * (1.0 - absf(f) * 0.5)
 		crack_points.append(rift_centre + right * f * 30.0 + jag)
 	for k in 7:
 		var from_index := rng.randi_range(4, n - 4)
 		var origin: Vector3 = crack_points[from_index]
-		var dir := (Vector3.UP if rng.randf() < 0.5 else Vector3.DOWN) * rng.randf_range(0.6, 1.0) + right * rng.randf_range(-0.8, 0.8)
+		var dir := (upward if rng.randf() < 0.5 else -upward) * rng.randf_range(0.6, 1.0) + right * rng.randf_range(-0.8, 0.8)
 		var pts := [origin]
 		for j in 5:
-			pts.append(pts[-1] + dir.normalized() * rng.randf_range(1.6, 2.8) + Vector3(rng.randf_range(-0.6, 0.6), rng.randf_range(-0.6, 0.6), 0))
+			pts.append(pts[-1] + dir.normalized() * rng.randf_range(1.6, 2.8) + right * rng.randf_range(-0.6, 0.6) + upward * rng.randf_range(-0.6, 0.6))
 		branches.append({"at": absf(float(from_index) / float(n) * 2.0 - 1.0), "points": pts})
 	_crack_mat = Fx.glow_material(Color("#fff2c8"), 2.6)
 	crack = MeshInstance3D.new(); crack.mesh = crack_mesh; crack.material_override = _crack_mat
@@ -128,8 +151,8 @@ func _ribbon(a: Vector3, b: Vector3, w: float, to_cam: Vector3) -> void:
 func _build_lens() -> void:
 	lens = Node3D.new(); add_child(lens)
 	lens.global_position = rift_centre
-	lens.global_basis = Basis.looking_at(-facing, Vector3.UP)
-	for spec in [[1.0, Color("#ffb84a"), 1.4], [0.82, Color("#ffe6a0"), 2.0], [0.55, Color("#ffffff"), 2.8]]:
+	lens.global_basis = rift_basis
+	for spec in [[1.0, Color("#ff9a2a"), 1.1], [0.8, Color("#ffd27a"), 1.2], [0.5, Color("#fff6dc"), 1.4]]:
 		var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
 		var segments := 48
 		for i in segments:
@@ -150,8 +173,8 @@ func _build_beam() -> void:
 	beam = Node3D.new(); add_child(beam)
 	var height := rift_centre.y - ground.y
 	beam.global_position = ground
-	_beam_mat = Fx.glow_material(Color("#ffe9a0"), 1.0)
-	_beam_core = Fx.glow_material(Color("#fffbe8"), 1.8)
+	_beam_mat = Fx.glow_material(Color("#ffd98a"), 0.8)
+	_beam_core = Fx.glow_material(Color("#fff3c8"), 1.1)
 	var shell := Fx.column(beam, 7.0, height, _beam_mat, 28, 9.0); shell.position.y = height * 0.5
 	var core := Fx.column(beam, 2.6, height, _beam_core, 20, 3.4); core.position.y = height * 0.5
 	var pool := Fx.mesh_node(beam, Fx.sigil(12), _beam_core); pool.scale = Vector3.ONE * 8.0; pool.position.y = 0.15
@@ -166,6 +189,8 @@ func _process(dt: float) -> void:
 	p.set("cinematic", maxf(0.0, LENGTH - age))
 	# Weather: grey skies and rain, cleared again at the end.
 	game.weather_override = smoothstep(0.0, 2.5, age) * (1.0 - smoothstep(17.5, 20.5, age))
+	storm.global_position = cam.global_position
+	_storm_mat.albedo_color.a = 0.78 * game.weather_override
 	# Crack and opening.
 	var reveal := smoothstep(2.5, 6.0, age)
 	var crack_width := lerpf(0.25, 0.7, smoothstep(4.5, 6.2, age)) * (1.0 - smoothstep(6.6, 7.4, age) * 0.5) * (1.0 - smoothstep(18.0, 19.5, age))
@@ -186,13 +211,13 @@ func _process(dt: float) -> void:
 	var shine := smoothstep(7.4, 8.0, age) * (1.0 - smoothstep(18.0, 19.0, age))
 	beam.visible = shine > 0.001
 	beam.scale = Vector3(lerpf(0.2, 1.0, shine), 1, lerpf(0.2, 1.0, shine))
-	Fx.fade(_beam_mat, shine * 0.45); Fx.fade(_beam_core, shine * 0.8)
+	Fx.fade(_beam_mat, shine * 0.22); Fx.fade(_beam_core, shine * 0.42)
 	if age >= 7.4 and _once("beam"): _sound("holy_beam", -3.0)
 	# The angel.
 	if age >= 7.8 and not is_instance_valid(angel) and age < 19.5:
 		angel = load("res://scripts/seraph_angel.gd").new()
 		add_child(angel)
-		angel.scale = Vector3.ONE * 1.25
+		angel.scale = Vector3.ONE * 1.8
 		angel.global_position = rift_centre
 	if is_instance_valid(angel):
 		var descend := smoothstep(7.8, 12.2, age)
@@ -295,7 +320,7 @@ func _camera(dt: float) -> void:
 		var near_pos := angel_at + (hero - angel_at).normalized() * lerpf(26.0, 17.0, close) + Vector3.UP * -2.0
 		wanted = _shot(near_pos, angel_at)
 	elif age < 17.0:
-		var wide := hero + back * 16.0 + right * 6.0 + Vector3.UP * 10.0
+		var wide := hero + back * 14.0 + right * 5.0 + Vector3.UP * 15.0
 		wanted = _shot(wide, ground.lerp(hero, 0.3) + Vector3.UP * 4.0)
 	elif age < 19.0:
 		wanted = _shot(hero + back * 8.0 + Vector3.UP * 1.0, angel_at.lerp(rift_centre, 0.5))
