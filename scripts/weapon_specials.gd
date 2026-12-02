@@ -618,11 +618,16 @@ func _solar_railgun() -> void:
 		if not is_instance_valid(p) or state.closed: return
 		# Keep the point on the target, levelled from the lance tip.
 		if is_instance_valid(lance):
+			# Turn the lance about the point the fist holds, so it stays in the hand.
 			var g: Basis = lance.global_basis
+			var held_local := Vector3(0, -lance_rest.origin.y, 0)
+			var pivot: Vector3 = lance.to_global(held_local)
 			var up: Vector3 = dir[0]
 			var side := up.cross(Vector3.UP).normalized() if absf(up.y) < 0.97 else Vector3.RIGHT
 			var fwd := side.cross(up).normalized()
-			lance.global_basis = Basis(side, up, fwd).scaled(g.get_scale())
+			var turned := Basis(side, up, fwd).scaled(g.get_scale())
+			lance.global_basis = turned
+			lance.global_position = pivot - turned * held_local
 		var tip_world: Vector3 = (spin.to_global(Vector3(0, 1.67, 0)) if is_instance_valid(spin) else p.global_position + Vector3.UP * 1.0 + dir[0] * 1.8)
 		var grip: Vector3 = lance.global_position if is_instance_valid(lance) else p.global_position + Vector3.UP * 0.8
 		# Point straight ahead at the target: level, only a slight tilt up or down.
@@ -819,9 +824,14 @@ func _rail_fire(muzzle: Vector3, d: Vector3, low_flash: bool, om: ShaderMaterial
 	# Impact frame (two tones, inverted) on the release beat, then a white-out.
 	if not low_flash:
 		var frames := [0]
-		Fx.spawn(self, muzzle, 0.5, func(_n: Node3D, age: float, _dt: float) -> void:
-			om.set_shader_parameter("impact", 1.0 if age < 0.09 else 0.0)
-			om.set_shader_parameter("flash", 0.0 if age < 0.09 else 0.75 * (1.0 - smoothstep(0.09, 0.45, age)))
+		# Held for about a quarter of a second (7-8 frames), the two tones swapping once
+		# halfway through, then the white-out.
+		Fx.spawn(self, muzzle, 0.75, func(_n: Node3D, age: float, _dt: float) -> void:
+			om.set_shader_parameter("impact", 1.0 if age < 0.26 else 0.0)
+			var swap := age >= 0.13 and age < 0.26
+			om.set_shader_parameter("light_tone", Color(0.05, 0.02, 0.06) if swap else Color(1.0, 0.96, 0.84))
+			om.set_shader_parameter("dark_tone", Color(1.0, 0.96, 0.84) if swap else Color(0.05, 0.02, 0.06))
+			om.set_shader_parameter("flash", 0.0 if age < 0.26 else 0.75 * (1.0 - smoothstep(0.26, 0.7, age)))
 			frames[0] += 1
 		)
 	# Damage: everything along the line takes the hit, bosses included.

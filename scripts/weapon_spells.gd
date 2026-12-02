@@ -18,7 +18,7 @@ const RECIPES := {
 	"staff_meteor_shower": ["meteor_fall", {"name": "Meteor Shower", "custom": "meteor_shower", "range": 40.0, "charge": 0.8}],
 	"orb_black_hole": ["black_hole", {"name": "Black Hole", "custom": "black_hole", "range": 30.0}],
 	"orb_shadow_erase": ["eclipse", {"name": "Erase", "custom": "shadow_erase", "range": 30.0}],
-	"orb_spirit_bomb": ["sunburst", {"name": "Sun Bomb", "custom": "sun_bomb", "charge": 2.0, "range": 40.0, "color": "#ffd24a", "accent": "#fffbe0"}],
+	"orb_spirit_bomb": ["sunburst", {"name": "Sun Bomb", "custom": "sun_bomb", "charge": 0.0, "range": 40.0, "color": "#ffd24a", "accent": "#fffbe0"}],
 	"orb_seraph_rift": ["sunburst", {"name": "Seraph Rift", "custom": "seraph_rift", "charge": 1.0, "range": 60.0, "color": "#fff2b0", "accent": "#ffffff"}],
 }
 static var _cache := {}
@@ -411,13 +411,12 @@ func _sun_bomb(target: Vector3) -> void:
 	var aim_point := _ground(target)
 	var lock = p.get("lock_target")
 	if is_instance_valid(lock): aim_point = _ground(lock.global_position)
-	var form_time := 2.2
+	var form_time := 2.8
 	var flight := 1.0
 	var above: Vector3 = p.global_position + Vector3.UP * 7.5
 	_sound("sun_bomb_charge", -4.0)
 	var ahead: Vector3 = aim_point - p.global_position; ahead.y = 0.0
 	ahead = ahead.normalized() if ahead.length() > 0.5 else -p.visual.global_basis.z
-	_hold_cast(ahead, form_time)
 	if p.visual.has_method("play_gesture"): p.visual.play_gesture("hands_up", form_time + 0.55, form_time)
 	var core := Fx.solid_glow(Color("#ffe9a8"), 1.25)
 	var shell := Fx.glow_material(Color("#ffa820"), 1.1)
@@ -436,7 +435,7 @@ func _sun_bomb(target: Vector3) -> void:
 		node.get_child(4).scale = Vector3.ONE * size * (1.3 + 0.08 * sin(age * 13.0))
 		if age < form_time:
 			# Gathered between his raised hands, rising above his head as it grows.
-			if is_instance_valid(p): node.global_position = p.global_position + ahead * (0.8 + size * 0.55) + Vector3.UP * (2.6 + size * 0.85)
+			if is_instance_valid(p): node.global_position = p.global_position + ahead * 0.15 + Vector3.UP * (2.7 + size * 0.95)
 			feed[0] -= dt
 			if feed[0] <= 0.0:
 				feed[0] = 0.05

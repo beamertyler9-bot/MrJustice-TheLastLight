@@ -192,6 +192,7 @@ func _advance_pose_body(dt: float, motion: String, speed: float) -> void:
 		# Carry the staff upright on the run, like a walking staff, not swung flat.
 		_orient_palm(1, torso.global_basis.orthonormalized().inverse() * global_basis.orthonormalized() * STAFF_PALM, 1.0)
 		hands[1].set_pose(dt, 0.95, 1.5, 0.8, 0.0, 36.0)
+		_lean_staff(1.0)
 	if running and _grimoire.visible and not is_grimoire_casting():
 		_orient_palm(0, torso.global_basis.orthonormalized().inverse() * global_basis.orthonormalized() * Basis(Vector3.RIGHT, Vector3.FORWARD, Vector3.UP), 1.0)
 	performance.pose(self, dt, motion, speed)

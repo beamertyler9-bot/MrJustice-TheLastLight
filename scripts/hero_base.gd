@@ -99,8 +99,11 @@ var weapon_style: String = ""
 var _offhand_mount: Node3D
 var _offhand_weapons: Dictionary = {}
 var _caster_props: Dictionary = {}
-const STAFF_REST := Vector3(0.42, -0.04, -0.3)
+const STAFF_REST := Vector3(0.6, -0.1, -0.32)
 const SWORD_GRIP_SHIFT := 0.11
+const LANCE_GRIP_SHIFT := {"steel_lance": 0.17, "sunsteel_lance": 0.12}
+## The staff stands out at the side, its top leaning away so it never crosses the head.
+const STAFF_LEAN := 0.2
 ## Spell gestures layered over everything else: "palm_out" (one open hand slowly raised at
 ## the target) and "hands_up" (both hands high over the head, then thrown forward).
 var _gesture := ""
@@ -431,6 +434,8 @@ func _create_equipment() -> void:
 		# Blades are built with the grip just below the origin; slide them up so the fist
 		# closes round the middle of the grip, not up against the guard.
 		if kind in ["sword", "katana", "rapier", "daggers"]: weapon.position.y = SWORD_GRIP_SHIFT
+		# Lances: the fist closes round the grip just behind the vamplate, not inside it.
+		if kind == "lance": weapon.position.y = LANCE_GRIP_SHIFT.get(id, 0.14)
 		weapon.visible = false
 		if kind == "daggers":
 			var other = Node3D.new()
@@ -467,7 +472,8 @@ func _create_equipment() -> void:
 		var prop := Node3D.new()
 		prop.name = id
 		# The staff is a weapon: it goes in the sword hand. The orb floats over the off palm.
-		hands[1 if id == "fire_staff" else 0].add_child(prop)
+		if id == "fire_staff": hands[1].add_child(prop)
+		else: add_child(prop)
 		WeaponModels.build(prop, id)
 		if id == "fire_staff":
 			# Gripped upright in the weapon hand, the crystal above head height.
@@ -475,9 +481,9 @@ func _create_equipment() -> void:
 			prop.position = Vector3(0, -0.12, 0.12)
 			prop.rotation = Vector3(0, 0, PI * 0.5)
 		else:
-			# Floating just above the open palm.
-			prop.position = Vector3(0, -0.36, 0.16)
-			prop.rotation = Vector3(PI * 0.5, 0, 0)
+			# Placed every frame by _place_orb: over the open palm, between both hands when
+			# casting, circling him when he runs.
+			prop.top_level = true
 		prop.visible = false
 		_caster_props[id] = prop
 	set_weapon(weapon_id)
@@ -580,6 +586,18 @@ func _apply_grimoire_rest(dt: float) -> void:
 		if rest <= 0.001: return
 		_solve_arm(1, Vector3(STAFF_REST.x, STAFF_REST.y, STAFF_REST.z), rest)
 		_orient_palm(1, torso.basis.orthonormalized().inverse() * STAFF_PALM, rest)
+		_lean_staff(rest)
+		return
+	if weapon_item == "sun_orb":
+		var w := _grimoire_pose_weight * (1.0 - _orb_orbit)
+		if _orb_casting():
+			_orb_cup(dt, w, 0.0)
+			return
+		if w <= 0.001: return
+		# The off hand held out at the side, palm up, the orb floating over it.
+		_solve_arm(0, Vector3(-0.3, -0.1, -0.44), w)
+		_orient_palm(0, torso.global_basis.orthonormalized().inverse() * Grapple.facing(Vector3.UP), w)
+		hands[0].set_pose(dt, 0.2, 0.3, 0.15, 0.6, 36.0)
 		return
 	_solve_arm(0, Vector3(-0.44, 0.06, -0.46), _grimoire_pose_weight)
 	_orient_palm(0, torso.basis.orthonormalized().inverse() * Basis(Vector3.RIGHT, Vector3.FORWARD, Vector3.UP), _grimoire_pose_weight)
@@ -664,6 +682,12 @@ func _apply_gesture(dt: float) -> void:
 				hands[i].set_pose(dt, 0.05, 0.1, 0.0, 0.9, 40.0)
 			head.rotation.x = lerp_angle(head.rotation.x, lerpf(0.35, -0.05, thrown), w * (1.0 - exp(-dt * 8.0)))
 
+## Tip the staff's top outward, away from the head, by turning the wrist about the
+## hero's forward axis.
+func _lean_staff(weight: float) -> void:
+	var axis := global_basis.z.normalized()
+	wrists[1].global_basis = Basis(axis, -STAFF_LEAN * weight) * wrists[1].global_basis
+
 func caster_prop_visible() -> bool:
 	for key in _caster_props:
 		if _caster_props[key].visible: return true
@@ -686,6 +710,9 @@ func _apply_grimoire_pose(dt: float) -> void:
 	var weight = smoothstep(0.0, 0.18, p) * (1.0 - smoothstep(0.78, 1.0, p))
 	if weapon_item == "fire_staff":
 		_apply_staff_cast(dt, p, weight)
+		return
+	if weapon_item == "sun_orb":
+		_orb_cup(dt, weight, smoothstep(0.45, 0.6, p))
 		return
 	var angle = -PI * 0.5 + TAU * smoothstep(0.12, 0.6, p)
 	var trace = Vector3(-0.02 + cos(angle) * 0.13, 0.25 + sin(angle) * 0.1, -0.59 + sin(angle) * 0.04)
@@ -1138,6 +1165,46 @@ func animate(dt: float, motion: String, speed: float) -> void:
 			break
 	_last_attack_time = attack_time
 	_update_secondary(dt)
+	_place_orb(dt, motion, speed)
+
+var _orb_orbit := 0.0
+var _orb_angle := 0.0
+var _orb_clock := 0.0
+
+## Where the sunsteel orb floats: circling him while he runs, between both hands while he
+## casts (or above his head between raised hands), otherwise over his open palm.
+func _place_orb(dt: float, motion: String, speed: float) -> void:
+	var orb: Node3D = _caster_props.get("sun_orb")
+	if orb == null or not orb.visible: return
+	_orb_clock += dt
+	var moving := motion in ["walk", "run"] and speed > 0.6
+	_orb_orbit = move_toward(_orb_orbit, 1.0 if moving and not _orb_casting() else 0.0, dt * 3.0)
+	_orb_angle += dt * lerpf(1.2, 4.2, _orb_orbit)
+	var bob := sin(_orb_clock * 2.4) * 0.035
+	var held: Vector3
+	if _gesture == "hands_up" or _orb_casting():
+		held = (hands[0].palm_origin() + hands[1].palm_origin()) * 0.5
+		if _gesture == "hands_up": held += global_basis.y.normalized() * 0.18
+	elif _gesture == "palm_out":
+		held = hands[1].palm_origin() + global_basis * Vector3(0, 0.05, -0.22)
+	else:
+		held = hands[0].palm_origin() + global_basis.y.normalized() * (0.17 + bob)
+	var circle := to_global(Vector3(cos(_orb_angle) * 1.25, 1.55 + bob * 4.0, sin(_orb_angle) * 1.25))
+	var want := held.lerp(circle, smoothstep(0.0, 1.0, _orb_orbit))
+	orb.global_position = want if orb.global_position.distance_to(want) > 2.5 else orb.global_position.lerp(want, 1.0 - exp(-dt * 18.0))
+	orb.global_basis = global_basis
+
+func _orb_casting() -> bool:
+	return weapon_item == "sun_orb" and (is_grimoire_casting() or aim_weight > 0.3 or charge_weight > 0.05)
+
+## Both hands cupped round the orb in front of the chest, pushed forward on `push`.
+func _orb_cup(dt: float, weight: float, push: float) -> void:
+	for i in 2:
+		var side := -1.0 if i == 0 else 1.0
+		_solve_arm(i, Vector3(side * 0.17, 0.3 + push * 0.04, -0.5 - push * 0.18), weight)
+		var inward := (global_basis * Vector3(-side, 0.15, -0.25)).normalized()
+		_orient_palm(i, torso.global_basis.orthonormalized().inverse() * Grapple.facing(inward), weight)
+		hands[i].set_pose(dt, 0.25, 0.35, 0.15, 0.55, 40.0)
 
 func _advance_pose(dt: float, motion: String, speed: float) -> void:
 	time += dt
@@ -1474,6 +1541,9 @@ func _advance_pose(dt: float, motion: String, speed: float) -> void:
 				var palm_right = (-aim_camera.global_basis.y).cross(palm_direction).normalized()
 				if palm_right.length_squared() > 0.1:
 					facing = Basis(palm_right, palm_direction.cross(palm_right).normalized(), palm_direction)
+			if weapon_item == "sun_orb" and caster_prop_visible():
+				_orb_cup(dt, aim_weight, 0.0)
+				continue
 			if weapon_item == "fire_staff" and caster_prop_visible():
 				# Point the staff's crystal at the target, a little raised, gripped firmly.
 				var shaft := (palm_direction + Vector3.UP * 0.45).normalized()

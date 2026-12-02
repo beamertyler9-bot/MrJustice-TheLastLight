@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.89.4
+
+- Impact frame on the Solar Railgun holds about twice as long, with the two tones swapping halfway, so it reads clearly.
+- Sun Bomb: no fist pre-charge any more; both hands go straight up and the giant ball charges above his head.
+- Sunsteel Orb sits between both palms while casting, rests palm-up in the left hand (hand no longer backwards), and floats in a circle around him while running.
+- Steel and Sunsteel lances are gripped on the shaft behind the vamplate/crown instead of inside it.
+- Fire staff is held out at the side with its top leaning away, so it no longer clips through his head.
+
 ## 0.89.3 — Solar Railgun (2026-12-02)
 
 - Both lances rebuilt at full length with more detail. The steel lance has a flared steel
