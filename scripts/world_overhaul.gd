@@ -86,7 +86,8 @@ static func ground(parent: Node3D, region: int, at: Vector3, variant: int, stabl
 		var point = parent.to_global(at); var id = stable_id if not stable_id.is_empty() else "ground_rock_%d_%d" % [roundi(point.x * 32), roundi(point.z * 32)]
 		if not world.state.taken.has(id):
 			holder = load("res://scripts/mineable.gd").new(); holder.world = world; holder.position = at
-			holder.set_meta("id", id); holder.set_meta("item", "stone"); holder.set_meta("amount", 3); holder.set_meta("authored_outcrop", true)
+			var ore: String = holder.ore_for(id, region)
+			holder.set_meta("id", id); holder.set_meta("item", ore); holder.set_meta("amount", int(holder.ORE_AMOUNT.get(ore, 3))); holder.set_meta("authored_outcrop", true); holder.set_meta("dress_ore", ore != "stone")
 			parent.add_child(holder); rock_at = Vector3.ZERO
 		else: holder = null
 	if holder != null:

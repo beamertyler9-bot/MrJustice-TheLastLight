@@ -187,19 +187,19 @@ static func building(parent: Node3D, p: Vector3, width: float, depth: float, col
 	if (identity.begins_with("alderhaven_home_") or identity.begins_with("bellcrown_home_") or identity.begins_with("frostharbor_home_") or identity.begins_with("fizzbridge_home_") or identity.begins_with("grahamglen_home_") or identity.begins_with("ironbell_home_") or identity.begins_with("reedford_home_")) and purpose == "workshop": load("res://scripts/alderhaven_masterplan.gd").compact_forge(n, width - 0.4, depth - 0.4)
 	if identity == "reedford_home_4":
 		var station = interaction(n, "reedford_forge", "workbench", "Use the Farrier’s Forge", Vector3(0, 0.1, -depth * 0.5 + 2.7))
-		station.set_meta("station", "forge")
+		station.set_meta("station", "forge"); station.add_to_group("forge")
 	if identity == "ironbell_home_23":
 		var station = interaction(n, "ironbell_forge", "workbench", "Use Hester’s forge", Vector3(0, 0.1, -depth * 0.5 + 2.7))
-		station.set_meta("station", "forge")
+		station.set_meta("station", "forge"); station.add_to_group("forge")
 	if identity == "grahamglen_home_5":
 		var station = interaction(n, "grahamglen_forge", "workbench", "Use the Ember & Crumb forge", Vector3(0, 0.1, -depth * 0.5 + 2.7))
-		station.set_meta("station", "forge")
+		station.set_meta("station", "forge"); station.add_to_group("forge")
 	if identity == "fizzbridge_home_5":
 		var station = interaction(n, "fizzbridge_forge", "workbench", "Use the Copper Kettle forge", Vector3(0, 0.1, -depth * 0.5 + 2.7))
-		station.set_meta("station", "forge")
+		station.set_meta("station", "forge"); station.add_to_group("forge")
 	if identity == "frostharbor_home_7":
 		var station = interaction(n, "frostharbor_forge", "workbench", "Use the Stone & Pine forge", Vector3(0, 0.1, -depth * 0.5 + 2.7))
-		station.set_meta("station", "forge")
+		station.set_meta("station", "forge"); station.add_to_group("forge")
 	if purpose == "mill": preload("res://scripts/millbrook_masterplan.gd").furnish_mill(n, width, depth)
 	if identity.begins_with("sunspire_home_") or identity.begins_with("oasisrest_home_") or identity.begins_with("saffroncross_home_"): preload("res://scripts/sunspire_courts.gd").furnish(n, width, depth, purpose)
 	var contents = n.get_children().slice(first_interior)

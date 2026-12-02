@@ -11,7 +11,7 @@ const Catalog = preload("res://scripts/crafting.gd")
 
 const RESOURCES := {
 	9: ["mossbloom", "oak_resin"], 10: ["cocoa_pod", "sugar_crystal"], 11: ["wheat_sheaf", "wind_feather"],
-	12: ["sunstone", "cactus_fruit"], 13: ["obsidian", "ember_ore"], 14: ["ghost_lily", "grave_silver"], 15: ["prism_shard", "glow_moss"],
+	12: ["sunstone", "cactus_fruit"], 13: ["obsidian", "ember_ore"], 14: ["ghost_lily", "grave_silver"], 15: ["prism_shard", "glow_moss", "mythril_ore"],
 }
 const PER_RESOURCE := 14
 const REGROW := 600.0
@@ -57,7 +57,7 @@ func setup(owner_game) -> void:
 func _build(id: String, resource: String, point: Vector3, yaw: float) -> void:
 	var node := Node3D.new(); node.name = id; node.position = point; node.rotation.y = yaw
 	node.set_meta("id", id); node.set_meta("kind", "gather"); node.set_meta("resource", resource)
-	node.set_meta("label", "Gather " + Catalog.item_name(resource).to_lower())
+	node.set_meta("label", ("Mine " if Catalog.Arsenal.ORE_RANK.has(resource) else "Gather ") + Catalog.item_name(resource).to_lower())
 	node.add_to_group("interactable")
 	game.world.add_child(node)
 	art(node, resource)
@@ -106,6 +106,11 @@ static func art(parent: Node3D, id: String) -> void:
 		"obsidian":
 			var shard := A.place(parent, "nature_rock_04", Vector3.ZERO, 0.55); if shard: _tinted(shard, Color("#3a2f4f"), 0.05)
 			for i in range(3): var spike := B.facet(parent, Vector3(cos(i * 2.1) * 0.25, 0.42, sin(i * 2.1) * 0.25), Vector3(0.12, 0.35, 0.12), B.mat("#4b3d66", 0.6)); spike.rotation.z = (i - 1) * 0.4
+		"mythril_ore":
+			var vein := A.place(parent, "u29_survival_resource_stone", Vector3.ZERO, 0.55); if vein: _tinted(vein, Color("#4c5866"))
+			for i in range(5):
+				var spar := B.facet(parent, Vector3(cos(i * 1.3 + 0.4) * 0.28, 0.32 + (i % 2) * 0.12, sin(i * 1.3 + 0.4) * 0.28), Vector3(0.08, 0.26, 0.08), B.mat("#8fd8ff", 0.3, 1.6))
+				spar.rotation = Vector3(cos(i * 1.3) * 0.5, 0, sin(i * 1.3) * 0.5)
 		"ember_ore":
 			var ore := A.place(parent, "u29_survival_resource_stone", Vector3.ZERO, 0.55); if ore: _tinted(ore, Color("#5a2a1e"))
 			for i in range(5): B.facet(parent, Vector3(cos(i * 1.3 + 0.4) * 0.3, 0.3 + (i % 2) * 0.12, sin(i * 1.3 + 0.4) * 0.3), Vector3(0.13, 0.13, 0.13), B.mat("#ff8a2a", 0.0, 1.4))
@@ -184,6 +189,14 @@ func interact(node: Node3D) -> bool:
 	if not is_instance_valid(node) or str(node.get_meta("kind", "")) != "gather": return false
 	var id := str(node.get_meta("id", "")); var resource := str(node.get_meta("resource", ""))
 	if not node.visible: return true
+	var needed: int = Catalog.Arsenal.ore_rank(resource) if Catalog.Arsenal.ORE_RANK.has(resource) else 0
+	if needed > 1:
+		var tool: String = game.state.equipment
+		var held: int = Catalog.Arsenal.rank(tool) if Catalog.weapon_metadata(tool).get("tool", "") == "pickaxe" else 0
+		if held < needed:
+			game.toast("%s is locked in hard rock. Equip a %s pickaxe or better, then press interact." % [Catalog.item_name(resource), Catalog.Arsenal.tier_name_for_rank(needed)], 3)
+			return true
+		game.player.attack()
 	var amount := 1 + int(hash(id + str(int(game.state.journey_time))) % 2)
 	var got: int = game.state.award_reward(resource, amount)
 	if got <= 0:

@@ -28,14 +28,14 @@ func _ready() -> void:
 	visible = false
 
 static func dimensions(id: String) -> Dictionary:
-	return {"half": Vector2(3.7, 3.6), "center": Vector2(-0.5, -0.6), "distance": 5.4, "height": 2.3, "variation": 0.36} if id == "camp_kit" else {"half": Vector2(1.05, 0.8), "center": Vector2.ZERO, "distance": 2.8, "height": 1.3, "variation": 0.25}
+	return {"half": Vector2(3.7, 3.6), "center": Vector2(-0.5, -0.6), "distance": 5.4, "height": 2.3, "variation": 0.36} if id == "camp_kit" else {"half": Vector2(1.3, 0.75), "center": Vector2(0.05, 0.0), "distance": 3.0, "height": 1.5, "variation": 0.25} if id == "forge" else {"half": Vector2(1.05, 0.8), "center": Vector2.ZERO, "distance": 2.8, "height": 1.3, "variation": 0.25}
 
 static func solve(game, id: String) -> Dictionary:
 	var p = game.player
 	var data = dimensions(id)
 	var point: Vector3 = p.global_position - p.visual.global_basis.z.normalized() * float(data.distance)
 	var result := {"valid": false, "point": point, "reason": "Find clear, level, dry ground.", "item": id}
-	if id not in ["camp_kit", "crafting_table"] or game.available_count(id) <= 0:
+	if id not in ["camp_kit", "crafting_table", "forge"] or game.available_count(id) <= 0:
 		result.reason = "No placeable selected."
 		return result
 
@@ -88,7 +88,7 @@ static func solve(game, id: String) -> Dictionary:
 		result.reason = "Make room for the whole footprint."
 		return result
 	result.valid = true
-	result.reason = "B  ·  PLACE CAMP" if id == "camp_kit" else "B  ·  PLACE TABLE"
+	result.reason = "B  ·  PLACE CAMP" if id == "camp_kit" else "B  ·  PLACE FORGE" if id == "forge" else "B  ·  PLACE TABLE"
 	return result
 
 static func _solve_camp(game, point: Vector3, result: Dictionary) -> Dictionary:
@@ -151,6 +151,15 @@ func _build_outline() -> void:
 		for x in [-0.63, 0.63]:
 			for z in [-0.42, 0.42]:
 				lines.append(Vector3(x, 0.05, z)); lines.append(Vector3(x, 0.96, z))
+	elif item == "forge":
+		for y in [0.0, 0.98]:
+			var hearth := [Vector3(-0.93, y + 0.05, -0.5), Vector3(0.33, y + 0.05, -0.5), Vector3(0.33, y + 0.05, 0.5), Vector3(-0.93, y + 0.05, 0.5)]
+			for i in range(4):
+				lines.append(hearth[i]); lines.append(hearth[(i + 1) % 4])
+		for corner in [Vector3(-0.93, 0, -0.5), Vector3(0.33, 0, -0.5), Vector3(0.33, 0, 0.5), Vector3(-0.93, 0, 0.5)]:
+			lines.append(corner + Vector3(0, 0.05, 0)); lines.append(corner + Vector3(0, 1.03, 0))
+		lines.append(Vector3(-0.3, 1.03, -0.12)); lines.append(Vector3(-0.3, 3.0, -0.12))
+		lines.append(Vector3(0.74, 0.05, 0.02)); lines.append(Vector3(0.74, 0.73, 0.02))
 	else:
 		for i in range(64):
 			var a = float(i) * TAU / 64; var b = float(i + 1) * TAU / 64

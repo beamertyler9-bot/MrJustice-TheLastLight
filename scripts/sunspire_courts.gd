@@ -126,4 +126,4 @@ static func furnish(house: Node3D, width: float, depth: float, purpose: String) 
 	if purpose == "workshop":
 		Shared.compact_forge(house, width - 0.4, depth - 0.4)
 		var station = load("res://scripts/locations.gd").interaction(house, "sunspire_forge", "workbench", "Use the copperworker’s forge", Vector3(0, 0.1, -depth * 0.5 + 2.7))
-		station.set_meta("station", "forge")
+		station.set_meta("station", "forge"); station.add_to_group("forge")

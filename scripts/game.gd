@@ -23,6 +23,7 @@ const Crafting = preload("res://scripts/crafting.gd")
 const Camp = preload("res://scripts/camp.gd")
 const Workbench = preload("res://scripts/workbench.gd")
 const Forge = preload("res://scripts/forge.gd")
+const Arsenal = preload("res://scripts/arsenal.gd")
 const Locations = preload("res://scripts/locations.gd")
 const Placement = preload("res://scripts/placement_preview.gd")
 const Expeditions = preload("res://scripts/expeditions.gd")
@@ -1536,7 +1537,31 @@ func context_label() -> String:
 	var n = player.closest
 	if not is_instance_valid(n): return "CAST" if player.grimoire_equipped() else "STRIKE"
 	if n.get_meta("breakable_barrel", false): return "BREAK · HOLD TO LIFT"
-	return str({"npc": "TALK", "tree": "CHOP" if has_harvest_tool(n) else "AXE NEEDED", "rock": "MINE" if has_harvest_tool(n) else "PICKAXE NEEDED", "carry": "COLLECT", "material": "COLLECT", "workbench": "CRAFT", "spell_altar": "SPELL COLLECTION", "death_echo": "RECOVER", "camp": "REST", "entrance": "EXPLORE"}.get(str(n.get_meta("kind", "")), "INTERACT"))
+	return str({"npc": "TALK", "tree": "CHOP" if has_harvest_tool(n) else "AXE NEEDED", "rock": ("MINE" if not n.has_method("can_mine") or n.can_mine() else "BETTER PICK") if has_harvest_tool(n) else "PICKAXE NEEDED", "carry": "COLLECT", "material": "COLLECT", "workbench": "CRAFT", "spell_altar": "SPELL COLLECTION", "death_echo": "RECOVER", "camp": "REST", "entrance": "EXPLORE"}.get(str(n.get_meta("kind", "")), "INTERACT"))
+
+## Better axes fell trees in fewer strokes; better picks crack rock in fewer blows.
+func axe_strength() -> int:
+	if state.equipment == "makeshift_axe": return 1
+	return 1 + ceili(float(maxi(1, Arsenal.rank(state.equipment))) * 0.5)
+
+func pick_strength() -> int:
+	return 1 + int((maxi(1, Arsenal.rank(state.equipment)) - 1) / 2)
+
+## Judgement Pillar and Lantern Beam soak iron ore in sunlight: it starts to glow and mines
+## out as sunsteel ore.
+func sun_touch(center: Vector3, radius: float, end: Variant = null) -> void:
+	var changed := 0
+	for rock in get_tree().get_nodes_in_group("mineable"):
+		if not rock.has_method("sun_touch") or str(rock.get_meta("item", "")) != "iron": continue
+		var p: Vector3 = rock.global_position + Vector3.UP * 0.4
+		var near: Vector3 = Geometry3D.get_closest_point_to_segment(p, center, end) if end is Vector3 else center
+		if near.distance_to(p) <= radius + 0.8 and rock.sun_touch():
+			changed += 1
+			burst(p, Color("#ffe27a"), 14)
+	if changed > 0:
+		toast("The iron ore drinks in the light and glows like the sun." if changed == 1 else "%d iron seams drink in the light and glow like the sun." % changed, 3.5)
+		if audio != null: audio.cue("shrine")
+		state.save_game()
 
 func has_harvest_tool(node: Node3D) -> bool:
 	if not is_instance_valid(node): return false
@@ -1567,7 +1592,7 @@ func harvest_strike(origin: Vector3, facing: Vector3) -> void:
 		if not has_harvest_tool(tree): continue
 		var delta = preload("res://scripts/target_bounds.gd").closest(tree, origin + Vector3.UP * 0.65) - (origin + Vector3.UP * 0.65)
 		if delta.length() < 2.6 and absf(delta.y) < 1.3 and facing.dot(delta.normalized()) > 0.2 and usable_node(tree):
-			var left = int(tree.get_meta("chop_left", 3)) - (2 if state.equipment == "stone_axe" else 1)
+			var left = int(tree.get_meta("chop_left", 3)) - axe_strength()
 			tree.set_meta("chop_left", maxi(1, left))
 			burst(tree.global_position + Vector3.UP * 0.8, Color("#d0ab76"), 6)
 			audio.cue("land", 1.2)
@@ -1581,7 +1606,12 @@ func harvest_strike(origin: Vector3, facing: Vector3) -> void:
 		var delta = preload("res://scripts/target_bounds.gd").closest(rock, origin + Vector3.UP * 0.65) - (origin + Vector3.UP * 0.65)
 		if delta.length() < 2.6 and absf(delta.y) < 1.4 and facing.dot(delta.normalized()) > 0.2 and usable_node(rock):
 			var point = rock.global_position + Vector3.UP * 0.45
-			if rock.hit(1):
+			if rock.has_method("can_mine") and not rock.can_mine():
+				burst(point, Color("#9aa3a6"), 4)
+				audio.cue("land", 0.7)
+				toast("Too hard for this pick. %s needs a %s pickaxe or better." % [Crafting.item_name(str(rock.get_meta("item", "stone"))), Arsenal.tier_name_for_rank(rock.tier_needed())], 2.5)
+				return
+			if rock.hit(pick_strength()):
 				burst(point, Color("#c3d1cb"), 8)
 				audio.cue("impact", 1.25)
 				comic_impact("CRACK!", point)

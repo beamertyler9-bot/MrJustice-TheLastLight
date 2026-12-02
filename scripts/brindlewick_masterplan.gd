@@ -120,7 +120,7 @@ static func infrastructure(world, parent: Node3D, site: Dictionary):
   var stone = B.world_surface("stone", "#938976"); var wood = B.world_surface("timber", "#70553b")
   B.box(yard, Vector3(0, -0.2, 0), Vector3(12, 0.4, 18), stone, true)
   Shared.compact_forge(yard, 12, 18)
-  var forge = P.interaction(yard, "brindlewick_yard_forge", "workbench", "Use Bramm's forge", Vector3(-2, 0.05, -6)); forge.set_meta("station", "forge")
+  var forge = P.interaction(yard, "brindlewick_yard_forge", "workbench", "Use Bramm's forge", Vector3(-2, 0.05, -6)); forge.set_meta("station", "forge"); forge.add_to_group("forge")
   load("res://scripts/shop_architecture.gd").prop(yard, "kaykit_anvil", Vector3(0, 0.02, -3), Vector3(1.2, 0.9, 0.8), 0, true)
   load("res://scripts/shop_architecture.gd").prop(yard, "resource_wood_log_stack", Vector3(3, 0.02, 5), Vector3(2.2, 1, 3), 0, true)
   for x in [-5.5, 5.5]:

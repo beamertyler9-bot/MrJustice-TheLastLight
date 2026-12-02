@@ -1166,6 +1166,8 @@ func _tick_scheduled(dt: float) -> void:
 
 func _resolve_event(event: Dictionary) -> void:
 	if int(event.context.pool.budget) <= 0: return
+	if str(event.spell.get("motif", "")) == "pillar" and str(event.spell.get("element", "")) == "light" and game != null and game.has_method("sun_touch"):
+		game.sun_touch(event.center, float(event.spell.get("radius", 2.4)))
 	if event.area:
 		for target in _near_targets(event.center, event.spell):
 			if _area_clear_line(event.center, _target_center(target), target): _apply_layers(target, event.center, event.spell, event.context)

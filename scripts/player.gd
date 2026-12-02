@@ -1706,6 +1706,7 @@ func resolve_beam() -> void:
 	if game != null:
 
 		game.beam(solution.origin, solution.point, Color("#95f3ee"), lerpf(0.06, 0.45, beam_power), lerpf(0.3, 1.05, beam_power))
+		game.sun_touch(solution.origin, lerpf(0.3, 0.9, beam_power), solution.point)
 		if beam_power >= 0.42:
 			feel_hit_stop(0.05)
 			feel_rumble(int(lerpf(30.0, 90.0, beam_power)), lerpf(0.4, 0.9, beam_power))

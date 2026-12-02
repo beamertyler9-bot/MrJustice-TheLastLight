@@ -113,7 +113,7 @@ static func item_group(id: String) -> String:
 	if id in ["coffee", "tonic", "mana_potion"] or preload("res://scripts/food.gd").is_food(id): return "food"
 	if Catalog.WEAPONS.has(id) or id == "fishing_rod": return "tools"
 	if Catalog.UPGRADES.has(id): return "gear"
-	if id.begins_with("quest_") or id in ["relic", "ancient_core", "camp_kit", "crafting_table", "shard"]: return "other"
+	if id.begins_with("quest_") or id in ["relic", "ancient_core", "camp_kit", "crafting_table", "forge", "shard"]: return "other"
 	return "materials"
 
 ## Sort key for tidying the satchel: by kind, then name.

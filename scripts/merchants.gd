@@ -12,7 +12,7 @@ const SHOPS := {
 		"sells": ["wood", "planks", "stone", "stick", "string", "crafting_table", "camp_kit", "coffee_bean", "herb", "wheat_sheaf", "oak_resin"],
 		"buys": ["wood", "planks", "stone", "stick", "string", "herb", "coffee_bean", "wheat_sheaf", "oak_resin"]},
 	"blacksmith": {"title": "Blacksmith", "blurb": "Weapons, armor and tools, and the iron to make them.",
-		"sells": ["makeshift_axe", "stone_axe", "stone_pickaxe", "iron_axe", "iron_pickaxe", "iron_blade", "obsidian_blade", "sunsteel_sword", "prism_saber", "iron_shield", "ember_mail", "plated_chest", "stamina_coil", "spring_boots", "grapple_spool", "iron", "stone", "obsidian", "ember_ore"],
+		"sells": ["makeshift_axe", "stone_axe", "stone_pickaxe", "iron_axe", "iron_pickaxe", "iron_blade", "obsidian_blade", "iron_shield", "ember_mail", "plated_chest", "stamina_coil", "spring_boots", "grapple_spool", "iron", "stone", "obsidian", "ember_ore"],
 		"buys": ["iron", "stone", "crystal", "ancient_core", "obsidian", "ember_ore", "sunstone", "grave_silver"]},
 	"alchemist": {"title": "Alchemist", "blurb": "Tonics, mana potions and what goes into them.",
 		"sells": ["tonic", "mana_potion", "mossbloom_tonic", "cactus_water", "herb", "crystal", "coffee", "mossbloom", "glow_moss", "ghost_lily", "cactus_fruit"],

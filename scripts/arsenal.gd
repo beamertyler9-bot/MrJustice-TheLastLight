@@ -148,6 +148,11 @@ static func spells(id: String) -> Array:
 static func is_caster(id: String) -> bool:
 	return id == "grimoire" or bool(GEAR.get(id, {}).get("magic", false))
 
+static func tier_name_for_rank(value: int) -> String:
+	for key in TIERS:
+		if int(TIERS[key].rank) == value: return str(TIERS[key].name).to_lower()
+	return "stronger"
+
 static func ore_rank(item: String) -> int:
 	return int(ORE_RANK.get(item, 1))
 

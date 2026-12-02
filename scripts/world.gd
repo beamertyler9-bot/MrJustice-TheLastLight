@@ -1061,8 +1061,10 @@ func _scatter_tree(root: Node3D, key: Vector2i, i: int, data: Dictionary) -> voi
 		rock_root.world = self
 		rock_root.position = Vector3(x, y, z)
 		rock_root.set_meta("id", rock_id)
-		rock_root.set_meta("item", "stone")
-		rock_root.set_meta("amount", 4)
+		var ore: String = Mineable.ore_for(rock_id, biome)
+		rock_root.set_meta("item", ore)
+		rock_root.set_meta("amount", int(Mineable.ORE_AMOUNT.get(ore, 4)))
+		rock_root.set_meta("dress_ore", ore != "stone")
 		root.add_child(rock_root)
 		var rock = ItemModels.build(rock_root, "stone")
 

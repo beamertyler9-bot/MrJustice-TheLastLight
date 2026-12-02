@@ -713,7 +713,7 @@ func _held_supporting() -> bool:
 	return held_item_id not in ["herb", "tonic", "mana_potion", "coffee", "wood", "stick", "crystal", "shard", "marshmallow", "roasted_marshmallow", "chocolate_bar", "graham_cracker", "smore"]
 
 func _held_two_hands() -> bool:
-	return held_item_id in ["crafting_table", "camp_kit", "planks", "spring_boots", "plated_chest", "warden_plate"]
+	return held_item_id in ["crafting_table", "forge", "camp_kit", "planks", "spring_boots", "plated_chest", "warden_plate"]
 
 func _prop_floor(node: Node3D, relative: Transform3D = Transform3D.IDENTITY) -> float:
 	var low = INF
@@ -776,6 +776,11 @@ func _create_held_prop(n: Node3D, id: String) -> void:
 			for part in n.get_children():
 				if part is Node3D: part.transform = carry * part.transform
 			table.free()
+		"forge":
+			var art := Node3D.new()
+			preload("res://scripts/forge.gd").build_art(art)
+			_copy_prop_geometry(art, n, Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 0.2), Vector3(0.03, -0.13, -0.066)))
+			art.free()
 		"camp_kit":
 			B.cyl(n, Vector3.ZERO, 0.13, 0.4, B.mat("#5d7c71")).rotation.z = PI * 0.5
 			for x in [-0.13, 0.13]:

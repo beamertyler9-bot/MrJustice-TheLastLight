@@ -10,6 +10,8 @@ static func conflicts(state, footprint: Rect2, clearings: bool = true) -> bool:
 		return true
 	if state.workbench_placed and footprint.intersects(placeable_rect(Vector2(state.workbench_position.x, state.workbench_position.z), "crafting_table")):
 		return true
+	if state.forge_placed and footprint.intersects(placeable_rect(Vector2(state.forge_position.x, state.forge_position.z), "forge")):
+		return true
 	if clearings:
 		for record in state.camp_clearings:
 			var p = Vector2(record.position[0], record.position[2])
