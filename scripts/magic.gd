@@ -475,6 +475,11 @@ func _tick_slice(dt: float) -> void:
 func _origin() -> Vector3:
 	var chest: Vector3 = game.player.global_position + Vector3.UP * 0.82
 	var visual: Variant = game.player.get("visual")
+	if is_instance_valid(visual) and visual.has_method("spell_focus"):
+		var focus = visual.spell_focus()
+		if focus is Vector3:
+			var through := _ray(chest, focus)
+			return through.position + through.normal * 0.06 if not through.is_empty() else focus
 	if is_instance_valid(visual) and visual.get("hands") is Array and visual.hands.size() > 1 and is_instance_valid(visual.hands[1]):
 		var palm: Vector3 = visual.hands[1].global_position
 

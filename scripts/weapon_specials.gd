@@ -372,13 +372,16 @@ func _light_slash(from: Vector3, to: Vector3, travel: float) -> void:
 	var meshes := [Fx.crescent(150.0, 0.4), Fx.crescent(140.0, 0.14), Fx.arc_band(140.0, 1.4)]
 	var mats := []
 	for look in looks: mats.append(Fx.glow_material(look[0], look[1]))
-	var flat := Vector3(dir.x, 0, dir.z).normalized() if Vector2(dir.x, dir.z).length() > 0.05 else _facing()
-	var basis := Basis.looking_at(dir, Vector3.UP if absf(dir.y) < 0.97 else flat) * Basis(Vector3.BACK, 0.75)
+	# The crescent stands across its line of flight, bowed upward and tilted like the cut
+	# that made it, so from behind the hero it reads as a sweeping arc of light.
+	var side := dir.cross(Vector3.UP).normalized() if absf(dir.y) < 0.97 else _facing().cross(Vector3.UP).normalized()
+	var upish := side.cross(dir).normalized()
+	var basis := Basis(dir, 0.6) * Basis(side, dir, -upish)
 	var trail := [0.0]
 	var fx := Fx.spawn(self, from, travel + 0.12, func(node: Node3D, age: float, dt: float) -> void:
 		var t := minf(1.0, age / travel)
 		node.global_position = from.lerp(to, t * t * 0.3 + t * 0.7)
-		var radius := lerpf(1.4, 3.6, t)
+		var radius := lerpf(2.2, 4.2, t)
 		for child in node.get_children():
 			if child is MeshInstance3D: child.scale = Vector3(radius, 1.0, radius)
 		var fade := 1.0 - smoothstep(0.85, 1.0, age / (travel + 0.12))

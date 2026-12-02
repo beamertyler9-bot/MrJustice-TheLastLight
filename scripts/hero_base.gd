@@ -565,6 +565,17 @@ func _apply_grimoire_rest(dt: float) -> void:
 	_orient_palm(0, torso.basis.orthonormalized().inverse() * Basis(Vector3.RIGHT, Vector3.FORWARD, Vector3.UP), _grimoire_pose_weight)
 	hands[0].set_pose(dt, 0.35, 0.55, 0.35, 0.25, 36.0)
 
+## Where a caster weapon's spells leave from: the staff's crystal or the orb's core.
+## Returns null when no caster weapon is in hand (spells then leave from the palm).
+func spell_focus() -> Variant:
+	if not _caster_props.has(weapon_item) or not _caster_props[weapon_item].visible: return null
+	var prop: Node3D = _caster_props[weapon_item]
+	var focus: Node3D = prop.get_node_or_null("Flames") if weapon_item == "fire_staff" else prop.get_node_or_null("OrbRings")
+	if focus == null: return prop.global_position
+	for child in focus.get_children():
+		if child is OmniLight3D: return child.global_position
+	return focus.global_position
+
 func caster_prop_visible() -> bool:
 	for key in _caster_props:
 		if _caster_props[key].visible: return true
