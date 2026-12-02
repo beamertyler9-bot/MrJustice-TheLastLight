@@ -12,7 +12,7 @@ const BOUNDS := {
 	"iron_ingot": Rect2(52, 0, 144, 144),
 	"coal": Rect2(56, 0, 144, 144),
 	"sun_orb": Rect2(72, 15, 113, 113),
-	"sunsteel_lance": Rect2(67, 12, 112, 112),
+	"sunsteel_lance": Rect2(68, 12, 111, 111),
 	"sunsteel_pickaxe": Rect2(88, 23, 89, 89),
 	"sunsteel_axe": Rect2(82, 7, 111, 111),
 	"fire_staff": Rect2(61, 1, 139, 139),

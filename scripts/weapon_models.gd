@@ -535,10 +535,10 @@ static func _lance(kit: Kit, tier: String) -> void:
 ## points, a long faceted point inlaid with gold, and a slender rear shaft ending in a
 ## gilded finial.
 static func _sunsteel_lance(kit: Kit) -> void:
-	kit.lathe("gold", [Vector2(0.001, -0.66), Vector2(0.016, -0.62), Vector2(0.024, -0.58), Vector2(0.014, -0.56), Vector2(0.022, -0.54), Vector2(0.012, -0.52)], 8)
-	for y in [-0.5, -0.45]:
+	kit.lathe("gold", [Vector2(0.001, -0.5), Vector2(0.016, -0.46), Vector2(0.024, -0.42), Vector2(0.014, -0.4), Vector2(0.022, -0.38), Vector2(0.012, -0.36)], 8)
+	for y in [-0.34, -0.29]:
 		kit.lathe("gold", [Vector2(0.018, y), Vector2(0.023, y + 0.012), Vector2(0.018, y + 0.024)], 8)
-	kit.lathe("steel_dark", [Vector2(0.017, -0.52), Vector2(0.019, -0.2)], 8)
+	kit.lathe("steel_dark", [Vector2(0.017, -0.36), Vector2(0.019, -0.2)], 8)
 	_grip(kit, "wrap_white", -0.2, 0.02, 0.024, 3, "gold")
 	kit.lathe("gold", [Vector2(0.022, 0.02), Vector2(0.034, 0.035), Vector2(0.03, 0.055)], 8)
 	# The crown: a faceted, six-sided bulb, white with gold seams.
