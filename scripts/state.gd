@@ -33,6 +33,10 @@ var selected_hotbar: int = 0
 var _slots: Array = []
 var workbench_placed: bool = false
 var workbench_position: Vector3 = Vector3(0, 4, 0)
+var forge_placed: bool = false
+var forge_position: Vector3 = Vector3(0, 4, 0)
+# Runtime only: set by the game each frame while the hero stands at a forge.
+var forge_access: bool = false
 var death_echo_active: bool = false
 var death_echo_position: Vector3 = Vector3(0, 4, 0)
 var death_echo_shards: int = 0
@@ -249,7 +253,7 @@ func _craft_transaction(id: String, at_camp: bool, at_bench: bool) -> Dictionary
 	if not Crafting.RECIPES.has(id):
 		return {}
 	var recipe: Dictionary = Crafting.RECIPES[id]
-	if (recipe.station == "camp" and not at_camp) or (recipe.station == "bench" and not at_bench):
+	if (recipe.station == "camp" and not at_camp) or (recipe.station == "bench" and not at_bench) or (recipe.station == "forge" and not forge_access):
 		return {}
 	var output: String = recipe.output
 	if recipe.upgrade and upgrades.get(output, false) == true:
@@ -505,6 +509,7 @@ func save_game(path: String = "user://journey.json") -> bool:
 		"camp_clearings": camp_clearings, "camp_placed": camp_placed, "camp_position": [camp_position.x, camp_position.y, camp_position.z],
 		"slots": _slots, "selected_hotbar": selected_hotbar,
 		"workbench_placed": workbench_placed, "workbench_position": [workbench_position.x, workbench_position.y, workbench_position.z],
+		"forge_placed": forge_placed, "forge_position": [forge_position.x, forge_position.y, forge_position.z],
 		"death_echo_active": death_echo_active, "death_echo_position": [death_echo_position.x, death_echo_position.y, death_echo_position.z], "death_echo_shards": death_echo_shards}
 	data.merge(magic, true)
 	var file = FileAccess.open(path + ".tmp", FileAccess.WRITE)
@@ -683,6 +688,10 @@ func load_game(path: String = "user://journey.json") -> bool:
 		return false
 	if data.get("workbench_placed", false) and not data.has("workbench_position"):
 		return false
+	if not data.get("forge_placed", false) is bool or not _valid_vector(data.get("forge_position", [0, 4, 0])):
+		return false
+	if data.get("forge_placed", false) and not data.has("forge_position"):
+		return false
 	if not data.get("death_echo_active", false) is bool or not _valid_vector(data.get("death_echo_position", [0, 4, 0])):
 		return false
 	var echo_amount = data.get("death_echo_shards", 0)
@@ -722,6 +731,9 @@ func load_game(path: String = "user://journey.json") -> bool:
 	workbench_placed = data.get("workbench_placed", false)
 	var bench: Array = data.get("workbench_position", [0, 4, 0])
 	workbench_position = Vector3(float(bench[0]), float(bench[1]), float(bench[2]))
+	forge_placed = data.get("forge_placed", false)
+	var hearth: Array = data.get("forge_position", [0, 4, 0])
+	forge_position = Vector3(float(hearth[0]), float(hearth[1]), float(hearth[2]))
 	death_echo_active = data.get("death_echo_active", false)
 	death_echo_shards = int(echo_amount)
 	if death_echo_shards > 0:

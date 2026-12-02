@@ -435,7 +435,7 @@ static func _spike(kit: Kit, key: String, y: float, toward: float, length: float
 	for i in 5:
 		var f := float(i) / 4.0
 		var w := lerpf(base, tip, f * f) if i < 4 else tip
-		rows.append({"y": length * f, "w": w * 0.85, "t": w, "z": droop * f * f * toward})
+		rows.append({"y": length * f, "w": w * 0.85, "t": w, "z": -droop * f * f * toward})
 	kit.loft(key, section, rows, Transform3D(Basis(Vector3.RIGHT, -PI * 0.5 * toward), Vector3(0, y, -0.025 * toward)))
 
 static func _pickaxe(kit: Kit, tier: String) -> void:
@@ -448,7 +448,7 @@ static func _pickaxe(kit: Kit, tier: String) -> void:
 			var rows := []
 			for i in 7:
 				var f := float(i) / 6.0
-				rows.append({"y": 0.48 * f, "w": lerpf(0.04, 0.008, f), "t": lerpf(0.045, 0.01, f), "z": 0.17 * f * f, "x": 0.02 * sin(f * 5.0)})
+				rows.append({"y": 0.48 * f, "w": lerpf(0.04, 0.008, f), "t": lerpf(0.045, 0.01, f), "z": -0.17 * f * f, "x": 0.02 * sin(f * 5.0)})
 			kit.loft("bone", HEX, rows, Transform3D(Basis(Vector3.RIGHT, -PI * 0.5), Vector3(0, y, 0.0)))
 			kit.lathe("bone", [Vector2(0.03, -0.03), Vector2(0.055, 0.0), Vector2(0.05, 0.04), Vector2(0.02, 0.06)], 7, Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(0, y, 0.03)))
 			_wrap(kit, "cord", y - 0.08, y + 0.06, 0.042, 4)
@@ -456,7 +456,7 @@ static func _pickaxe(kit: Kit, tier: String) -> void:
 			# Pick-mattock: a point for breaking rock, a broad adze opposite for clearing it.
 			_handle(kit, "wood", 0.76, 0.03, 0.02)
 			_spike(kit, "iron", y, 1.0, 0.44, 0.04, 0.13)
-			kit.loft("iron", HEX, [{"y": 0.0, "w": 0.034, "t": 0.04}, {"y": 0.2, "w": 0.044, "t": 0.022, "z": -0.03}, {"y": 0.32, "w": 0.06, "t": 0.006, "z": -0.07}],
+			kit.loft("iron", HEX, [{"y": 0.0, "w": 0.034, "t": 0.04}, {"y": 0.2, "w": 0.044, "t": 0.022, "z": 0.03}, {"y": 0.32, "w": 0.06, "t": 0.006, "z": 0.07}],
 				Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(0, y, 0.025)))
 			kit.box("iron_dark", Vector3(0, y, 0), Vector3(0.075, 0.1, 0.1))
 		"steel":

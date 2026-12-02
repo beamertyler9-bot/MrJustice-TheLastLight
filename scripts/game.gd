@@ -22,6 +22,7 @@ const Wildlife = preload("res://scripts/wildlife.gd")
 const Crafting = preload("res://scripts/crafting.gd")
 const Camp = preload("res://scripts/camp.gd")
 const Workbench = preload("res://scripts/workbench.gd")
+const Forge = preload("res://scripts/forge.gd")
 const Locations = preload("res://scripts/locations.gd")
 const Placement = preload("res://scripts/placement_preview.gd")
 const Expeditions = preload("res://scripts/expeditions.gd")
@@ -95,6 +96,7 @@ var context_held: bool = false
 var pickup_committed: bool = false
 var craft_grid: Array = []
 var placed_workbench: Node3D
+var placed_forge: Node3D
 var journey_save
 var harvest_target: Node3D
 var placement_preview: Node3D
@@ -1619,8 +1621,17 @@ func near_workbench() -> bool:
 		if world.is_ancestor_of(table) and usable_node(table, 3.4): return true
 	return false
 
+func near_forge() -> bool:
+	if player == null or world == null: return false
+	for hearth in get_tree().get_nodes_in_group("forge"):
+		if world.is_ancestor_of(hearth) and usable_node(hearth, 3.6): return true
+	return false
+
+func sync_stations() -> void:
+	if state != null: state.forge_access = near_forge()
+
 func crafting_size() -> int:
-	return 3 if near_workbench() else 2
+	return 3 if near_workbench() or near_forge() else 2
 
 func _ensure_craft_grid() -> void:
 	var cells = crafting_size() * crafting_size()
@@ -1642,6 +1653,7 @@ func available_count(item: String) -> int:
 func stage_recipe(id: String) -> bool:
 	if mode not in ["bag", "craft"] or not Crafting.RECIPES.has(id): return false
 	_ensure_craft_grid()
+	sync_stations()
 	var pattern = Crafting.recipe_grid(id, crafting_size())
 	if pattern.is_empty():
 		toast("This pattern needs a 3 × 3 crafting table.")
@@ -1692,6 +1704,7 @@ func craft_current() -> bool:
 	_ensure_craft_grid()
 	var checkpoint := _craft_checkpoint()
 	var reserved: Array = craft_grid.duplicate(true)
+	sync_stations()
 	var id = state.craft_from_grid(craft_grid, crafting_size(), near_camp(), near_workbench())
 	if id == "":
 		toast("Check the pattern, materials and crafting station.")
@@ -1717,6 +1730,10 @@ func quick_craft(id: String, amount: int = 1) -> bool:
 	if str(recipe.station) == "camp" and not at_fire:
 		toast("Make this beside a lit campfire.")
 		return false
+	sync_stations()
+	if str(recipe.station) == "forge" and not state.forge_access:
+		toast("Metalwork needs a forge. Craft one at a table, or use a town smithy.")
+		return false
 	for item in recipe.needs:
 		var missing := int(recipe.needs[item]) * amount - int(state.items.get(item, 0))
 		if missing > 0:
@@ -1731,6 +1748,7 @@ func quick_craft(id: String, amount: int = 1) -> bool:
 	trial.upgrades = state.upgrades.duplicate(true)
 	trial._slots = state.inventory_slots().duplicate(true)
 	trial.health = state.health
+	trial.forge_access = state.forge_access
 	for index in range(amount):
 		if not trial.craft_recipe(id, at_fire, at_table):
 			toast("Already made, or no room for the full batch. Your materials are safe.")
@@ -1787,7 +1805,21 @@ func setup_workbenches() -> void:
 		table.position = Vector3(p.x, world.height_at(p.x, p.y), p.y)
 		table.set_meta("id", str(site.id) + "_workbench")
 		world.add_child(table)
+		var hearth = Forge.new()
+		var q: Vector2 = site.pos + Vector2(-8.2, 5.2)
+		hearth.position = Vector3(q.x, world.height_at(q.x, q.y), q.y)
+		hearth.rotation.y = PI * 0.5
+		hearth.set_meta("id", str(site.id) + "_forge")
+		world.add_child(hearth)
 	if state.workbench_placed: restore_workbench()
+	if state.forge_placed: restore_forge()
+
+func restore_forge() -> void:
+	if is_instance_valid(placed_forge): placed_forge.queue_free()
+	placed_forge = Forge.new()
+	placed_forge.position = state.forge_position
+	placed_forge.set_meta("id", "travelers_forge")
+	world.add_child(placed_forge)
 
 func restore_workbench() -> void:
 	if is_instance_valid(placed_workbench): placed_workbench.queue_free()
@@ -1811,14 +1843,14 @@ func ready_item(id: String) -> bool:
 	player.end_ability_aim(false)
 	set_mode("play")
 	state.save_game()
-	if id in ["camp_kit", "crafting_table"]:
+	if id in ["camp_kit", "crafting_table", "forge"]:
 		toast("Find a green outline, then press B to place. Select another quick slot to put it away.", 5)
 	update_placement_preview()
 	return true
 
 func placement_item() -> String:
 	var id: String = state.selected_item()
-	return id if state.equipment == "fists" and id in ["camp_kit", "crafting_table"] and not is_instance_valid(player.held_body) else ""
+	return id if state.equipment == "fists" and id in ["camp_kit", "crafting_table", "forge"] and not is_instance_valid(player.held_body) else ""
 
 func placement_solution(id: String) -> Dictionary:
 	return Placement.solve(self, id)
@@ -1853,6 +1885,13 @@ func commit_placement() -> bool:
 		return false
 	if id == "camp_kit":
 		if not _place_camp_transaction(solution.point, bool(solution.get("terrain", false))): return false
+	elif id == "forge":
+		var before = state.forge_position; var had_forge = state.forge_placed
+		state.items[id] -= 1; state.forge_position = solution.point; state.forge_placed = true
+		state.inventory_slots()
+		if not state.save_game():
+			state.items[id] += 1; state.forge_position = before; state.forge_placed = had_forge; state.inventory_slots(); toast("Placement could not be saved. Your forge was kept."); return false
+		restore_forge()
 	else:
 		var previous = state.workbench_position; var was_placed = state.workbench_placed
 		state.items[id] -= 1; state.workbench_position = solution.point; state.workbench_placed = true
@@ -1862,7 +1901,7 @@ func commit_placement() -> bool:
 		restore_workbench()
 	audio.cue("collect")
 	burst(solution.point + Vector3.UP * 0.5, Color("#8cf1b7"), 12)
-	toast("Crafting table placed. B nearby opens the 3 × 3 grid." if id == "crafting_table" else "Camp ready. B at the fire to rest, brew, roast or sleep.")
+	toast("Forge lit. B nearby to smelt ingots and smith metal gear." if id == "forge" else "Crafting table placed. B nearby opens the 3 × 3 grid." if id == "crafting_table" else "Camp ready. B at the fire to rest, brew, roast or sleep.")
 	update_placement_preview()
 	return true
 
