@@ -1,5 +1,43 @@
 # Changelog
 
+## 0.88.0 — Enemies hold and use their weapons properly (2026-12-01)
+
+Reworked from research into historical sword, sledgehammer and staff technique and how
+game animators stage weapon attacks.
+
+### How weapons are held
+- Every weapon now turns at the wrist, from a grip at the palm, so the blade points where
+  it should without the arm twisting into odd poses.
+- Two-handed weapons are held in two hands: the mourning knight's longsword has the off
+  hand on the pommel, and the shard sentinel holds its maul with the off hand at the end
+  of the haft. Both hands stay on the grip while walking, standing and fighting.
+- Lanterns (the cinder wisp's, the blackthorn regent's) hang from their handles and swing
+  as the hand moves.
+- The cocoa knight's shield stays up in front of its body and only moves aside to let its
+  own sword through.
+
+### How weapons are swung
+- Cuts start from real guards (over the shoulder, high above the head, low behind the
+  hip). The hips turn first and the blade trails, then whips through. The weapon finishes
+  with the arms extended along the blade, follows through across the body, and returns
+  toward the rest pose.
+- The longsword uses an overhead cut that finishes low, and a rising cut from the low
+  guard that finishes high.
+- The greatsword thrust keeps its point aimed at Mr. Justice the whole way: the arm
+  extends first, then the lunge.
+- The shield bash drives the shield out with a step while the sword stays cocked back,
+  ready to follow.
+- The regent's flat sweep is driven by the hips and carried well past the centre line,
+  with the lantern swung back for balance.
+- The maul is swung like a sledgehammer: the lead hand starts up near the head and slides
+  down to meet the other hand as the head drops into the ground.
+- The frost brute's club is chambered behind the shoulder; the elbow leads and the wrist
+  snaps last.
+- The glass anubid has a new attack: it chops its sceptre down head first instead of
+  backhanding.
+- Swings no longer carry blades into the ground, except hammers and clubs meant to strike
+  it.
+
 ## 0.87.0 — Two to three attacks per enemy, elemental magic, sword fixes (2026-12-01)
 
 ### More attacks

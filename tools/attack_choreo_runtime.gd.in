@@ -1,4 +1,4 @@
-const VEC_KEYS := ["p", "r", "hd", "hp", "ar", "a0", "a1", "tl"]
+const VEC_KEYS := ["p", "r", "hd", "hp", "ar", "a0", "a1", "tl", "wr"]
 const OSC_KEYS := ["fo", "ho", "to", "jo", "ao", "aw"]
 const MAGIC_KINDS := ["bolt", "volley", "strike", "nova"]
 static var _cache: Dictionary = {}
@@ -169,6 +169,7 @@ static func apply(actor, rig: Dictionary, dt: float, contact: bool) -> void:
 		var fold := float(pose.get("wg", 0.0))
 		for i in wings.size(): wings[i].rotation.z += fold * (-1.0 if i % 2 == 0 else 1.0)
 	_head_offset(actor, pose.get("hp", Vector3.ZERO))
+	_weapons(actor, pose, dt)
 	# Yaw is kept as its own offset so the facing code can steer underneath it.
 	var last_yaw: float = model.get_meta("choreo_yaw", 0.0)
 	model.rotation.y += yaw - last_yaw
@@ -201,6 +202,10 @@ static func _arms(actor, pose: Dictionary, clock: float) -> void:
 	var by_index: bool = style_of(actor) in RIG_ARMS
 	var sides := _arm_sides(actor)
 	var single: bool = actor.arms.size() == 1
+	var weapon_arm := -1
+	if by_index:
+		var held: Dictionary = weapon_rig(actor)
+		weapon_arm = int(held.get("arm", 0)) if not held.is_empty() else 0
 	for i in actor.arms.size():
 		var side: float = sides[i]
 		# ar: x raises forward, y turns inward (across the body), z spreads outward.
@@ -210,7 +215,11 @@ static func _arms(actor, pose: Dictionary, clock: float) -> void:
 		offset.x += _osc(pose, "ao", clock, 0.0 if lead else PI)
 		if lead: offset.y += _osc(pose, "aw", clock)
 		_add_rot(actor.arms[i], offset)
-		if i < actor.forearms.size() and fore != 0.0: actor.forearms[i].rotation.x += fore
+		if i >= actor.forearms.size(): continue
+		# On a weapon move fa bends the weapon arm's elbow and fb the other one.
+		var bend := fore
+		if by_index and i != weapon_arm: bend = float(pose.get("fb", 0.0))
+		if bend != 0.0: actor.forearms[i].rotation.x += bend
 
 static func _legs(actor, rig: Dictionary, pose: Dictionary, clock: float) -> void:
 	var feet: Array = actor.feet
@@ -230,3 +239,183 @@ static func _legs(actor, rig: Dictionary, pose: Dictionary, clock: float) -> voi
 		if i < knees.size():
 			var knee := bend + (float(pose.get("k0", 0.0)) if i == 0 else 0.0)
 			if knee != 0.0: knees[i].rotation.x += knee
+
+# ---- Holding weapons ----
+# A weapon's meshes are re-hung on a grip pivot at the palm, so the wrist (wr) can turn the
+# blade without moving the arm, and the lead hand can slide along a haft (gs, metres toward
+# the head) the way a sledgehammer swing does. Two-handed weapons keep the off hand on the
+# grip with a two-bone reach every frame (oh 1 lets go). Lanterns hang from their bail and
+# swing with the hand's motion.
+
+static func weapon_rig(actor) -> Dictionary:
+	var model: Node3D = actor.model
+	if model == null: return {}
+	if model.has_meta("choreo_weapon"): return model.get_meta("choreo_weapon")
+	var items: Array = []
+	for spec in WEAPONS.get(actor.species_id, []):
+		var built := _build_weapon(actor, spec)
+		if not built.is_empty(): items.append(built)
+	var rig: Dictionary = items[0] if not items.is_empty() and not items[0].lantern else {}
+	if not rig.is_empty(): rig = rig.duplicate(); rig["extra"] = items.slice(1)
+	elif not items.is_empty(): rig = {"extra": items}
+	model.set_meta("choreo_weapon", rig)
+	return rig
+
+static func _points(node: Node3D, space: Transform3D) -> Array:
+	var out: Array = []
+	for mi in ([node] + node.find_children("*", "MeshInstance3D", true, false)):
+		if not (mi is MeshInstance3D) or mi.mesh == null: continue
+		var to_space: Transform3D = space * mi.global_transform
+		for s in mi.mesh.get_surface_count():
+			for v in mi.mesh.surface_get_arrays(s)[Mesh.ARRAY_VERTEX]: out.append(to_space * v)
+	return out
+
+static func _build_weapon(actor, spec: Dictionary) -> Dictionary:
+	var main: Node3D = actor.model.find_child(spec.node, true, false)
+	if main == null: return {}
+	var fore: Node3D = main.get_parent()
+	var arm: int = actor.forearms.find(fore)
+	if arm < 0: return {}
+	var space: Transform3D = fore.global_transform.affine_inverse()
+	# The weapon's ends are its two farthest-apart points.
+	var pts := _points(main, space)
+	if pts.size() < 2: return {}
+	var centre := Vector3.ZERO
+	for p in pts: centre += p
+	centre /= float(pts.size())
+	var a: Vector3 = centre
+	for p in pts: if p.distance_to(centre) > a.distance_to(centre): a = p
+	var b: Vector3 = a
+	for p in pts: if p.distance_to(a) > b.distance_to(a): b = p
+	# The palm: the far end of the hand mesh, from the elbow.
+	var hand := Vector3.ZERO
+	var hand_mesh: Node3D = fore.get_node_or_null(str(spec.get("hand", "")))
+	if hand_mesh != null:
+		for p in _points(hand_mesh, space): if p.length() > hand.length(): hand = p
+	var tip := a if a.distance_to(hand) > b.distance_to(hand) else b
+	if spec.has("head"):
+		var head: Node3D = fore.get_node_or_null(str(spec.head))
+		if head != null:
+			var hp := _points(head, space)
+			var hc := Vector3.ZERO
+			for p in hp: hc += p
+			hc /= maxf(1.0, float(hp.size()))
+			tip = a if a.distance_to(hc) < b.distance_to(hc) else b
+	var butt := b if tip == a else a
+	var length := butt.distance_to(tip)
+	var axis := (tip - butt) / maxf(0.001, length)
+	var grip := butt + axis * clampf((hand - butt).dot(axis), 0.0, length)
+	var lantern := bool(spec.get("lantern", false))
+	if lantern: grip = butt; axis = (tip - butt).normalized()
+	var pivot := Node3D.new(); pivot.name = "WeaponGrip"
+	fore.add_child(pivot); pivot.position = grip
+	var slider := Node3D.new(); slider.name = "WeaponSlide"
+	pivot.add_child(slider)
+	for name in [spec.node] + spec.get("parts", []):
+		var part: Node3D = fore.get_node_or_null(str(name))
+		if part == null: continue
+		var keep: Transform3D = part.transform
+		fore.remove_child(part); slider.add_child(part)
+		part.transform = Transform3D(Basis(), -grip) * keep
+	var rig := {"pivot": pivot, "slider": slider, "arm": arm, "forearm": fore, "axis": axis,
+		"length": length, "to_butt": (butt - grip).dot(axis), "hands": int(spec.get("hands", 1)),
+		"off_at": float(spec.get("off_at", 0.03)), "lantern": lantern}
+	if rig.hands == 2:
+		var other := -1
+		for i in actor.forearms.size(): if i != arm: other = i; break
+		if other < 0: rig.hands = 1
+		else:
+			var off_fore: Node3D = actor.forearms[other]
+			var off_hand := Vector3.ZERO
+			var off_mesh: Node3D = off_fore.get_node_or_null(str(spec.get("hand", "")))
+			if off_mesh != null:
+				var off_space: Transform3D = off_fore.global_transform.affine_inverse()
+				for p in _points(off_mesh, off_space): if p.length() > off_hand.length(): off_hand = p
+			rig["off"] = other; rig["off_hand"] = off_hand
+	return rig
+
+static func _weapons(actor, pose: Dictionary, dt: float) -> void:
+	var rig := weapon_rig(actor)
+	if rig.is_empty(): return
+	if rig.has("pivot"):
+		var pivot: Node3D = rig.pivot
+		var slider: Node3D = rig.slider
+		pivot.rotation = pose.get("wr", Vector3.ZERO)
+		slider.position = -rig.axis * float(pose.get("gs", 0.0))
+		if rig.hands == 2:
+			# The off hand closes on the grip just below the lead hand (at the pommel, or at
+			# the butt of a haft).
+			var along: float = rig.to_butt + rig.length * rig.off_at + float(pose.get("gs", 0.0))
+			var target: Vector3 = slider.global_transform * (rig.axis * along)
+			_reach(actor, rig.off, rig.off_hand, target, 1.0 - clampf(float(pose.get("oh", 0.0)), 0.0, 1.0))
+	for item in rig.get("extra", []):
+		if item.lantern: _hang(actor, item, dt)
+
+## Two-bone reach: bend the elbow to the right span, swing the arm onto the target, then turn
+## the elbow down and out about the shoulder-target line.
+static func _reach(actor, index: int, hand_local: Vector3, target: Vector3, weight: float) -> void:
+	if weight <= 0.0 or index < 0 or index >= actor.arms.size(): return
+	var arm: Node3D = actor.arms[index]
+	var fore: Node3D = actor.forearms[index]
+	var start_basis: Basis = arm.transform.basis
+	var start_bend: float = fore.rotation.x
+	var scale: float = maxf(0.001, arm.global_basis.get_scale().x)
+	var want: float = arm.global_position.distance_to(target) / scale
+	var span := func(x: float) -> float:
+		return (fore.position + Basis.from_euler(Vector3(x, fore.rotation.y, fore.rotation.z)) * (hand_local * fore.scale)).length()
+	var straight := start_bend
+	var best := -1.0
+	for k in 25:
+		var x := start_bend - 2.6 + 3.2 * float(k) / 24.0
+		var s: float = span.call(x)
+		if s > best: best = s; straight = x
+	var lo := straight - 2.7
+	var hi := straight
+	if want >= best: lo = straight
+	else:
+		for k in 16:
+			var mid := (lo + hi) * 0.5
+			if span.call(mid) > want: hi = mid
+			else: lo = mid
+	fore.rotation.x = (lo + hi) * 0.5
+	var shoulder: Vector3 = arm.global_position
+	var hand: Vector3 = fore.global_transform * hand_local
+	var from := (hand - shoulder).normalized()
+	var to := (target - shoulder).normalized()
+	if from.cross(to).length() > 0.0001:
+		arm.global_basis = Basis(Quaternion(from, to)) * arm.global_basis
+	# Elbow down and out, as a two-handed grip carries it.
+	var model: Node3D = actor.model
+	var side := 1.0 if (model.global_transform.affine_inverse() * shoulder).x > 0.0 else -1.0
+	var pole: Vector3 = model.global_basis * Vector3(side * 0.6, -1.0, 0.25)
+	var elbow: Vector3 = fore.global_position - shoulder
+	var e_flat := elbow - to * elbow.dot(to)
+	var p_flat := pole - to * pole.dot(to)
+	if e_flat.length() > 0.001 and p_flat.length() > 0.001:
+		var turn := e_flat.signed_angle_to(p_flat, to)
+		arm.global_basis = Basis(to, turn) * arm.global_basis
+	if weight < 1.0:
+		arm.transform.basis = start_basis.slerp(arm.transform.basis.orthonormalized(), weight)
+		fore.rotation.x = lerpf(start_bend, fore.rotation.x, weight)
+
+## A lantern hangs plumb from its bail and swings like a pendulum when the hand moves.
+static func _hang(actor, item: Dictionary, dt: float) -> void:
+	var pivot: Node3D = item.pivot
+	pivot.rotation = Vector3.ZERO
+	var here: Vector3 = pivot.global_position
+	var state: Dictionary = item.get("swing", {})
+	if state.is_empty() or dt <= 0.0:
+		state = {"at": here, "vel": Vector3.ZERO, "dir": Vector3.DOWN, "spin": Vector3.ZERO}
+	else:
+		var vel: Vector3 = (here - state.at) / dt
+		var acc: Vector3 = ((vel - state.vel) / dt).limit_length(30.0)
+		var want := (Vector3(0, -9.8, 0) - acc).normalized()
+		var spin: Vector3 = state.spin + (want - state.dir) * 70.0 * dt
+		spin *= exp(-5.0 * dt)
+		state.dir = (state.dir + spin * dt).normalized()
+		state.spin = spin; state.vel = vel; state.at = here
+	item["swing"] = state
+	var axis: Vector3 = (pivot.global_basis * item.axis).normalized()
+	var dir: Vector3 = state.dir
+	if axis.cross(dir).length() > 0.0001:
+		pivot.global_basis = Basis(Quaternion(axis, dir)) * pivot.global_basis

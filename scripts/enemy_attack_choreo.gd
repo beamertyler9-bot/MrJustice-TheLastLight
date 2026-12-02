@@ -372,34 +372,39 @@ const STYLES = {
 		[1.6, "s", {"p": Vector3(0.0, 0.0, 0.05)}],
 	],
 	"diagonal_cut": [
-		[0.6, "s", {"p": Vector3(0.0, -0.02, -0.08), "r": Vector3(0.05, 0.35, 0.0), "a0": Vector3(2.535, -0.435, 0.19), "a1": Vector3(0.6, 0.0, 0.3), "fa": -0.4, "hl": 0.25, "fl": -0.1, "kn": -0.2, "hd": Vector3(0.05, -0.25, 0.0)}],
-		[0.88, "s", {"p": Vector3(0.0, -0.02, -0.1), "r": Vector3(0.06, 0.45, 0.0), "a0": Vector3(3.035, -0.43, 0.1), "a1": Vector3(0.6, 0.0, 0.3), "fa": -0.885, "hl": 0.25, "fl": -0.1, "kn": -0.2, "hd": Vector3(0.05, -0.25, 0.0), "sh": 0.25}],
-		[0.95, "i", {"p": Vector3(0.0, -0.03, 0.12), "r": Vector3(0.0, 0.15, 0.0), "a0": Vector3(0.91, 0.01, 0.3), "a1": Vector3(0.5, 0.0, 0.25), "fa": -0.125, "fl": 0.2, "hl": -0.05, "kn": -0.25, "hd": Vector3(0.0, -0.05, 0.0)}],
-		[1.0, "o", {"p": Vector3(0.0, -0.06, 0.35), "r": Vector3(-0.18, -0.2, 0.0), "a0": Vector3(0.55, 0.565, -0.19), "a1": Vector3(0.3, 0.0, 0.2), "fl": 0.55, "hl": -0.35, "kn": -0.35, "hd": Vector3(-0.1, 0.15, 0.0), "fa": -0.825}],
-		[1.12, "b", {"p": Vector3(0.0, -0.05, 0.33), "r": Vector3(-0.15, -0.35, 0.0), "a0": Vector3(0.695, 0.78, -0.52), "fl": 0.5, "hl": -0.3, "kn": -0.3, "fa": -1.625}],
-		[1.6, "s", {"p": Vector3(0.0, 0.0, 0.15), "r": Vector3(0.0, -0.1, 0.0), "a0": Vector3(0.16, -0.25, -0.235), "fa": -0.965}],
+		[0.6, "s", {"p": Vector3(0.0, -0.02, -0.08), "r": Vector3(0.06, 0.4, 0.0), "hl": 0.25, "fl": -0.1, "kn": -0.2, "hd": Vector3(0.05, -0.25, 0.0), "a0": Vector3(-1.72, 0.515, -1.25), "fa": -1.96, "wr": Vector3(-0.81, -0.455, -0.045), "a1": Vector3(2.06, -0.77, 0.59), "fb": -1.635}],
+		[0.88, "s", {"p": Vector3(0.0, -0.02, -0.1), "r": Vector3(0.08, 0.5, 0.0), "hl": 0.25, "fl": -0.1, "kn": -0.2, "hd": Vector3(0.05, -0.25, 0.0), "sh": 0.25, "a0": Vector3(-1.765, 0.66, -1.1), "fa": -1.74, "wr": Vector3(-0.5, -0.295, 0.205), "a1": Vector3(1.985, -0.83, 0.515), "fb": -1.485}],
+		[0.95, "i", {"p": Vector3(0.0, -0.03, 0.12), "r": Vector3(0.0, 0.2, 0.0), "fl": 0.2, "hl": -0.05, "kn": -0.25, "hd": Vector3(0.0, -0.05, 0.0), "a0": Vector3(-2.665, -0.05, -0.35), "fa": -1.75, "wr": Vector3(-1.09, -0.38, -0.18), "a1": Vector3(2.07, -0.735, 0.325), "fb": -1.76}],
+		[1.0, "l", {"p": Vector3(0.0, -0.06, 0.35), "r": Vector3(-0.18, -0.2, 0.0), "fl": 0.55, "hl": -0.35, "kn": -0.35, "hd": Vector3(-0.1, 0.15, 0.0), "a0": Vector3(-2.905, 1.395, 1.79), "fa": -0.92, "wr": Vector3(-1.56, -0.04, -0.21), "a1": Vector3(2.1, -0.16, 0.415), "fb": -1.93}],
+		[1.12, "o", {"p": Vector3(0.0, -0.07, 0.36), "r": Vector3(-0.2, -0.45, 0.0), "fl": 0.5, "hl": -0.3, "kn": -0.35, "hd": Vector3(-0.1, 0.15, 0.0), "a0": Vector3(-3.4, 2.035, 1.74), "fa": -1.18, "wr": Vector3(-1.545, -0.4, 0.15), "a1": Vector3(2.055, -0.06, -0.105), "fb": -1.93}],
+		[1.3, "s", {"p": Vector3(0.0, -0.05, 0.33), "r": Vector3(-0.15, -0.4, 0.0), "fl": 0.45, "hl": -0.25, "kn": -0.3, "a0": Vector3(-3.325, 2.005, 1.86), "fa": -1.165, "wr": Vector3(-1.515, 0.34, -0.985), "a1": Vector3(1.97, -0.045, 0.09), "fb": -1.83}],
+		[1.65, "s", {"p": Vector3(0.0, 0.0, 0.15), "r": Vector3(0.0, -0.1, 0.0), "a0": Vector3(-3.4, 1.22, 2.655), "fa": -1.11, "wr": Vector3(-1.5, 0.555, 1.24), "a1": Vector3(2.11, -0.25, 0.59), "fb": -1.65}],
 	],
 	"rising_slash": [
-		[0.6, "s", {"p": Vector3(0.0, -0.08, -0.1), "r": Vector3(-0.12, 0.3, 0.0), "a0": Vector3(1.0, 0.945, 1.885), "a1": Vector3(0.4, 0.0, 0.2), "kn": -0.6, "fl": 0.2, "hl": 0.3, "hd": Vector3(-0.1, -0.2, 0.0), "fa": 0.6}],
-		[0.88, "s", {"p": Vector3(0.0, -0.1, -0.12), "r": Vector3(-0.14, 0.4, 0.0), "a0": Vector3(0.83, 0.77, 2.13), "a1": Vector3(0.4, 0.0, 0.2), "kn": -0.7, "fl": 0.2, "hl": 0.3, "hd": Vector3(-0.1, -0.2, 0.0), "sh": 0.3, "fa": 0.6}],
-		[0.95, "i", {"p": Vector3(0.0, -0.06, 0.12), "r": Vector3(-0.05, 0.15, 0.0), "a0": Vector3(1.23, 2.13, -0.7), "a1": Vector3(0.3, 0.0, 0.2), "kn": -0.45, "fl": 0.35, "hl": 0.05, "hd": Vector3(0.0, -0.05, 0.0), "fa": 0.6}],
-		[1.0, "o", {"p": Vector3(0.0, 0.0, 0.35), "r": Vector3(0.08, -0.2, 0.0), "a0": Vector3(2.91, 0.045, 0.775), "a1": Vector3(0.2, 0.0, 0.3), "kn": -0.2, "fl": 0.55, "hl": -0.4, "hd": Vector3(0.15, 0.15, 0.0), "fa": 0.6}],
-		[1.15, "b", {"p": Vector3(0.0, 0.06, 0.33), "r": Vector3(0.18, -0.35, 0.0), "a0": Vector3(3.3, 0.37, 2.47), "fl": 0.5, "hl": -0.35, "hd": Vector3(0.25, 0.2, 0.0), "fa": 0.415}],
-		[1.6, "s", {"p": Vector3(0.0, 0.0, 0.15), "a0": Vector3(0.42, -0.305, 0.045), "fa": -0.5}],
+		[0.6, "s", {"p": Vector3(0.0, -0.08, -0.08), "r": Vector3(-0.1, 0.45, 0.0), "kn": -0.55, "fl": 0.15, "hl": 0.3, "hd": Vector3(-0.1, -0.25, 0.0), "a0": Vector3(-0.335, 1.87, -0.015), "fa": 0.3, "wr": Vector3(1.515, -1.41, 0.695)}],
+		[0.88, "s", {"p": Vector3(0.0, -0.1, -0.1), "r": Vector3(-0.12, 0.55, 0.0), "kn": -0.65, "fl": 0.15, "hl": 0.3, "hd": Vector3(-0.1, -0.25, 0.0), "sh": 0.3, "a0": Vector3(-0.185, 2.185, -0.015), "fa": 0.225, "wr": Vector3(1.175, -1.195, 1.41)}],
+		[0.95, "i", {"p": Vector3(0.0, -0.06, 0.12), "r": Vector3(-0.05, 0.25, 0.0), "kn": -0.45, "fl": 0.35, "hl": 0.05, "hd": Vector3(0.0, -0.05, 0.0), "a0": Vector3(-0.91, 2.81, 0.455), "fa": 0.3, "wr": Vector3(1.5, 0.26, 1.5)}],
+		[1.0, "l", {"p": Vector3(0.0, 0.0, 0.35), "r": Vector3(0.05, -0.15, 0.0), "kn": -0.2, "fl": 0.55, "hl": -0.4, "hd": Vector3(0.12, 0.1, 0.0), "a0": Vector3(-1.2, 3.28, 0.44), "fa": -0.235, "wr": Vector3(1.515, -1.285, 1.5)}],
+		[1.15, "o", {"p": Vector3(0.0, 0.05, 0.35), "r": Vector3(0.15, -0.4, 0.0), "fl": 0.5, "hl": -0.35, "hd": Vector3(0.2, 0.2, 0.0), "a0": Vector3(-1.81, 2.995, 1.225), "fa": -2.055, "wr": Vector3(1.53, -1.535, 1.53)}],
+		[1.32, "s", {"p": Vector3(0.0, 0.04, 0.32), "r": Vector3(0.12, -0.4, 0.0), "fl": 0.45, "hl": -0.3, "hd": Vector3(0.15, 0.2, 0.0), "a0": Vector3(-2.005, 2.77, 1.285), "fa": -2.175, "wr": Vector3(1.5, -1.505, 1.515)}],
+		[1.65, "s", {"p": Vector3(0.0, 0.0, 0.15), "a0": Vector3(-3.385, 1.915, 1.64), "fa": -2.5, "wr": Vector3(1.085, -0.595, 1.015)}],
 	],
 	"royal_cleave": [
-		[0.55, "s", {"p": Vector3(0.0, 0.04, -0.12), "r": Vector3(0.2, 0.0, 0.0), "ar": Vector3(2.8, 0.0, 0.05), "fa": -0.36, "hd": Vector3(0.3, 0.0, 0.0), "hl": 0.3, "kn": -0.2, "a0": Vector3(-0.49, 0.25, -0.015)}],
-		[0.88, "s", {"p": Vector3(0.0, 0.06, -0.15), "r": Vector3(0.28, 0.0, 0.0), "ar": Vector3(3.1, 0.0, 0.0), "fa": -0.8, "hd": Vector3(0.3, 0.0, 0.0), "hl": 0.3, "kn": -0.2, "sh": 0.35, "a0": Vector3(-0.41, 0.265, 0.0)}],
-		[1.0, "o", {"p": Vector3(0.0, -0.12, 0.45), "r": Vector3(-0.35, 0.0, 0.0), "ar": Vector3(0.5, 0.0, 0.05), "fl": 0.7, "hl": -0.45, "kn": -0.5, "hd": Vector3(-0.25, 0.0, 0.0), "sq": -0.06, "a0": Vector3(-0.51, 0.835, -1.995), "fa": 0.6}],
-		[1.2, "b", {"p": Vector3(0.0, -0.1, 0.42), "r": Vector3(-0.3, 0.0, 0.0), "ar": Vector3(0.35, 0.0, 0.05), "fl": 0.65, "hl": -0.4, "kn": -0.45, "sh": 0.4, "a0": Vector3(-1.445, -0.01, 0.22), "fa": 0.475}],
-		[1.65, "s", {"p": Vector3(0.0, 0.0, 0.2), "ar": Vector3(0.6, 0.0, 0.0), "a0": Vector3(-1.085, 0.015, -0.18), "fa": -0.005}],
+		[0.55, "s", {"p": Vector3(0.0, 0.04, -0.1), "r": Vector3(0.18, 0.1, 0.0), "hd": Vector3(0.25, 0.0, 0.0), "hl": 0.3, "kn": -0.2, "a0": Vector3(0.865, -2.91, -3.0), "fa": 0.12, "wr": Vector3(-0.59, -0.09, 0.47), "a1": Vector3(-0.53, -0.84, 0.38), "fb": 0.3}],
+		[0.88, "s", {"p": Vector3(0.0, 0.06, -0.14), "r": Vector3(0.25, 0.15, 0.0), "hd": Vector3(0.3, 0.0, 0.0), "hl": 0.3, "kn": -0.2, "sh": 0.35, "a0": Vector3(0.715, -2.72, -3.03), "fa": -0.015, "wr": Vector3(-0.045, 0.38, 0.105), "a1": Vector3(-1.19, 0.22, 0.38), "fb": 0.3}],
+		[0.95, "i", {"p": Vector3(0.0, 0.0, 0.15), "r": Vector3(0.0, 0.05, 0.0), "fl": 0.3, "kn": -0.3, "a0": Vector3(1.14, -3.015, -3.03), "fa": 0.135, "wr": Vector3(-1.09, -0.015, -0.145), "a1": Vector3(-0.705, -0.395, 0.38), "fb": 0.3}],
+		[1.0, "l", {"p": Vector3(0.0, -0.12, 0.45), "r": Vector3(-0.35, -0.05, 0.0), "fl": 0.7, "hl": -0.45, "kn": -0.5, "hd": Vector3(-0.25, 0.0, 0.0), "sq": -0.06, "a0": Vector3(2.285, -2.88, -2.98), "fa": 0.075, "wr": Vector3(-1.44, -1.465, 1.51), "a1": Vector3(-0.795, -0.66, 0.12), "fb": 0.3}],
+		[1.2, "o", {"p": Vector3(0.0, -0.13, 0.46), "r": Vector3(-0.4, -0.1, 0.0), "fl": 0.65, "hl": -0.4, "kn": -0.5, "hd": Vector3(-0.25, 0.0, 0.0), "sh": 0.4, "a0": Vector3(2.465, -2.79, -2.995), "fa": -0.01, "wr": Vector3(-1.32, -1.495, 1.51), "a1": Vector3(-0.685, -0.645, 0.0), "fb": 0.3}],
+		[1.4, "s", {"p": Vector3(0.0, -0.1, 0.42), "r": Vector3(-0.33, -0.1, 0.0), "fl": 0.6, "hl": -0.35, "kn": -0.45, "a0": Vector3(2.6, -2.775, -2.995), "fa": 0.035, "wr": Vector3(-1.53, 0.13, -0.76), "a1": Vector3(-0.59, -0.65, 0.0), "fb": 0.3}],
+		[1.7, "s", {"p": Vector3(0.0, 0.0, 0.2), "a0": Vector3(2.265, -3.385, -3.325), "fa": -1.1, "wr": Vector3(-0.53, -0.03, -0.03), "a1": Vector3(-0.26, -0.355, 0.5), "fb": 0.3}],
 	],
 	"hammer_quake": [
-		[0.65, "s", {"p": Vector3(0.0, 0.05, -0.1), "r": Vector3(0.18, 0.2, 0.0), "ar": Vector3(2.7, 0.1, 0.1), "fa": -0.5, "hl": 0.2, "hd": Vector3(0.2, 0.0, 0.0)}],
-		[0.9, "s", {"p": Vector3(0.0, 0.05, -0.1), "r": Vector3(0.22, 0.25, 0.0), "ar": Vector3(3.0, 0.1, 0.05), "fa": -0.5, "hl": 0.2, "hd": Vector3(0.2, 0.0, 0.0), "sh": 0.3}],
-		[1.0, "o", {"p": Vector3(0.0, -0.15, 0.3), "r": Vector3(-0.45, -0.1, 0.0), "ar": Vector3(0.1, 0.0, 0.05), "kn": -0.6, "fl": 0.4, "hl": -0.3, "hd": Vector3(-0.2, 0.0, 0.0), "sq": -0.08}],
-		[1.3, "l", {"p": Vector3(0.0, -0.14, 0.3), "r": Vector3(-0.42, -0.1, 0.0), "ar": Vector3(0.15, 0.0, 0.05), "kn": -0.55, "fl": 0.4, "hl": -0.3, "hd": Vector3(-0.2, 0.0, 0.0), "sh": 0.4}],
-		[1.65, "s", {"p": Vector3(0.0, -0.02, 0.1), "r": Vector3(-0.05, 0.0, 0.0), "ar": Vector3(0.6, 0.0, 0.0)}],
+		[0.65, "s", {"p": Vector3(0.0, 0.05, -0.1), "r": Vector3(0.18, 0.15, 0.0), "hl": 0.2, "hd": Vector3(0.2, 0.0, 0.0), "a0": Vector3(1.0, -0.06, -1.295), "fa": 0.285, "wr": Vector3(-1.31, 1.16, 1.0), "gs": 0.45}],
+		[0.9, "s", {"p": Vector3(0.0, 0.06, -0.12), "r": Vector3(0.24, 0.2, 0.0), "hl": 0.2, "hd": Vector3(0.2, 0.0, 0.0), "sh": 0.3, "a0": Vector3(1.03, -0.165, -1.565), "fa": 0.09, "wr": Vector3(1.485, -0.765, 1.0), "gs": 0.5}],
+		[0.96, "i", {"p": Vector3(0.0, 0.0, 0.1), "r": Vector3(0.0, 0.05, 0.0), "fl": 0.2, "kn": -0.3, "a0": Vector3(0.78, -0.18, -1.24), "fa": 0.165, "wr": Vector3(-1.5, 1.025, 0.255), "gs": 0.3}],
+		[1.0, "l", {"p": Vector3(0.0, -0.18, 0.3), "r": Vector3(-0.5, -0.05, 0.0), "kn": -0.65, "fl": 0.4, "hl": -0.3, "hd": Vector3(-0.2, 0.0, 0.0), "sq": -0.08, "a0": Vector3(-0.2, -0.24, -0.825), "fa": -0.04, "wr": Vector3(-0.455, 1.455, -1.365)}],
+		[1.3, "l", {"p": Vector3(0.0, -0.17, 0.3), "r": Vector3(-0.47, -0.05, 0.0), "kn": -0.6, "fl": 0.4, "hl": -0.3, "hd": Vector3(-0.2, 0.0, 0.0), "sh": 0.4, "a0": Vector3(-0.125, -0.255, -0.705), "fa": -0.115, "wr": Vector3(-0.125, 1.335, -1.31)}],
+		[1.65, "s", {"p": Vector3(0.0, -0.02, 0.1), "r": Vector3(-0.05, 0.0, 0.0), "a0": Vector3(0.22, -0.89, -0.69), "fa": -1.535, "wr": Vector3(-0.135, 0.145, 0.16)}],
 	],
 	"whisk_flurry": [
 		[0.3, "s", {"ao": [1.0, 12.0], "ar": Vector3(1.2, 0.0, 0.2), "hd": Vector3(0.1, 0.0, 0.0)}],
@@ -673,18 +678,18 @@ const STYLES = {
 		[1.65, "s", {"a0": Vector3(0.3, 0.0, 0.0)}],
 	],
 	"blade_sky": [
-		[0.5, "s", {"a0": Vector3(3.3, 0.07, -3.02), "a1": Vector3(0.6, 0.0, 0.3), "hd": Vector3(0.6, 0.0, 0.0), "r": Vector3(0.15, 0.0, 0.0), "p": Vector3(0.0, 0.03, 0.0), "fa": 0.115}],
-		[0.88, "s", {"a0": Vector3(3.3, 0.085, -3.01), "a1": Vector3(0.6, 0.0, 0.3), "hd": Vector3(0.65, 0.0, 0.0), "r": Vector3(0.18, 0.0, 0.0), "p": Vector3(0.0, 0.03, 0.0), "sh": 0.5, "sq": 0.04, "fa": 0.115}],
-		[1.0, "o", {"a0": Vector3(2.66, -0.68, 1.875), "hd": Vector3(-0.1, 0.0, 0.0), "r": Vector3(-0.15, 0.0, 0.0), "p": Vector3(0.0, -0.03, 0.15), "fl": 0.3, "fa": 0.29}],
-		[1.2, "b", {"a0": Vector3(0.06, 0.265, 0.51), "r": Vector3(-0.1, 0.0, 0.0), "p": Vector3(0.0, -0.02, 0.12), "fl": 0.25, "fa": -1.975}],
-		[1.65, "s", {"a0": Vector3(-0.055, 0.185, 0.075), "fa": -0.5}],
+		[0.5, "s", {"hd": Vector3(0.6, 0.0, 0.0), "r": Vector3(0.15, 0.0, 0.0), "p": Vector3(0.0, 0.03, 0.0), "a0": Vector3(-0.205, -1.9, -2.84), "fa": -1.86, "wr": Vector3(-1.5, 1.5, -1.41)}],
+		[0.88, "s", {"hd": Vector3(0.65, 0.0, 0.0), "r": Vector3(0.18, 0.0, 0.0), "p": Vector3(0.0, 0.03, 0.0), "sh": 0.5, "sq": 0.04, "a0": Vector3(-0.175, -1.855, -2.84), "fa": -1.785, "wr": Vector3(-1.515, 1.5, -1.395)}],
+		[1.0, "o", {"hd": Vector3(-0.1, 0.0, 0.0), "r": Vector3(-0.15, 0.0, 0.0), "p": Vector3(0.0, -0.03, 0.15), "fl": 0.3, "a0": Vector3(1.125, -2.235, -2.37), "fa": -2.05, "wr": Vector3(0.995, 1.515, -1.5)}],
+		[1.2, "b", {"r": Vector3(-0.1, 0.0, 0.0), "p": Vector3(0.0, -0.02, 0.12), "fl": 0.25, "a0": Vector3(1.185, -2.22, -2.37), "fa": -2.09, "wr": Vector3(1.01, 1.515, -1.5)}],
+		[1.65, "s", {"a0": Vector3(1.79, -2.1, -2.37), "fa": -1.78, "wr": Vector3(-1.18, -0.135, -0.5)}],
 	],
 	"thorn_sky": [
-		[0.5, "s", {"a0": Vector3(2.37, -0.145, 0.1), "a1": Vector3(0.6, 0.0, 0.3), "hd": Vector3(0.6, 0.0, 0.0), "r": Vector3(0.15, 0.0, 0.0), "p": Vector3(0.0, 0.03, 0.0), "fa": -1.235}],
-		[0.88, "s", {"a0": Vector3(2.445, -0.265, 0.05), "a1": Vector3(0.6, 0.0, 0.3), "hd": Vector3(0.65, 0.0, 0.0), "r": Vector3(0.18, 0.0, 0.0), "p": Vector3(0.0, 0.03, 0.0), "sh": 0.5, "sq": 0.04, "fa": -1.355}],
-		[1.0, "o", {"a0": Vector3(0.03, 0.085, 0.73), "hd": Vector3(-0.1, 0.0, 0.0), "r": Vector3(-0.15, 0.0, 0.0), "p": Vector3(0.0, -0.03, 0.15), "fl": 0.3, "fa": -0.125}],
-		[1.2, "b", {"a0": Vector3(-0.185, -0.005, -0.26), "r": Vector3(-0.1, 0.0, 0.0), "p": Vector3(0.0, -0.02, 0.12), "fl": 0.25, "fa": -0.06}],
-		[1.65, "s", {"a0": Vector3(-0.23, 0.105, 0.66), "fa": -0.18}],
+		[0.5, "s", {"hd": Vector3(0.6, 0.0, 0.0), "r": Vector3(0.15, 0.0, 0.0), "p": Vector3(0.0, 0.03, 0.0), "a0": Vector3(2.37, -0.88, -0.19), "fa": -0.1, "wr": Vector3(-1.205, 0.085, -0.41), "a1": Vector3(-0.275, -0.265, 0.56), "fb": 0.3}],
+		[0.88, "s", {"hd": Vector3(0.65, 0.0, 0.0), "r": Vector3(0.18, 0.0, 0.0), "p": Vector3(0.0, 0.03, 0.0), "sh": 0.5, "sq": 0.04, "a0": Vector3(2.5, -1.19, -0.22), "fa": -0.17, "wr": Vector3(-1.205, -0.09, -0.16), "a1": Vector3(-0.23, -0.355, 0.5), "fb": 0.3}],
+		[1.0, "o", {"hd": Vector3(-0.1, 0.0, 0.0), "r": Vector3(-0.15, 0.0, 0.0), "p": Vector3(0.0, -0.03, 0.15), "fl": 0.3, "a0": Vector3(0.68, -0.06, -0.135), "fa": 0.105, "wr": Vector3(-1.53, -1.425, -1.5), "a1": Vector3(-0.375, -0.3, 0.38), "fb": 0.3}],
+		[1.2, "b", {"r": Vector3(-0.1, 0.0, 0.0), "p": Vector3(0.0, -0.02, 0.12), "fl": 0.25, "a0": Vector3(0.515, -0.285, -0.42), "fa": 0.105, "wr": Vector3(-1.515, -0.885, -1.485), "a1": Vector3(-0.42, -0.33, 0.38), "fb": 0.3}],
+		[1.65, "s", {"a0": Vector3(0.535, -0.455, -0.41), "fa": -0.435, "wr": Vector3(-1.06, 0.1, -0.25), "a1": Vector3(-0.23, -0.535, 0.32), "fb": 0.3}],
 	],
 	"cast_float": [
 		[0.5, "s", {"p": Vector3(0.0, 0.2, -0.05), "sp": 0.5, "sq": 0.06, "ar": Vector3(1.6, 0.0, 1.0)}],
@@ -709,51 +714,65 @@ const STYLES = {
 		[1.6, "s", {}],
 	],
 	"shield_bash": [
-		[0.6, "s", {"p": Vector3(0.0, -0.05, -0.12), "r": Vector3(0.05, -0.5, 0.0), "a1": Vector3(1.0, 0.4, 0.2), "a0": Vector3(0.4, 0.0, 0.3), "kn": -0.4, "hl": 0.3, "hd": Vector3(0.0, 0.4, 0.0)}],
-		[0.88, "s", {"p": Vector3(0.0, -0.05, -0.12), "r": Vector3(0.05, -0.6, 0.0), "a1": Vector3(1.0, 0.5, 0.2), "a0": Vector3(0.4, 0.0, 0.3), "kn": -0.5, "hl": 0.3, "hd": Vector3(0.0, 0.4, 0.0), "sh": 0.35}],
-		[1.0, "o", {"p": Vector3(0.0, -0.03, 0.55), "r": Vector3(-0.15, -0.2, 0.0), "a1": Vector3(1.5, -0.2, 0.0), "a0": Vector3(0.4, 0.0, 0.3), "fl": 0.5, "hl": -0.4, "kn": -0.2}],
-		[1.08, "o", {"p": Vector3(0.0, -0.05, 0.5), "r": Vector3(-0.12, -0.15, 0.0), "a1": Vector3(1.5, -0.2, 0.0), "sq": -0.08}],
-		[1.3, "b", {"p": Vector3(0.0, 0.0, 0.35), "a1": Vector3(1.2, 0.0, 0.0)}],
-		[1.65, "s", {"p": Vector3(0.0, 0.0, 0.1)}],
+		[0.6, "s", {"p": Vector3(0.0, -0.05, -0.12), "r": Vector3(0.05, -0.5, 0.0), "kn": -0.4, "hl": 0.3, "hd": Vector3(0.0, 0.4, 0.0), "a0": Vector3(-0.38, 0.87, 1.15), "fa": -2.37, "wr": Vector3(-0.38, -1.235, -0.985), "a1": Vector3(2.425, -0.71, 0.65), "fb": -2.33}],
+		[0.88, "s", {"p": Vector3(0.0, -0.05, -0.12), "r": Vector3(0.05, -0.6, 0.0), "kn": -0.5, "hl": 0.3, "hd": Vector3(0.0, 0.4, 0.0), "sh": 0.35, "a0": Vector3(-0.515, 0.765, 1.15), "fa": -2.22, "wr": Vector3(-0.555, -1.235, -1.015), "a1": Vector3(2.44, -0.8, 0.635), "fb": -2.42}],
+		[1.0, "o", {"p": Vector3(0.0, -0.03, 0.55), "r": Vector3(-0.15, -0.2, 0.0), "fl": 0.5, "hl": -0.4, "kn": -0.2, "a0": Vector3(-0.355, 0.765, 1.49), "fa": -2.5, "wr": Vector3(-0.22, -0.985, -0.87), "a1": Vector3(1.65, -0.25, 0.0), "fb": -0.085}],
+		[1.08, "o", {"p": Vector3(0.0, -0.05, 0.5), "r": Vector3(-0.12, -0.15, 0.0), "sq": -0.08, "a0": Vector3(-0.46, 0.78, 1.55), "fa": -2.5, "wr": Vector3(-0.235, -0.825, -0.855), "a1": Vector3(1.845, -0.31, 0.0), "fb": -0.445}],
+		[1.3, "b", {"p": Vector3(0.0, 0.0, 0.35), "a0": Vector3(-3.08, -0.115, 1.05), "fa": -2.38, "wr": Vector3(-1.265, 0.135, 0.465), "a1": Vector3(2.13, -0.35, 0.385), "fb": -1.43}],
+		[1.65, "s", {"p": Vector3(0.0, 0.0, 0.1), "a0": Vector3(1.59, 0.1, 0.0), "fa": -1.83, "wr": Vector3(0.115, -0.145, -0.035), "a1": Vector3(2.09, -0.365, 0.55), "fb": -1.625}],
 	],
 	"greatsword_thrust": [
-		[0.6, "s", {"p": Vector3(0.0, -0.05, -0.15), "r": Vector3(0.05, 0.4, 0.0), "a0": Vector3(-1.3, -0.155, -0.48), "fa": 0.6, "hl": 0.35, "kn": -0.4, "hd": Vector3(0.0, -0.3, 0.0)}],
-		[0.88, "s", {"p": Vector3(0.0, -0.06, -0.18), "r": Vector3(0.06, 0.45, 0.0), "a0": Vector3(-1.56, -0.22, -0.38), "fa": 0.6, "hl": 0.35, "kn": -0.45, "hd": Vector3(0.0, -0.3, 0.0), "sh": 0.3}],
-		[1.0, "o", {"p": Vector3(0.0, -0.04, 0.55), "r": Vector3(-0.12, -0.2, 0.0), "a0": Vector3(0.915, 0.275, -0.25), "fa": -1.315, "fl": 0.6, "hl": -0.45, "kn": -0.3}],
-		[1.1, "b", {"p": Vector3(0.0, -0.03, 0.52), "r": Vector3(-0.1, -0.2, 0.0), "a0": Vector3(0.945, 0.26, -0.25), "fl": 0.55, "hl": -0.4, "fa": -1.385}],
-		[1.6, "s", {"p": Vector3(0.0, 0.0, 0.15), "a0": Vector3(0.135, -0.72, -0.485), "fa": -1.075}],
+		[0.6, "s", {"p": Vector3(0.0, -0.05, -0.15), "r": Vector3(0.05, 0.45, 0.0), "hl": 0.35, "kn": -0.4, "hd": Vector3(0.0, -0.3, 0.0), "a0": Vector3(1.0, -0.91, 0.06), "fa": -2.5, "wr": Vector3(-0.045, 0.25, 0.5), "a1": Vector3(2.095, -0.92, 0.32), "fb": -1.555}],
+		[0.88, "s", {"p": Vector3(0.0, -0.06, -0.18), "r": Vector3(0.06, 0.5, 0.0), "hl": 0.35, "kn": -0.45, "hd": Vector3(0.0, -0.3, 0.0), "sh": 0.3, "a0": Vector3(0.575, -0.705, 0.12), "fa": -2.485, "wr": Vector3(0.395, 0.12, 0.5), "a1": Vector3(2.14, -0.83, 0.455), "fb": -1.48}],
+		[0.95, "i", {"p": Vector3(0.0, -0.06, -0.08), "r": Vector3(0.02, 0.2, 0.0), "hl": 0.3, "kn": -0.45, "hd": Vector3(0.0, -0.15, 0.0), "a0": Vector3(2.28, 0.21, -0.675), "fa": -2.325, "wr": Vector3(-1.395, -0.765, 0.485), "a1": Vector3(2.18, -0.69, 0.36), "fb": -1.875}],
+		[1.0, "o", {"p": Vector3(0.0, -0.06, 0.6), "r": Vector3(-0.15, -0.15, 0.0), "fl": 0.65, "hl": -0.45, "kn": -0.35, "a0": Vector3(1.805, -0.64, -1.1), "fa": -0.68, "wr": Vector3(-1.615, -0.36, 0.065), "a1": Vector3(2.025, -0.135, 0.795), "fb": -2.14}],
+		[1.12, "s", {"p": Vector3(0.0, -0.06, 0.58), "r": Vector3(-0.14, -0.15, 0.0), "fl": 0.6, "hl": -0.42, "kn": -0.35, "a0": Vector3(1.73, -0.7, -1.145), "fa": -0.635, "wr": Vector3(-1.615, -0.33, 0.02), "a1": Vector3(2.01, -0.135, 0.795), "fb": -2.14}],
+		[1.6, "s", {"p": Vector3(0.0, 0.0, 0.15), "a0": Vector3(0.725, -1.31, -0.9), "fa": -0.665, "wr": Vector3(-1.13, 0.175, 0.65), "a1": Vector3(2.13, -0.75, -0.045), "fb": -1.635}],
 	],
 	"overhead_cut": [
-		[0.6, "s", {"p": Vector3(0.0, 0.02, -0.1), "r": Vector3(0.15, 0.1, 0.0), "a0": Vector3(1.605, 0.125, 0.385), "fa": -1.42, "hl": 0.25, "hd": Vector3(0.2, 0.0, 0.0)}],
-		[0.88, "s", {"p": Vector3(0.0, 0.03, -0.12), "r": Vector3(0.2, 0.12, 0.0), "a0": Vector3(1.795, -0.28, 0.13), "fa": -1.62, "hl": 0.25, "hd": Vector3(0.2, 0.0, 0.0), "sh": 0.3}],
-		[0.95, "i", {"p": Vector3(0.0, -0.02, 0.15), "r": Vector3(0.0, 0.05, 0.0), "a0": Vector3(0.785, -0.075, 0.275), "fa": -1.5, "fl": 0.25, "hl": 0.0, "hd": Vector3(0.05, 0.0, 0.0)}],
-		[1.0, "o", {"p": Vector3(0.0, -0.08, 0.4), "r": Vector3(-0.3, 0.0, 0.0), "a0": Vector3(3.3, -1.095, 1.08), "fa": -0.215, "fl": 0.55, "hl": -0.4, "kn": -0.4, "hd": Vector3(-0.2, 0.0, 0.0)}],
-		[1.12, "b", {"p": Vector3(0.0, -0.07, 0.38), "r": Vector3(-0.28, 0.0, 0.0), "a0": Vector3(2.38, 0.33, -0.12), "fl": 0.5, "hl": -0.35, "kn": -0.35, "fa": 0.6}],
-		[1.6, "s", {"p": Vector3(0.0, 0.0, 0.15), "a0": Vector3(0.015, 0.215, 0.12), "fa": -0.48}],
+		[0.55, "s", {"p": Vector3(0.0, 0.02, -0.06), "r": Vector3(0.12, 0.25, 0.0), "hd": Vector3(0.1, -0.15, 0.0), "hl": 0.25, "kn": -0.15, "a0": Vector3(2.65, -0.12, -0.275), "fa": -0.33, "wr": Vector3(-1.545, 0.44, -0.485)}],
+		[0.88, "s", {"p": Vector3(0.0, 0.02, -0.1), "r": Vector3(0.18, 0.35, 0.0), "hd": Vector3(0.15, -0.2, 0.0), "hl": 0.3, "kn": -0.2, "sh": 0.3, "a0": Vector3(2.77, -0.305, -0.32), "fa": -0.27, "wr": Vector3(-1.515, 0.38, -0.365)}],
+		[0.95, "i", {"p": Vector3(0.0, -0.02, 0.12), "r": Vector3(0.02, 0.1, 0.0), "fl": 0.25, "kn": -0.25, "hd": Vector3(0.0, -0.05, 0.0), "a0": Vector3(2.345, -0.175, -0.32), "fa": -0.125, "wr": Vector3(1.505, 1.29, -1.5)}],
+		[1.0, "l", {"p": Vector3(0.0, -0.1, 0.4), "r": Vector3(-0.3, -0.1, 0.0), "fl": 0.55, "hl": -0.4, "kn": -0.45, "hd": Vector3(-0.25, 0.05, 0.0), "a0": Vector3(1.525, -0.155, -0.525), "fa": -0.995, "wr": Vector3(1.425, 1.27, -1.515)}],
+		[1.12, "o", {"p": Vector3(0.0, -0.12, 0.42), "r": Vector3(-0.38, -0.25, 0.0), "fl": 0.55, "hl": -0.4, "kn": -0.5, "hd": Vector3(-0.25, 0.1, 0.0), "a0": Vector3(0.965, 0.095, -0.555), "fa": -0.49, "wr": Vector3(1.44, 1.38, -1.515)}],
+		[1.3, "s", {"p": Vector3(0.0, -0.1, 0.4), "r": Vector3(-0.32, -0.25, 0.0), "fl": 0.5, "hl": -0.35, "kn": -0.45, "hd": Vector3(-0.2, 0.1, 0.0), "a0": Vector3(0.275, -0.34, -0.93), "fa": -0.22, "wr": Vector3(1.5, 1.095, -1.5)}],
+		[1.65, "s", {"p": Vector3(0.0, 0.0, 0.15), "r": Vector3(-0.05, 0.0, 0.0), "a0": Vector3(0.675, -0.56, -0.43), "fa": -0.84, "wr": Vector3(1.12, -1.075, 0.455)}],
 	],
 	"sword_sweep": [
-		[0.6, "s", {"p": Vector3(0.0, -0.04, -0.05), "r": Vector3(0.0, 0.6, 0.05), "a0": Vector3(-0.675, -2.9, 0.81), "fa": 0.425, "hd": Vector3(0.0, -0.4, 0.0), "hl": 0.25, "kn": -0.3}],
-		[0.88, "s", {"p": Vector3(0.0, -0.04, -0.05), "r": Vector3(0.0, 0.7, 0.05), "a0": Vector3(-0.45, -2.935, 0.65), "fa": 0.185, "hd": Vector3(0.0, -0.4, 0.0), "hl": 0.25, "kn": -0.3, "sh": 0.3}],
-		[0.95, "i", {"p": Vector3(0.0, -0.05, 0.12), "r": Vector3(-0.04, 0.2, 0.0), "a0": Vector3(-0.935, -1.39, 0.8), "fa": 0.6, "hd": Vector3(0.0, -0.1, 0.0), "fl": 0.2, "kn": -0.32}],
-		[1.0, "o", {"p": Vector3(0.0, -0.05, 0.3), "r": Vector3(-0.08, -0.45, -0.04), "a0": Vector3(-0.065, 0.7, 0.5), "fa": -0.335, "fl": 0.4, "kn": -0.35, "hd": Vector3(0.0, 0.2, 0.0)}],
-		[1.12, "b", {"p": Vector3(0.0, -0.04, 0.28), "r": Vector3(-0.06, -0.7, -0.05), "a0": Vector3(0.28, 2.085, 0.665), "fl": 0.35, "kn": -0.3, "fa": -0.835}],
-		[1.6, "s", {"r": Vector3(0.0, -0.15, 0.0), "a0": Vector3(-0.12, 0.2, 0.325), "fa": -0.335}],
+		[0.6, "s", {"p": Vector3(0.0, -0.04, -0.05), "r": Vector3(0.0, 0.65, 0.05), "hd": Vector3(0.0, -0.4, 0.0), "hl": 0.25, "kn": -0.3, "a0": Vector3(-2.66, 0.91, -0.76), "fa": 0.3, "wr": Vector3(-1.5, -0.09, 1.105), "a1": Vector3(-0.305, -0.65, 0.74), "fb": 0.3}],
+		[0.88, "s", {"p": Vector3(0.0, -0.04, -0.05), "r": Vector3(0.0, 0.75, 0.06), "hd": Vector3(0.0, -0.4, 0.0), "hl": 0.25, "kn": -0.3, "sh": 0.3, "a0": Vector3(-2.72, 0.735, -0.75), "fa": 0.3, "wr": Vector3(-1.5, 0.225, 0.88), "a1": Vector3(-0.155, -0.945, 0.62), "fb": 0.3}],
+		[0.95, "i", {"p": Vector3(0.0, -0.05, 0.12), "r": Vector3(-0.04, 0.25, 0.0), "hd": Vector3(0.0, -0.1, 0.0), "fl": 0.2, "kn": -0.32, "a0": Vector3(-2.325, 1.87, 0.145), "fa": 0.3, "wr": Vector3(-0.97, 0.62, 0.41), "a1": Vector3(-0.52, -0.42, 0.5), "fb": 0.3}],
+		[1.0, "l", {"p": Vector3(0.0, -0.05, 0.3), "r": Vector3(-0.08, -0.35, -0.04), "fl": 0.4, "kn": -0.35, "hd": Vector3(0.0, 0.15, 0.0), "a0": Vector3(-2.25, 2.87, 0.895), "fa": 0.08, "wr": Vector3(0.09, -0.885, 1.18), "a1": Vector3(-0.99, 0.125, 0.25), "fb": 0.3}],
+		[1.12, "o", {"p": Vector3(0.0, -0.04, 0.3), "r": Vector3(-0.06, -0.75, -0.05), "fl": 0.35, "kn": -0.3, "hd": Vector3(0.0, 0.2, 0.0), "a0": Vector3(-0.03, 0.91, -1.135), "fa": 0.165, "wr": Vector3(-1.395, 0.745, -1.495), "a1": Vector3(-1.135, -0.13, 0.62), "fb": 0.3}],
+		[1.3, "s", {"p": Vector3(0.0, -0.03, 0.28), "r": Vector3(-0.05, -0.7, -0.04), "fl": 0.3, "kn": -0.28, "a0": Vector3(0.075, 0.94, -1.0), "fa": 0.18, "wr": Vector3(-1.53, 0.03, 0.065), "a1": Vector3(-1.06, 0.015, 0.545), "fb": 0.3}],
+		[1.65, "s", {"r": Vector3(0.0, -0.15, 0.0), "a0": Vector3(0.225, 0.22, -0.34), "fa": 0.06, "wr": Vector3(-0.795, 0.5, -0.03), "a1": Vector3(-0.26, -0.205, 0.5), "fb": 0.3}],
 	],
 	"maul_sweep": [
-		[0.6, "s", {"p": Vector3(0.0, -0.04, -0.05), "r": Vector3(0.0, 0.6, 0.05), "a0": Vector3(0.655, -2.435, 1.315), "fa": 0.195, "hd": Vector3(0.0, -0.4, 0.0), "hl": 0.25, "kn": -0.35}],
-		[0.88, "s", {"p": Vector3(0.0, -0.04, -0.05), "r": Vector3(0.0, 0.72, 0.06), "a0": Vector3(0.945, -2.41, 1.35), "fa": -0.435, "hd": Vector3(0.0, -0.4, 0.0), "hl": 0.25, "kn": -0.35, "sh": 0.35}],
-		[0.95, "i", {"p": Vector3(0.0, -0.05, 0.12), "r": Vector3(-0.05, 0.2, 0.0), "a0": Vector3(0.375, -1.165, 0.715), "fa": 0.6, "hd": Vector3(0.0, -0.1, 0.0), "fl": 0.2, "kn": -0.37}],
-		[1.0, "o", {"p": Vector3(0.0, -0.06, 0.3), "r": Vector3(-0.1, -0.5, -0.05), "a0": Vector3(0.73, 0.0, 0.0), "fa": -0.455, "fl": 0.4, "kn": -0.4, "hd": Vector3(0.0, 0.2, 0.0)}],
-		[1.15, "b", {"p": Vector3(0.0, -0.05, 0.28), "r": Vector3(-0.08, -0.75, -0.06), "a0": Vector3(0.66, 0.965, 0.0), "fl": 0.35, "kn": -0.35, "fa": -0.51}],
-		[1.65, "s", {"r": Vector3(0.0, -0.15, 0.0), "a0": Vector3(0.505, 0.045, 0.09), "fa": -0.39}],
+		[0.6, "s", {"p": Vector3(0.0, -0.04, -0.05), "r": Vector3(0.0, 0.6, 0.05), "hd": Vector3(0.0, -0.4, 0.0), "hl": 0.25, "kn": -0.35, "a0": Vector3(-2.775, -0.09, 1.765), "fa": 0.3, "wr": Vector3(-1.545, 1.02, 0.435), "gs": 0.35}],
+		[0.88, "s", {"p": Vector3(0.0, -0.04, -0.05), "r": Vector3(0.0, 0.72, 0.06), "hd": Vector3(0.0, -0.4, 0.0), "hl": 0.25, "kn": -0.35, "sh": 0.35, "a0": Vector3(-2.955, -0.405, 2.1), "fa": 0.3, "wr": Vector3(-1.545, 0.795, 0.645), "gs": 0.4}],
+		[0.95, "i", {"p": Vector3(0.0, -0.05, 0.12), "r": Vector3(-0.05, 0.2, 0.0), "hd": Vector3(0.0, -0.1, 0.0), "fl": 0.2, "kn": -0.37, "a0": Vector3(-0.78, -0.405, 3.4), "fa": 0.3, "wr": Vector3(-1.485, 1.105, 1.145), "gs": 0.15}],
+		[1.0, "l", {"p": Vector3(0.0, -0.06, 0.3), "r": Vector3(-0.1, -0.4, -0.05), "fl": 0.4, "kn": -0.4, "hd": Vector3(0.0, 0.2, 0.0), "a0": Vector3(-0.78, 1.08, 3.21), "fa": 0.095, "wr": Vector3(-1.03, 0.545, 0.5)}],
+		[1.15, "o", {"p": Vector3(0.0, -0.05, 0.28), "r": Vector3(-0.08, -0.75, -0.06), "fl": 0.35, "kn": -0.35, "a0": Vector3(-0.615, 2.33, 2.955), "fa": 0.27, "wr": Vector3(0.235, 1.5, -1.515)}],
+		[1.35, "s", {"p": Vector3(0.0, -0.04, 0.26), "r": Vector3(-0.06, -0.7, -0.05), "fl": 0.3, "kn": -0.3, "a0": Vector3(-0.465, 2.345, 2.67), "fa": 0.285, "wr": Vector3(0.235, 1.5, -1.515)}],
+		[1.65, "s", {"r": Vector3(0.0, -0.15, 0.0), "a0": Vector3(-0.31, 1.41, 2.08), "fa": -0.01, "wr": Vector3(0.21, 0.06, -1.5)}],
 	],
 	"club_smash": [
-		[0.6, "s", {"p": Vector3(0.0, 0.04, -0.08), "r": Vector3(0.18, -0.25, 0.0), "a1": Vector3(1.945, -0.38, 0.155), "fa": 0.6, "hl": 0.25, "hd": Vector3(0.25, 0.0, 0.0)}],
-		[0.88, "s", {"p": Vector3(0.0, 0.05, -0.1), "r": Vector3(0.22, -0.3, 0.0), "a1": Vector3(1.89, -0.46, 0.17), "fa": 0.6, "hl": 0.25, "hd": Vector3(0.25, 0.0, 0.0), "sh": 0.4}],
-		[0.95, "i", {"p": Vector3(0.0, -0.02, 0.12), "r": Vector3(0.0, -0.05, 0.0), "a1": Vector3(3.3, 0.045, -0.285), "fa": -2.08, "fl": 0.25, "hl": 0.0, "kn": -0.25, "hd": Vector3(0.05, 0.0, 0.0)}],
-		[1.0, "o", {"p": Vector3(0.0, -0.12, 0.3), "r": Vector3(-0.32, 0.15, 0.0), "a1": Vector3(0.04, 0.15, -0.09), "fa": 0.6, "fl": 0.5, "hl": -0.35, "kn": -0.5, "hd": Vector3(-0.2, 0.0, 0.0), "sq": -0.08}],
-		[1.18, "b", {"p": Vector3(0.0, -0.1, 0.28), "r": Vector3(-0.28, 0.15, 0.0), "a1": Vector3(-0.12, 0.155, 0.0), "fl": 0.45, "hl": -0.3, "kn": -0.45, "sh": 0.45, "fa": 0.6}],
-		[1.65, "s", {"p": Vector3(0.0, 0.0, 0.1), "a1": Vector3(-0.015, -0.075, 0.0), "fa": 0.0}],
+		[0.6, "s", {"p": Vector3(0.0, 0.04, -0.08), "r": Vector3(0.18, 0.25, 0.0), "hl": 0.25, "hd": Vector3(0.25, 0.0, 0.0), "a1": Vector3(-2.0, 1.34, -2.03), "fa": -2.5, "wr": Vector3(0.71, -0.46, 0.47)}],
+		[0.88, "s", {"p": Vector3(0.0, 0.05, -0.1), "r": Vector3(0.22, 0.3, 0.0), "hl": 0.25, "hd": Vector3(0.25, 0.0, 0.0), "sh": 0.4, "a1": Vector3(-1.88, 1.26, -1.825), "fa": -2.3, "wr": Vector3(1.21, -0.34, 0.31)}],
+		[0.95, "i", {"p": Vector3(0.0, -0.02, 0.12), "r": Vector3(0.0, 0.05, 0.0), "fl": 0.25, "kn": -0.25, "hd": Vector3(0.05, 0.0, 0.0), "a1": Vector3(-2.645, 0.095, -1.145), "fa": -2.335, "wr": Vector3(0.21, -0.605, 0.46)}],
+		[1.0, "l", {"p": Vector3(0.0, -0.12, 0.3), "r": Vector3(-0.32, -0.1, 0.0), "fl": 0.5, "hl": -0.35, "kn": -0.5, "hd": Vector3(-0.2, 0.0, 0.0), "sq": -0.08, "a1": Vector3(-3.295, -0.58, -1.645), "fa": -1.325, "wr": Vector3(-0.545, -0.06, -0.15)}],
+		[1.18, "o", {"p": Vector3(0.0, -0.13, 0.3), "r": Vector3(-0.36, -0.15, 0.0), "fl": 0.45, "hl": -0.3, "kn": -0.5, "sh": 0.45, "a1": Vector3(-3.4, -0.595, -2.175), "fa": -1.25, "wr": Vector3(-0.56, 0.44, 0.0)}],
+		[1.4, "s", {"p": Vector3(0.0, -0.1, 0.28), "r": Vector3(-0.3, -0.12, 0.0), "fl": 0.4, "hl": -0.25, "kn": -0.45, "a1": Vector3(-3.355, -0.58, -2.295), "fa": -1.25, "wr": Vector3(-0.41, 0.545, -0.115)}],
+		[1.65, "s", {"p": Vector3(0.0, 0.0, 0.1), "a1": Vector3(-3.175, -1.235, -2.78), "fa": -0.65, "wr": Vector3(-0.645, -0.425, 0.4)}],
+	],
+	"sceptre_chop": [
+		[0.6, "s", {"p": Vector3(0.0, 0.03, -0.08), "r": Vector3(0.15, 0.2, 0.0), "hl": 0.25, "kn": -0.15, "hd": Vector3(0.2, -0.1, 0.0), "a0": Vector3(-2.105, 0.81, -0.4), "fa": -2.05, "wr": Vector3(-1.37, -0.295, 0.5)}],
+		[0.88, "s", {"p": Vector3(0.0, 0.04, -0.1), "r": Vector3(0.2, 0.25, 0.0), "hl": 0.25, "kn": -0.2, "hd": Vector3(0.25, -0.1, 0.0), "sh": 0.3, "a0": Vector3(-2.21, 0.88, -0.305), "fa": -1.72, "wr": Vector3(-1.46, 0.045, 0.485)}],
+		[0.95, "i", {"p": Vector3(0.0, 0.0, 0.1), "r": Vector3(0.02, 0.05, 0.0), "fl": 0.25, "kn": -0.25, "a0": Vector3(-2.71, 0.45, 0.09), "fa": -1.855, "wr": Vector3(-1.545, -0.03, 0.0)}],
+		[1.0, "l", {"p": Vector3(0.0, -0.08, 0.3), "r": Vector3(-0.25, -0.1, 0.0), "fl": 0.5, "hl": -0.35, "kn": -0.4, "hd": Vector3(-0.2, 0.05, 0.0), "a0": Vector3(-2.905, 1.275, 1.32), "fa": -1.24, "wr": Vector3(-1.525, -1.11, -0.325)}],
+		[1.15, "o", {"p": Vector3(0.0, -0.09, 0.3), "r": Vector3(-0.28, -0.12, 0.0), "fl": 0.45, "hl": -0.3, "kn": -0.4, "sh": 0.3, "a0": Vector3(-2.83, 1.155, 1.845), "fa": -1.39, "wr": Vector3(-1.535, -0.755, -0.16)}],
+		[1.35, "s", {"p": Vector3(0.0, -0.07, 0.28), "r": Vector3(-0.24, -0.1, 0.0), "fl": 0.4, "hl": -0.25, "kn": -0.35, "a0": Vector3(-2.9, 1.095, 1.905), "fa": -1.45, "wr": Vector3(-1.545, -0.395, -0.5)}],
+		[1.7, "s", {"p": Vector3(0.0, 0.0, 0.1), "a0": Vector3(-3.4, 1.705, 2.365), "fa": -0.445, "wr": Vector3(-1.645, 0.89, 0.0)}],
 	],
 }
 
@@ -871,7 +890,7 @@ const VARIANTS = {
 	"dust_devil": [["whirl", "ranged"], ["ram", "melee"], ["cast_float", "nova"]],
 	"linen_revenant": [["wrap_lash", "ranged"], ["backhand", "melee"], ["cast_sky", "strike"]],
 	"obelisk_scorpion": [["pincer_sting", "melee"], ["pincer_snap", "melee"]],
-	"glass_anubid": [["beam_channel", "ranged"], ["backhand", "melee"], ["cast_sky", "strike"]],
+	"glass_anubid": [["beam_channel", "ranged"], ["sceptre_chop", "melee"], ["cast_sky", "strike"]],
 	"riftback": [["shell_ram", "melee"], ["bite_lunge", "melee"], ["cast_roar", "nova"]],
 	"volcano_tortoise": [["shell_slam", "melee"], ["bite_lunge", "melee"], ["cast_roar", "strike"]],
 	"furnace_hound": [["flame_rush", "charge"], ["bite_lunge", "melee"], ["cast_roar", "volley"]],
@@ -908,7 +927,21 @@ const VARIANTS = {
 
 ## Weapon moves solved for one rig (tools/solve_swings.gd): their a0/a1 mean the arm with
 ## that index. Everywhere else a0 is the right arm and a1 the left, whatever the rig.
-const RIG_ARMS := ["blade_sky", "club_smash", "diagonal_cut", "greatsword_thrust", "maul_sweep", "overhead_cut", "rising_slash", "royal_cleave", "sword_sweep", "thorn_sky", "shield_bash"]
+const RIG_ARMS := ["blade_sky", "club_smash", "diagonal_cut", "greatsword_thrust", "hammer_quake", "maul_sweep", "overhead_cut", "rising_slash", "royal_cleave", "sceptre_chop", "shield_bash", "sword_sweep", "thorn_sky"]
+
+## What each armed enemy holds: the weapon mesh and the parts that move with it, the hand
+## mesh whose far end is the palm, the head end (else the end away from the hand), whether
+## both hands hold it (off_at: where the off hand closes, as a share of the length from the
+## butt), and lanterns, which hang from the hand.
+const WEAPONS = {
+	"cocoa_knight": [{"node": "ChocolateGreatsword", "hand": "Gauntlet"}],
+	"mourning_knight": [{"node": "Sword", "parts": ["Runes"], "hand": "Vambrace", "hands": 2, "off_at": 0.02}],
+	"blackthorn_regent": [{"node": "Sword", "hand": "Vambrace"}, {"node": "Lantern", "parts": ["Panes", "LanternFlame", "LanternLight"], "hand": "Vambrace", "lantern": true}],
+	"shard_sentinel": [{"node": "Maul", "parts": ["MaulHead"], "head": "MaulHead", "hand": "Forearm", "hands": 2, "off_at": 0.05}],
+	"frost_brute": [{"node": "FrozenClub", "parts": ["IceChunk", "Icicles"], "head": "IceChunk", "hand": "Forearm"}],
+	"glass_anubid": [{"node": "WasSceptre", "parts": ["Prism", "LaunchPoint"], "head": "Prism", "hand": "Forearm"}],
+	"cinder_wisp": [{"node": "Lantern", "hand": "Forearm", "lantern": true}],
+}
 
 ## The element each themed enemy's magic takes.
 const ELEMENTS = {
@@ -971,7 +1004,7 @@ const ELEMENTS = {
 	"aurora_custodian": "light",
 }
 
-const VEC_KEYS := ["p", "r", "hd", "hp", "ar", "a0", "a1", "tl"]
+const VEC_KEYS := ["p", "r", "hd", "hp", "ar", "a0", "a1", "tl", "wr"]
 const OSC_KEYS := ["fo", "ho", "to", "jo", "ao", "aw"]
 const MAGIC_KINDS := ["bolt", "volley", "strike", "nova"]
 static var _cache: Dictionary = {}
@@ -1142,6 +1175,7 @@ static func apply(actor, rig: Dictionary, dt: float, contact: bool) -> void:
 		var fold := float(pose.get("wg", 0.0))
 		for i in wings.size(): wings[i].rotation.z += fold * (-1.0 if i % 2 == 0 else 1.0)
 	_head_offset(actor, pose.get("hp", Vector3.ZERO))
+	_weapons(actor, pose, dt)
 	# Yaw is kept as its own offset so the facing code can steer underneath it.
 	var last_yaw: float = model.get_meta("choreo_yaw", 0.0)
 	model.rotation.y += yaw - last_yaw
@@ -1174,6 +1208,10 @@ static func _arms(actor, pose: Dictionary, clock: float) -> void:
 	var by_index: bool = style_of(actor) in RIG_ARMS
 	var sides := _arm_sides(actor)
 	var single: bool = actor.arms.size() == 1
+	var weapon_arm := -1
+	if by_index:
+		var held: Dictionary = weapon_rig(actor)
+		weapon_arm = int(held.get("arm", 0)) if not held.is_empty() else 0
 	for i in actor.arms.size():
 		var side: float = sides[i]
 		# ar: x raises forward, y turns inward (across the body), z spreads outward.
@@ -1183,7 +1221,11 @@ static func _arms(actor, pose: Dictionary, clock: float) -> void:
 		offset.x += _osc(pose, "ao", clock, 0.0 if lead else PI)
 		if lead: offset.y += _osc(pose, "aw", clock)
 		_add_rot(actor.arms[i], offset)
-		if i < actor.forearms.size() and fore != 0.0: actor.forearms[i].rotation.x += fore
+		if i >= actor.forearms.size(): continue
+		# On a weapon move fa bends the weapon arm's elbow and fb the other one.
+		var bend := fore
+		if by_index and i != weapon_arm: bend = float(pose.get("fb", 0.0))
+		if bend != 0.0: actor.forearms[i].rotation.x += bend
 
 static func _legs(actor, rig: Dictionary, pose: Dictionary, clock: float) -> void:
 	var feet: Array = actor.feet
@@ -1203,3 +1245,183 @@ static func _legs(actor, rig: Dictionary, pose: Dictionary, clock: float) -> voi
 		if i < knees.size():
 			var knee := bend + (float(pose.get("k0", 0.0)) if i == 0 else 0.0)
 			if knee != 0.0: knees[i].rotation.x += knee
+
+# ---- Holding weapons ----
+# A weapon's meshes are re-hung on a grip pivot at the palm, so the wrist (wr) can turn the
+# blade without moving the arm, and the lead hand can slide along a haft (gs, metres toward
+# the head) the way a sledgehammer swing does. Two-handed weapons keep the off hand on the
+# grip with a two-bone reach every frame (oh 1 lets go). Lanterns hang from their bail and
+# swing with the hand's motion.
+
+static func weapon_rig(actor) -> Dictionary:
+	var model: Node3D = actor.model
+	if model == null: return {}
+	if model.has_meta("choreo_weapon"): return model.get_meta("choreo_weapon")
+	var items: Array = []
+	for spec in WEAPONS.get(actor.species_id, []):
+		var built := _build_weapon(actor, spec)
+		if not built.is_empty(): items.append(built)
+	var rig: Dictionary = items[0] if not items.is_empty() and not items[0].lantern else {}
+	if not rig.is_empty(): rig = rig.duplicate(); rig["extra"] = items.slice(1)
+	elif not items.is_empty(): rig = {"extra": items}
+	model.set_meta("choreo_weapon", rig)
+	return rig
+
+static func _points(node: Node3D, space: Transform3D) -> Array:
+	var out: Array = []
+	for mi in ([node] + node.find_children("*", "MeshInstance3D", true, false)):
+		if not (mi is MeshInstance3D) or mi.mesh == null: continue
+		var to_space: Transform3D = space * mi.global_transform
+		for s in mi.mesh.get_surface_count():
+			for v in mi.mesh.surface_get_arrays(s)[Mesh.ARRAY_VERTEX]: out.append(to_space * v)
+	return out
+
+static func _build_weapon(actor, spec: Dictionary) -> Dictionary:
+	var main: Node3D = actor.model.find_child(spec.node, true, false)
+	if main == null: return {}
+	var fore: Node3D = main.get_parent()
+	var arm: int = actor.forearms.find(fore)
+	if arm < 0: return {}
+	var space: Transform3D = fore.global_transform.affine_inverse()
+	# The weapon's ends are its two farthest-apart points.
+	var pts := _points(main, space)
+	if pts.size() < 2: return {}
+	var centre := Vector3.ZERO
+	for p in pts: centre += p
+	centre /= float(pts.size())
+	var a: Vector3 = centre
+	for p in pts: if p.distance_to(centre) > a.distance_to(centre): a = p
+	var b: Vector3 = a
+	for p in pts: if p.distance_to(a) > b.distance_to(a): b = p
+	# The palm: the far end of the hand mesh, from the elbow.
+	var hand := Vector3.ZERO
+	var hand_mesh: Node3D = fore.get_node_or_null(str(spec.get("hand", "")))
+	if hand_mesh != null:
+		for p in _points(hand_mesh, space): if p.length() > hand.length(): hand = p
+	var tip := a if a.distance_to(hand) > b.distance_to(hand) else b
+	if spec.has("head"):
+		var head: Node3D = fore.get_node_or_null(str(spec.head))
+		if head != null:
+			var hp := _points(head, space)
+			var hc := Vector3.ZERO
+			for p in hp: hc += p
+			hc /= maxf(1.0, float(hp.size()))
+			tip = a if a.distance_to(hc) < b.distance_to(hc) else b
+	var butt := b if tip == a else a
+	var length := butt.distance_to(tip)
+	var axis := (tip - butt) / maxf(0.001, length)
+	var grip := butt + axis * clampf((hand - butt).dot(axis), 0.0, length)
+	var lantern := bool(spec.get("lantern", false))
+	if lantern: grip = butt; axis = (tip - butt).normalized()
+	var pivot := Node3D.new(); pivot.name = "WeaponGrip"
+	fore.add_child(pivot); pivot.position = grip
+	var slider := Node3D.new(); slider.name = "WeaponSlide"
+	pivot.add_child(slider)
+	for name in [spec.node] + spec.get("parts", []):
+		var part: Node3D = fore.get_node_or_null(str(name))
+		if part == null: continue
+		var keep: Transform3D = part.transform
+		fore.remove_child(part); slider.add_child(part)
+		part.transform = Transform3D(Basis(), -grip) * keep
+	var rig := {"pivot": pivot, "slider": slider, "arm": arm, "forearm": fore, "axis": axis,
+		"length": length, "to_butt": (butt - grip).dot(axis), "hands": int(spec.get("hands", 1)),
+		"off_at": float(spec.get("off_at", 0.03)), "lantern": lantern}
+	if rig.hands == 2:
+		var other := -1
+		for i in actor.forearms.size(): if i != arm: other = i; break
+		if other < 0: rig.hands = 1
+		else:
+			var off_fore: Node3D = actor.forearms[other]
+			var off_hand := Vector3.ZERO
+			var off_mesh: Node3D = off_fore.get_node_or_null(str(spec.get("hand", "")))
+			if off_mesh != null:
+				var off_space: Transform3D = off_fore.global_transform.affine_inverse()
+				for p in _points(off_mesh, off_space): if p.length() > off_hand.length(): off_hand = p
+			rig["off"] = other; rig["off_hand"] = off_hand
+	return rig
+
+static func _weapons(actor, pose: Dictionary, dt: float) -> void:
+	var rig := weapon_rig(actor)
+	if rig.is_empty(): return
+	if rig.has("pivot"):
+		var pivot: Node3D = rig.pivot
+		var slider: Node3D = rig.slider
+		pivot.rotation = pose.get("wr", Vector3.ZERO)
+		slider.position = -rig.axis * float(pose.get("gs", 0.0))
+		if rig.hands == 2:
+			# The off hand closes on the grip just below the lead hand (at the pommel, or at
+			# the butt of a haft).
+			var along: float = rig.to_butt + rig.length * rig.off_at + float(pose.get("gs", 0.0))
+			var target: Vector3 = slider.global_transform * (rig.axis * along)
+			_reach(actor, rig.off, rig.off_hand, target, 1.0 - clampf(float(pose.get("oh", 0.0)), 0.0, 1.0))
+	for item in rig.get("extra", []):
+		if item.lantern: _hang(actor, item, dt)
+
+## Two-bone reach: bend the elbow to the right span, swing the arm onto the target, then turn
+## the elbow down and out about the shoulder-target line.
+static func _reach(actor, index: int, hand_local: Vector3, target: Vector3, weight: float) -> void:
+	if weight <= 0.0 or index < 0 or index >= actor.arms.size(): return
+	var arm: Node3D = actor.arms[index]
+	var fore: Node3D = actor.forearms[index]
+	var start_basis: Basis = arm.transform.basis
+	var start_bend: float = fore.rotation.x
+	var scale: float = maxf(0.001, arm.global_basis.get_scale().x)
+	var want: float = arm.global_position.distance_to(target) / scale
+	var span := func(x: float) -> float:
+		return (fore.position + Basis.from_euler(Vector3(x, fore.rotation.y, fore.rotation.z)) * (hand_local * fore.scale)).length()
+	var straight := start_bend
+	var best := -1.0
+	for k in 25:
+		var x := start_bend - 2.6 + 3.2 * float(k) / 24.0
+		var s: float = span.call(x)
+		if s > best: best = s; straight = x
+	var lo := straight - 2.7
+	var hi := straight
+	if want >= best: lo = straight
+	else:
+		for k in 16:
+			var mid := (lo + hi) * 0.5
+			if span.call(mid) > want: hi = mid
+			else: lo = mid
+	fore.rotation.x = (lo + hi) * 0.5
+	var shoulder: Vector3 = arm.global_position
+	var hand: Vector3 = fore.global_transform * hand_local
+	var from := (hand - shoulder).normalized()
+	var to := (target - shoulder).normalized()
+	if from.cross(to).length() > 0.0001:
+		arm.global_basis = Basis(Quaternion(from, to)) * arm.global_basis
+	# Elbow down and out, as a two-handed grip carries it.
+	var model: Node3D = actor.model
+	var side := 1.0 if (model.global_transform.affine_inverse() * shoulder).x > 0.0 else -1.0
+	var pole: Vector3 = model.global_basis * Vector3(side * 0.6, -1.0, 0.25)
+	var elbow: Vector3 = fore.global_position - shoulder
+	var e_flat := elbow - to * elbow.dot(to)
+	var p_flat := pole - to * pole.dot(to)
+	if e_flat.length() > 0.001 and p_flat.length() > 0.001:
+		var turn := e_flat.signed_angle_to(p_flat, to)
+		arm.global_basis = Basis(to, turn) * arm.global_basis
+	if weight < 1.0:
+		arm.transform.basis = start_basis.slerp(arm.transform.basis.orthonormalized(), weight)
+		fore.rotation.x = lerpf(start_bend, fore.rotation.x, weight)
+
+## A lantern hangs plumb from its bail and swings like a pendulum when the hand moves.
+static func _hang(actor, item: Dictionary, dt: float) -> void:
+	var pivot: Node3D = item.pivot
+	pivot.rotation = Vector3.ZERO
+	var here: Vector3 = pivot.global_position
+	var state: Dictionary = item.get("swing", {})
+	if state.is_empty() or dt <= 0.0:
+		state = {"at": here, "vel": Vector3.ZERO, "dir": Vector3.DOWN, "spin": Vector3.ZERO}
+	else:
+		var vel: Vector3 = (here - state.at) / dt
+		var acc: Vector3 = ((vel - state.vel) / dt).limit_length(30.0)
+		var want := (Vector3(0, -9.8, 0) - acc).normalized()
+		var spin: Vector3 = state.spin + (want - state.dir) * 70.0 * dt
+		spin *= exp(-5.0 * dt)
+		state.dir = (state.dir + spin * dt).normalized()
+		state.spin = spin; state.vel = vel; state.at = here
+	item["swing"] = state
+	var axis: Vector3 = (pivot.global_basis * item.axis).normalized()
+	var dir: Vector3 = state.dir
+	if axis.cross(dir).length() > 0.0001:
+		pivot.global_basis = Basis(Quaternion(axis, dir)) * pivot.global_basis
