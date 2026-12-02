@@ -10,6 +10,8 @@ const COOLDOWN_SCALE := 0.5
 const FORMS := ["volley", "beam", "burst", "ward", "mend", "step", "touch", "field", "cone", "rain", "orbitals", "trap", "wall", "summon", "strike"]
 ## Where the spell leaves Mr. Justice: his casting hand or the lantern in his head.
 const ORIGINS := ["hand", "lantern"]
+## Weapon spells with their own behaviour (weapon_spells.gd); "" for ordinary recipes.
+const CUSTOMS := ["", "flamethrower", "black_hole", "shadow_erase", "sun_bomb", "seraph_rift"]
 ## Signature visual that makes a spell look like its name (see spell_motifs.gd).
 const MOTIFS := ["none", "tornado", "updraft", "geyser", "whirlpool", "quake", "fire_ring", "dome", "thicket", "rain_heal", "bloom", "black_sun", "magnet", "nova", "gale", "shell", "phoenix",
 	"fire_ground", "storm_cloud", "pillar", "wind_cone", "frost_cloud", "tidal_wave", "railgun", "clockwork", "clock_face", "fissure", "vortex"]
@@ -82,7 +84,7 @@ static func _flat_defaults(id: String) -> Dictionary:
 		"core_color": "#ffe6a0", "rim_color": "#ffe6a0", "trail_color": "#ff794e", "material_style": "elemental",
 		"edge_noise": 0.5, "trail_length": 1.0, "trail_fade": 1.0, "particle_drift": 1.0,
 		"impact_scale": 1.0, "cast_scale": 1.0, "residual_motes": 1.0, "sigil": "circle", "impact_accent": "bloom",
-		"charge": 0.0, "origin": "hand", "motif": "none", "damage_bonus": 0}
+		"charge": 0.0, "origin": "hand", "motif": "none", "damage_bonus": 0, "custom": ""}
 
 static func _valid_id(value: Variant) -> bool:
 	if not value is String or value.is_empty() or value.length() > 48:
@@ -139,6 +141,7 @@ static func _sanitize_flat(raw: Variant, allow_root_stages: bool = false) -> Dic
 	result.name = result.name.strip_edges()
 	for key in ENUMS:
 		if not result[key] is String or result[key] not in ENUMS[key]: return {}
+	if not result.custom is String or result.custom not in CUSTOMS: return {}
 	for key in LIMITS:
 		var value: Variant = result[key]
 		if not (value is float or value is int) or not is_finite(float(value)): return {}
@@ -243,6 +246,7 @@ static func _pulse_count(s: Dictionary) -> int:
 static func cost(spell: Dictionary) -> float:
 	var s := sanitize(spell)
 	if s.is_empty(): return MAX_MANA + 1.0
+	if str(s.custom) != "": return float(preload("res://scripts/weapon_spells.gd").COSTS.get(s.custom, [30.0, 6.0])[0])
 	var total := _stage_cost(s)
 	var activations := 1
 	for successor in s.stages:
@@ -279,6 +283,7 @@ static func _stage_cost(s: Dictionary) -> float:
 static func cooldown(spell: Dictionary) -> float:
 	var s := sanitize(spell)
 	if s.is_empty(): return 10.0
+	if str(s.custom) != "": return float(preload("res://scripts/weapon_spells.gd").COSTS.get(s.custom, [30.0, 6.0])[1])
 	var total := _stage_cooldown(s)
 	var activations := 1
 	for successor in s.stages:

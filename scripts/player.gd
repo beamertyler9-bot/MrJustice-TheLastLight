@@ -1893,8 +1893,9 @@ func take_damage(amount: int) -> void:
 func magic_runtime():
 	return game.get("magic") if game != null else null
 
+## True for anything that casts: the grimoire, the fire staff and the sunsteel orb.
 func grimoire_equipped() -> bool:
-	return state != null and state.equipment == "grimoire" and state.unlocked.get("grimoire", false) == true
+	return state != null and Crafting.Arsenal.is_caster(state.equipment) and state.unlocked.get(state.equipment, false) == true
 
 func magic_hands_busy() -> bool:
 	if light_flight.active: return true

@@ -7,7 +7,7 @@ const SpellCollection = preload("res://scripts/spell_collection.gd")
 const MAX_ITEMS: int = 9999
 const RETIRED_HAMMER_REFUND: Dictionary = {"stone": 7, "wood": 3, "stick": 2}
 const MANA_POTION_RESTORE: float = 50.0
-const INVENTORY_IDS: Array = ["mossbloom", "oak_resin", "cocoa_pod", "sugar_crystal", "wheat_sheaf", "wind_feather", "sunstone", "cactus_fruit", "obsidian", "ember_ore", "ghost_lily", "grave_silver", "prism_shard", "glow_moss", "hot_cocoa", "fish_stew", "cactus_water", "sugar_drop", "mossbloom_tonic", "string", "fishing_rod", "silver_trout", "reed_perch", "golden_carp", "moon_eel", "crystal_koi", "cola_carp", "fizzfin", "frost_char", "sunscale_bream", "lake_fish", "shard", "tonic", "mana_potion", "relic", "wood", "planks", "crafting_table", "stone", "stick", "iron", "crystal", "herb", "coffee_bean", "marshmallow", "camp_kit", "coffee", "roasted_marshmallow", "ancient_core", "chocolate_bar", "graham_cracker", "smore", "quest_seed_satchel", "quest_lost_spindle", "quest_market_manifest", "quest_forgotten_pattern", "quest_rowans_locket", "quest_tuning_fork", "quest_pantry_beans", "quest_forge_fuel", "quest_garden_wall", "quest_camp_supper", "quest_willow_remedy", "quest_hesters_alloy", "quest_warm_cups", "quest_core_for_bramm", "quest_provisions_for_the_pass", "quest_scrapper_voice_coil", "quest_scrapper_quarry_chime", "quest_scrapper_fen_whistle", "quest_scrapper_ash_musicbox"]
+const INVENTORY_IDS: Array = ["mossbloom", "oak_resin", "cocoa_pod", "sugar_crystal", "wheat_sheaf", "wind_feather", "sunstone", "cactus_fruit", "obsidian", "ember_ore", "ghost_lily", "grave_silver", "prism_shard", "glow_moss", "hot_cocoa", "fish_stew", "cactus_water", "sugar_drop", "mossbloom_tonic", "string", "fishing_rod", "silver_trout", "reed_perch", "golden_carp", "moon_eel", "crystal_koi", "cola_carp", "fizzfin", "frost_char", "sunscale_bream", "lake_fish", "shard", "tonic", "mana_potion", "relic", "wood", "planks", "crafting_table", "stone", "stick", "iron", "crystal", "herb", "coffee_bean", "marshmallow", "camp_kit", "coffee", "roasted_marshmallow", "ancient_core", "chocolate_bar", "graham_cracker", "smore", "quest_seed_satchel", "quest_lost_spindle", "quest_market_manifest", "quest_forgotten_pattern", "quest_rowans_locket", "quest_tuning_fork", "quest_pantry_beans", "quest_forge_fuel", "quest_garden_wall", "quest_camp_supper", "quest_willow_remedy", "quest_hesters_alloy", "quest_warm_cups", "quest_core_for_bramm", "quest_provisions_for_the_pass", "quest_scrapper_voice_coil", "quest_scrapper_quarry_chime", "quest_scrapper_fen_whistle", "quest_scrapper_ash_musicbox", "coal", "iron_ingot", "steel_ingot", "mythril_ore", "mythril_ingot", "ember_ingot", "sunsteel_ore", "sunsteel_ingot", "forge"]
 
 var seed_value: int = 64127
 var world_id: String = ""
@@ -51,6 +51,8 @@ var spell_slots: Array = SpellCollection.starting_slots()
 var active_spell_slot: int = 0
 
 func spell_by_id(id: String) -> Dictionary:
+	var weapon_spell: Dictionary = preload("res://scripts/weapon_spells.gd").recipe(id)
+	if not weapon_spell.is_empty(): return weapon_spell
 	for spell in spellbook:
 		if spell is Dictionary and spell.get("id", "") == id:
 			return spell.duplicate(true)
@@ -59,12 +61,20 @@ func spell_by_id(id: String) -> Dictionary:
 func collection_spells() -> Array:
 	return SpellCollection.entries(spellbook)
 
+## The four spells on the quick slots: a staff or orb brings its own set, otherwise the
+## grimoire's slots.
+func slot_ids() -> Array:
+	var fixed: Array = Crafting.Arsenal.spells(equipment)
+	return fixed if not fixed.is_empty() else spell_slots
+
 func equipped_spell() -> Dictionary:
-	if active_spell_slot < 0 or active_spell_slot >= spell_slots.size(): return {}
-	return spell_by_id(str(spell_slots[active_spell_slot]))
+	var ids := slot_ids()
+	if active_spell_slot < 0 or active_spell_slot >= ids.size(): return {}
+	return spell_by_id(str(ids[active_spell_slot]))
 
 func select_spell_slot(index: int) -> bool:
-	if index < 0 or index >= Spellbook.SLOT_COUNT or index >= spell_slots.size() or spell_by_id(str(spell_slots[index])).is_empty(): return false
+	var ids := slot_ids()
+	if index < 0 or index >= Spellbook.SLOT_COUNT or index >= ids.size() or spell_by_id(str(ids[index])).is_empty(): return false
 	active_spell_slot = index
 	return true
 

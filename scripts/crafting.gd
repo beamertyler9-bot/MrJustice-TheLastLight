@@ -2,7 +2,9 @@ extends RefCounted
 
 
 const QuestItems = preload("res://scripts/quest_items.gd")
-const ITEMS: Dictionary = {
+const Arsenal = preload("res://scripts/arsenal.gd")
+## Base tables; arsenal.gd adds the tool and weapon tiers, ores, ingots and the forge.
+const _BASE_ITEMS: Dictionary = {
 	"mossbloom": {"name": "Mossbloom", "description": "Grows on mossy ground near Mosswake's roads. Brewed into Mossbloom tonic. Merchants in Mosswake Valley sell it cheap.", "buy": 5, "sell": 2, "glyph": "✿"},
 	"oak_resin": {"name": "Oak resin", "description": "Weeps from old oaks in Mosswake Valley. Binds a Wind charm. Merchants in Mosswake Valley sell it cheap.", "buy": 6, "sell": 2, "glyph": "◍"},
 	"cocoa_pod": {"name": "Cocoa pod", "description": "Picked from cocoa bushes in S'morewood. Whisked into Hot cocoa. Merchants in S'morewood sell it cheap.", "buy": 4, "sell": 2, "glyph": "◒"},
@@ -98,7 +100,8 @@ const ITEMS: Dictionary = {
 	"dawn_blade": {"name": "Dawn blade", "description": "The Bellkeeper's legendary radiant sword. A swift cut with exceptional power and reach.", "buy": 0, "sell": 0, "glyph": "†"},
 	"warden_plate": {"name": "Warden plate", "description": "Core-forged armor. Adds two maximum health, alongside your other fitted gear.", "buy": 0, "sell": 0, "glyph": "▣"}
 }
-const RECIPES: Dictionary = {
+static var ITEMS: Dictionary = Arsenal.merged(_BASE_ITEMS, Arsenal.items())
+const _BASE_RECIPES: Dictionary = {
 	"iron_axe": {"name": "Iron axe", "category": "Tools", "needs": {"iron": 3, "stick": 2}, "output": "iron_axe", "amount": 1, "upgrade": false, "description": "Tier 2 axe. Fells trees and hits harder than stone. Forge at a crafting table: 3 iron ore, 2 sticks.", "station": "bench", "size": 3},
 	"iron_pickaxe": {"name": "Iron pickaxe", "category": "Tools", "needs": {"iron": 3, "stick": 2}, "output": "iron_pickaxe", "amount": 1, "upgrade": false, "description": "Tier 2 pickaxe. Mines rock and ore and hits harder than stone. Forge at a crafting table: 3 iron ore, 2 sticks.", "station": "bench", "size": 3},
 	"obsidian_blade": {"name": "Obsidian blade", "category": "Weapons", "needs": {"obsidian": 3, "iron": 2, "wood": 1}, "output": "obsidian_blade", "amount": 1, "upgrade": false, "description": "Tier 3 sword of volcanic glass from Ashfall Caldera. Forge: 3 obsidian, 2 iron ore, 1 timber.", "station": "bench", "size": 3},
@@ -136,11 +139,12 @@ const RECIPES: Dictionary = {
 	"iron_blade": {"name": "Iron blade", "category": "Weapons", "needs": {"iron": 5, "wood": 2}, "output": "iron_blade", "amount": 1, "upgrade": false, "description": "Forge a keen blade for quick strikes.", "station": "bench", "size": 3},
 	"warden_plate": {"name": "Warden plate", "category": "Gear", "needs": {"ancient_core": 3, "iron": 8, "crystal": 4}, "output": "warden_plate", "amount": 1, "upgrade": true, "description": "Forge the deep guardians' cores into legendary armor. +2 maximum health.", "station": "bench", "size": 3}
 }
+static var RECIPES: Dictionary = Arsenal.merged(_BASE_RECIPES, Arsenal.recipes())
 const SHOPS: Dictionary = {
 	"general": ["string", "tonic", "mana_potion", "wood", "stone", "stick", "herb", "coffee_bean", "marshmallow", "chocolate_bar", "graham_cracker", "camp_kit"],
-	"smith": ["string", "iron", "crystal", "stone", "wood"]
+	"smith": ["string", "iron", "coal", "iron_ingot", "crystal", "stone", "wood"]
 }
-const WEAPONS: Dictionary = {
+const _BASE_WEAPONS: Dictionary = {
 	"iron_axe": {"name": "Iron axe", "damage": 3, "reach": 2.3, "speed": 1.05, "tool": "axe"},
 	"iron_pickaxe": {"name": "Iron pickaxe", "damage": 3, "reach": 2.4, "speed": 0.95, "tool": "pickaxe"},
 	"obsidian_blade": {"name": "Obsidian blade", "damage": 3, "reach": 2.55, "speed": 1.1, "tool": ""},
@@ -154,6 +158,7 @@ const WEAPONS: Dictionary = {
 	"iron_blade": {"name": "Iron blade", "damage": 2, "reach": 2.5, "speed": 1.05, "tool": ""},
 	"dawn_blade": {"name": "Dawn blade", "damage": 4, "reach": 2.85, "speed": 1.1, "tool": ""}
 }
+static var WEAPONS: Dictionary = Arsenal.merged(_BASE_WEAPONS, Arsenal.weapons())
 const UPGRADES: Dictionary = {
 	"iron_shield": {"health": 1},
 	"ember_mail": {"health": 2},
@@ -174,7 +179,7 @@ static func recipe_name(id: String) -> String:
 	return str(RECIPES.get(id, {}).get("name", id.capitalize()))
 
 static func categories() -> Array:
-	return ["Materials", "Tools", "Camp", "Supplies", "Gear", "Gadgets", "Weapons"]
+	return ["Materials", "Smelting", "Tools", "Camp", "Supplies", "Gear", "Gadgets", "Weapons"]
 
 static func recipe_ids(category: String = "") -> Array:
 	var result: Array = []
@@ -191,7 +196,7 @@ static func upgrade_metadata(id: String) -> Dictionary:
 
 
 
-const PATTERNS: Dictionary = {
+const _BASE_PATTERNS: Dictionary = {
 	"iron_axe": {"rows": ["II.", "IS.", ".S."], "cells": {"I": {"item": "iron", "amount": 1}, "S": {"item": "stick", "amount": 1}}},
 	"iron_pickaxe": {"rows": ["III", ".S.", ".S."], "cells": {"I": {"item": "iron", "amount": 1}, "S": {"item": "stick", "amount": 1}}},
 	"obsidian_blade": {"rows": [".O.", "WO.", "IOI"], "cells": {"O": {"item": "obsidian", "amount": 1}, "W": {"item": "wood", "amount": 1}, "I": {"item": "iron", "amount": 1}}},
@@ -229,6 +234,8 @@ const PATTERNS: Dictionary = {
 	"iron_blade": {"rows": [".A.", ".B.", "W.W"], "cells": {"A": {"item": "iron", "amount": 2}, "B": {"item": "iron", "amount": 3}, "W": {"item": "wood", "amount": 1}}},
 	"warden_plate": {"rows": ["ICI", "ACA", "IBI"], "cells": {"I": {"item": "iron", "amount": 2}, "C": {"item": "crystal", "amount": 2}, "A": {"item": "ancient_core", "amount": 1}, "B": {"item": "ancient_core", "amount": 1}}}
 }
+
+static var PATTERNS: Dictionary = Arsenal.merged(_BASE_PATTERNS, Arsenal.patterns())
 
 static func max_stack(id: String) -> int:
 	if id == "fishing_rod" or QuestItems.is_quest(id): return 1

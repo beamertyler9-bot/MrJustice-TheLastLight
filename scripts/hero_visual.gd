@@ -87,7 +87,7 @@ func end_camp_pose() -> void:
 	_show_pick_power_grip(false); reset_cape_motion()
 
 func set_weapon(id: String) -> void:
-	var model: String = MODEL_ALIASES.get(id, id)
+	var model: String = anim_proxy(id)
 	if model != weapon_id and model in TOOLS and arms.size() == 2:
 		_tool_equip_age = 0.0; _tool_equip_starts.clear()
 		for joint in arms + forearms + wrists: _tool_equip_starts.append(joint.quaternion)
@@ -624,7 +624,7 @@ func _tool_hand_target(age: float) -> Vector3:
 
 	if weapon_id == "stone_pickaxe":
 		if phase_key.x < 0.5: target.z -= 0.18 * (1.0 - phase_key.y)
-		else: target.z -= 0.18 * smoothstep(strike_contact(weapon_id, _strike_variant) + 0.28, _strike_duration, age)
+		else: target.z -= 0.18 * smoothstep(strike_contact(weapon_item, _strike_variant) + 0.28, _strike_duration, age)
 	return target
 
 func _solve_tool_arm(i: int, target: Vector3, weight: float) -> void:

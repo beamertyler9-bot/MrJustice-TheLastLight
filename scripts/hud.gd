@@ -1021,10 +1021,11 @@ func _draw_magic_controls() -> void:
 	panel(Rect2(138, 111, 222, 8), Color(Art.NIGHT, 0.8 * alpha), Color(Art.SILVER, 0.45 * alpha), 3)
 	draw_rect(Rect2(140, 113, 218 * clampf(game.state.mana / maxf(1.0, game.state.max_mana), 0, 1), 4), Color(Color("#77b5a0"), alpha))
 	txt(Vector2(138, 122), "MANA  %d / %d" % [int(game.state.mana), int(game.state.max_mana)], 10, Color(Art.SILVER, alpha))
-	for i in range(game.state.spell_slots.size()):
+	var slot_ids: Array = game.state.slot_ids()
+	for i in range(slot_ids.size()):
 		var rect := Rect2(28 + i * 57, 162, 51, 44)
 		var selected: bool = i == game.state.active_spell_slot
-		var ready: Dictionary = game.state.spell_by_id(str(game.state.spell_slots[i]))
+		var ready: Dictionary = game.state.spell_by_id(str(slot_ids[i]))
 		var color := Color(str(ready.get("color", "#cccccc")))
 		panel(rect, Color(Art.NIGHT, 0.9 * alpha), Color(Art.BRASS if selected else Art.SILVER, alpha * (0.95 if selected else 0.4)), 2)
 		var painting := Art.spell_texture(str(ready.get("id", "")))
