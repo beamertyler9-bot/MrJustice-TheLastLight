@@ -262,8 +262,8 @@ func _phoenix_cross() -> void:
 func _phoenix_dive(target: Vector3) -> void:
 	var facing := _facing()
 	var right := facing.cross(Vector3.UP)
-	var start: Vector3 = target + facing * 14.0 + right * 18.0 + Vector3.UP * 24.0
-	var bend: Vector3 = target + facing * 2.0 + right * 9.0 + Vector3.UP * 15.0
+	var start: Vector3 = target + facing * 24.0 + right * 20.0 + Vector3.UP * 17.0
+	var bend: Vector3 = target + facing * 4.0 + right * 3.0 + Vector3.UP * 13.0
 	var end: Vector3 = target + Vector3.UP * 0.6
 	_sound("phoenix_cry", -3.0)
 	var bird := _phoenix_model()
@@ -271,7 +271,7 @@ func _phoenix_dive(target: Vector3) -> void:
 	bird.global_position = start
 	var trail := [0.0]
 	var landed := [false]
-	var duration := 1.25
+	var duration := 1.7
 	Fx.spawn(self, start, duration, func(_node: Node3D, age: float, dt: float) -> void:
 		if not is_instance_valid(bird): return
 		if age >= duration:
@@ -298,7 +298,7 @@ func _phoenix_dive(target: Vector3) -> void:
 	)
 
 func _phoenix_model() -> Node3D:
-	var root := Node3D.new(); root.name = "Phoenix"; root.scale = Vector3.ONE * 2.2
+	var root := Node3D.new(); root.name = "Phoenix"; root.scale = Vector3.ONE * 3.0
 	var Seraph = load("res://scripts/seraph_angel.gd")
 	var ember := Fx.glow_material(Color("#ff5a14"), 1.5)
 	var gold := Fx.glow_material(Color("#ffc65a"), 1.3)
@@ -367,7 +367,11 @@ func _phoenix_impact(target: Vector3) -> void:
 func _final_judgement() -> void:
 	var p = game.player
 	var target := aim_point(26.0)
-	var ground: float = p.global_position.y
+	# Keep the pillar well out in front so it reads as one colossal column, not a wall
+	# around the hero; its blast still reaches anything close.
+	var out: Vector3 = target - p.global_position; out.y = 0.0
+	if out.length() < 12.0:
+		target = _ground(p.global_position + (out.normalized() if out.length() > 0.5 else _facing()) * 12.0)
 	_busy = 4.2
 	p.cancel_melee(); p.cancel_beam(); p.end_ability_aim(false)
 	p.flight_effects()
@@ -384,11 +388,11 @@ func _final_judgement() -> void:
 	var core_mat := Fx.glow_material(Color("#fff6d0"), 1.6)
 	var white_mat := Fx.solid_glow(Color("#fffbea"), 1.6)
 	var ring_mat := Fx.glow_material(Color("#ffe27a"), 2.0)
-	var orbit_mat := Fx.glow_material(Color("#ffe9a0"), 2.0)
+	var orbit_mat := Fx.glow_material(Color("#ffc84a"), 1.3)
 	var fx := Fx.spawn(self, target, 5.0, func(node: Node3D, age: float, dt: float) -> void:
 		if is_instance_valid(p):
 			# Rise, hold in the air, then settle back down.
-			var rise := 3.2 * (1.0 - smoothstep(0.0, 1.1, age)) if age < 1.1 else (sin(age * 3.0) * 0.25 if age < 3.6 else -1.6)
+			var rise := 5.6 * (1.0 - smoothstep(0.0, 1.1, age)) if age < 1.1 else (sin(age * 3.0) * 0.25 if age < 3.6 else -2.6)
 			p.special_velocity = Vector3(0, rise, 0)
 			var look: Vector3 = target - p.global_position; look.y = 0
 			if look.length() > 0.3: p.visual.rotation.y = lerp_angle(p.visual.rotation.y, atan2(-look.x, -look.z), minf(1.0, dt * 6.0))
@@ -414,7 +418,7 @@ func _final_judgement() -> void:
 		orbit.visible = age >= 1.95
 		orbit.rotation.y += dt * 2.2
 		orbit.scale = Vector3.ONE * lerpf(0.6, 1.0, smoothstep(1.95, 2.4, age))
-		Fx.fade(orbit_mat, light_fade)
+		Fx.fade(orbit_mat, light_fade * 0.6)
 		var rings: Node3D = node.get_child(4)
 		for i in rings.get_child_count():
 			var wave := clampf((age - 1.95 - float(i) * 0.25) / 1.0, 0.0, 1.0)
@@ -443,7 +447,7 @@ func _final_judgement() -> void:
 			hit_clock[0] -= dt
 			if hit_clock[0] <= 0.0:
 				hit_clock[0] = 0.3; pulses[0] += 1
-				_hurt_area(target, 9.5, 12, false, 3.0 if pulses[0] == 1 else 0.0, 6.0, {})
+				_hurt_area(target, 13.5, 12, false, 3.0 if pulses[0] == 1 else 0.0, 6.0, {})
 				game.burst(target + Vector3.UP * randf_range(0.5, 6.0), Color("#fff2b0"), 8)
 	)
 	# 0: ground sigil
@@ -460,7 +464,7 @@ func _final_judgement() -> void:
 	var orbit := Node3D.new(); fx.add_child(orbit)
 	for i in 6:
 		var a := TAU * float(i) / 6.0
-		var beam := Fx.column(orbit, 0.35, 60.0, orbit_mat, 8)
+		var beam := Fx.column(orbit, 0.18, 60.0, orbit_mat, 8)
 		beam.position = Vector3(cos(a) * 9.0, 30.0, sin(a) * 9.0)
 	# 4: shock rings rolling out over the ground
 	var rings := Node3D.new(); fx.add_child(rings)
