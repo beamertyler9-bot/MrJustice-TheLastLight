@@ -32,6 +32,10 @@ var _beam_mat: StandardMaterial3D
 var _beam_core: StandardMaterial3D
 var _crack_mat: StandardMaterial3D
 var _lens_mats: Array = []
+var tear: MeshInstance3D
+var tear_mesh := ImmediateMesh.new()
+var _tear_mat: StandardMaterial3D
+var _tear_noise: Array = []
 var _fired := {}
 var _strike_queue: Array = []
 var _strike_clock := 0.0
@@ -61,6 +65,12 @@ func begin(owner_game, spells) -> void:
 	_build_storm()
 	_build_crack()
 	_build_lens()
+	_tear_mat = Fx.glow_material(Color(1, 1, 1), 1.5)
+	tear = MeshInstance3D.new(); tear.mesh = tear_mesh; tear.material_override = _tear_mat
+	tear.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(tear)
+	var rng := RandomNumberGenerator.new(); rng.seed = 4411
+	for i in crack_points.size(): _tear_noise.append([rng.randf_range(0.7, 1.3), rng.randf_range(0.7, 1.3)])
 	_build_beam()
 	rift_light = Fx.light(self, Color("#fff0c0"), 0.0, 120.0)
 	rift_light.global_position = rift_centre - Vector3.UP * 4.0
@@ -198,9 +208,10 @@ func _process(dt: float) -> void:
 	if age >= 2.5 and _once("crack"): _sound("rift_crack", -3.0)
 	var open := smoothstep(6.2, 7.4, age) * (1.0 - smoothstep(18.2, 19.6, age))
 	lens.visible = open > 0.001
-	lens.scale = Vector3(lerpf(0.6, 1.0, open), maxf(0.001, open), 1)
+	lens.scale = Vector3(lerpf(0.5, 0.85, open), maxf(0.001, open * 0.55), 1)
 	var swirl: Node3D = lens.get_node("Swirl"); swirl.rotation.y += dt * 1.2
-	for m in _lens_mats: Fx.fade(m, open)
+	for m in _lens_mats: Fx.fade(m, open * 0.35)
+	_draw_tear(open)
 	if age >= 6.2 and _once("open"): _sound("rift_open", -2.0); _flash = 1.0
 	# Distant lightning while the crack grows.
 	if age > 2.8 and age < 7.0 and _once("bolt_%d" % int(age * 1.6)):
@@ -238,6 +249,34 @@ func _process(dt: float) -> void:
 	rift_light.light_energy = 6.0 * open + 10.0 * _flash
 	_camera(dt)
 	if age >= LENGTH: _finish()
+
+## The opened rift: the crack itself torn apart, ragged along both lips, molten gold at
+## the edges and white-hot at the heart.
+func _draw_tear(open: float) -> void:
+	tear_mesh.clear_surfaces()
+	if open <= 0.002: return
+	var up: Vector3 = rift_basis.y
+	var n := crack_points.size()
+	var gold := Color(1.0, 0.62, 0.2, 0.9); var hot := Color(1.0, 0.97, 0.88, 1.0); var edge := Color(1.0, 0.45, 0.1, 0.0)
+	tear_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in n - 1:
+		var rows := []
+		for j in [i, i + 1]:
+			var f := absf(float(j) / float(n - 1) * 2.0 - 1.0)
+			var h: float = open * 10.0 * pow(maxf(0.0, 1.0 - f * f), 0.9)
+			var p: Vector3 = crack_points[j]
+			var top: Vector3 = p + up * h * float(_tear_noise[j][0]); var bottom: Vector3 = p - up * h * float(_tear_noise[j][1])
+			rows.append([top + up * 0.9, top, p, bottom, bottom - up * 0.9])
+		var colors := [edge, gold, hot, gold, edge]
+		for k in 4:
+			var a0: Vector3 = rows[0][k]; var a1: Vector3 = rows[0][k + 1]; var b0: Vector3 = rows[1][k]; var b1: Vector3 = rows[1][k + 1]
+			tear_mesh.surface_set_color(colors[k]); tear_mesh.surface_add_vertex(a0)
+			tear_mesh.surface_set_color(colors[k + 1]); tear_mesh.surface_add_vertex(a1)
+			tear_mesh.surface_set_color(colors[k + 1]); tear_mesh.surface_add_vertex(b1)
+			tear_mesh.surface_set_color(colors[k]); tear_mesh.surface_add_vertex(a0)
+			tear_mesh.surface_set_color(colors[k + 1]); tear_mesh.surface_add_vertex(b1)
+			tear_mesh.surface_set_color(colors[k]); tear_mesh.surface_add_vertex(b0)
+	tear_mesh.surface_end()
 
 func _crack_point(f: float) -> Vector3:
 	var n := crack_points.size() - 1
