@@ -822,7 +822,7 @@ func draw_essence() -> void:
 	var s := _recipe()
 	var note: String = {"flame": "Flame burns; wet targets produce steam.", "frost": "Frost freezes; wet targets freeze longer.", "storm": "Storm conducts between nearby wet targets.", "grove": "Grove returns a little health to the caster.", "light": "Light strikes and repels affected enemies.", "shadow": "Shadow delays enemy attacks.", "water": "Water applies wet for later reactions.", "wind": "Wind pushes affected enemies.", "earth": "Earth deals a heavy elemental strike.", "metal": "Metal deals a focused elemental strike.", "void": "Void draws affected enemies inward.", "time": "Time slows affected enemies for a finite duration."}.get(str(s.get("element", "")), "")
 	if str(s.get("form", "")) == "ward": note = "Ward absorbs %d damage for %.1f s. Element changes its look." % [int(s.power) + 1, 3.0 + float(s.power) * 0.8]
-	elif str(s.get("form", "")) == "mend": note = "Mend restores %d hearts to the caster. Element changes its look." % maxi(1, ceili(float(s.power) * 0.6))
+	elif str(s.get("form", "")) == "mend": note = "Mend restores %d HP to the caster. Element changes its look." % (maxi(1, ceili(float(s.power) * 0.6)) * 20)
 	elif str(s.get("form", "")) == "step": note = "Step moves the caster up to %.1f m and stops at cover." % float(s.radius)
 	elif str(s.get("form", "")) == "wall": note = "Wall creates finite solid cover. Shape and lifetime are in Delivery → Special."
 	if _composition() and "elemental" not in [s.effect, s.secondary_effect, s.tertiary_effect]:

@@ -240,8 +240,8 @@ func interact(node: Node3D) -> bool:
   var last = float(rest_times.get(id, -1000))
   if clock - last < 60: game.toast("You have already rested here. Enjoy the fire and return later."); return true
   var old = state.health; var flags = state.taken.duplicate(true)
-  state.health = mini(state.max_health, state.health + 2); rest_times[id] = clock
-  if state.save_game(): game.toast(str(node.get_meta("title")) + " — warmth restores two health."); game.audio.cue("collect")
+  state.heal(2 * state.HIT_HP); rest_times[id] = clock
+  if state.save_game(): game.toast(str(node.get_meta("title")) + " — warmth restores 40 HP."); game.audio.cue("collect")
   else: state.health = old; state.taken = flags; rest_times.erase(id); game.toast("Rest could not be saved. Try again.")
   return true
  if kind == "waystop_cache":

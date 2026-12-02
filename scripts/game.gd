@@ -2152,9 +2152,10 @@ func _commit_supply(id: String) -> bool:
 	if audio != null: audio.cue("collect", 1.08)
 	if mode == "play":
 		burst(player.global_position + Vector3.UP * 0.65, Color("#65b8ff") if id == "mana_potion" else Color("#a6e2a4"), 10)
+		if state.health > previous_health and hud != null and hud.has_method("notify_hit_points"): hud.notify_hit_points(state.health - previous_health)
 		if id == "mana_potion": toast("%s · restored %s mana" % [Crafting.item_name(id), String.num(state.mana - previous_mana, 1)])
 		elif food != null and food.is_food(id): food.eaten(id, state.health - previous_health)
-		else: toast("%s · restored %d health" % [Crafting.item_name(id), state.health - previous_health])
+		else: toast("%s · restored %d HP" % [Crafting.item_name(id), state.health - previous_health])
 	return true
 
 func track_location(id: String) -> void:
@@ -2398,7 +2399,7 @@ func _make_camp_smore() -> bool:
 	var items: Dictionary = state.items.duplicate(true); var slots: Array = state.inventory_slots().duplicate(true)
 	if not state.craft_recipe("smore", true): toast("Bring one marshmallow, one chocolate bar and one graham cracker."); return false
 	if not state.save_game(): state.items = items; state._slots = slots; toast("Could not save the s'more. All ingredients were kept."); return false
-	toast("Camp s'more made. Use it from your satchel or hotbar to restore three health."); return true
+	toast("Camp s'more made. Use it from your satchel or hotbar to restores 60 HP."); return true
 
 func toast(message: String, seconds: float = 4.0) -> void:
 	toast_text = message

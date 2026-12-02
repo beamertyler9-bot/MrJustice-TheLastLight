@@ -18,7 +18,7 @@ class PracticeCaster:
 	func magic_hands_busy() -> bool: return false
 	func grimoire_equipped() -> bool: return true
 	func receive_impulse(_value: Vector3) -> void: pass
-	func take_damage(amount: int) -> void: state.health = maxi(1, state.health - amount)
+	func take_damage(amount: int) -> void: state.health = maxi(1, state.health - amount * state.HIT_HP)
 
 class PracticeDummy:
 	extends CharacterBody3D

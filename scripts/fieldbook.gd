@@ -375,7 +375,7 @@ func draw_camp(mode: String) -> void:
 	center(Vector2(1004, 102), "A fire for the night", 28, PAPER, true)
 	center(Vector2(1018, 143), "Kettle on. Boots off. Stars above.", 14, FAINT)
 	action(Rect2(1180, 82, 48, 44), "×", "play")
-	var rows := [["Brew coffee", "coffee", "2 beans · restores 1 health", "coffee"], ["Roast marshmallow", "roast", "1 marshmallow · restores health", "roasted_marshmallow"], ["Make a s'more", "smore", "Mallow + chocolate + graham · heals 3", "smore"], ["Sit by the fire", "sit", "A little time to mend", ""], ["Sleep until morning", "sleep", "Rest, recover & save", ""]]
+	var rows := [["Brew coffee", "coffee", "2 beans · restores 20 HP", "coffee"], ["Roast marshmallow", "roast", "1 marshmallow · restores health", "roasted_marshmallow"], ["Make a s'more", "smore", "Mallow + chocolate + graham · heals 3", "smore"], ["Sit by the fire", "sit", "A little time to mend", ""], ["Sleep until morning", "sleep", "Rest, recover & save", ""]]
 	for i in range(rows.size()):
 		var y := 187 + i * 66
 		var rect := Rect2(816, y, 404, 60)

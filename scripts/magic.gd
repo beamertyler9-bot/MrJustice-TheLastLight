@@ -200,7 +200,7 @@ func _deliver(spell: Dictionary, origin: Vector3, target: Vector3, direction: Ve
 			ward_remaining = (3.0 + float(spell.power) * 0.8) * 1.6
 			_glyph(game.player.global_position + Vector3.UP * 0.62, spell, "ward", ward_remaining, 0.6)
 		"mend":
-			game.state.health = mini(game.state.max_health, game.state.health + maxi(1, int(ceilf(float(spell.power) * 0.6))))
+			game.state.heal(maxi(1, int(ceilf(float(spell.power) * 0.6))) * game.state.HIT_HP)
 			_glyph(game.player.global_position + Vector3.UP * 0.2, spell, "mend", 2.0, 1.0)
 		"step": _step(spell, target)
 		"strike": _strike_cast(spell, origin, target, context)
@@ -840,7 +840,7 @@ func _elemental_hit(enemy: Node3D, spell: Dictionary, context: Dictionary, chain
 			if wet: weave.remove_status(enemy, "wet")
 		"grove":
 			if not context.pool.healed:
-				context.pool.healed = true; game.state.health = mini(game.state.max_health, game.state.health + 1)
+				context.pool.healed = true; game.state.heal(game.state.HIT_HP / 2)
 				_glyph(game.player.global_position + Vector3.UP * 0.62, spell, "mend", 0.6, 0.4)
 		"light", "wind":
 			var direction: Vector3 = position - (game.player.global_position + Vector3.UP * 0.62); direction.y = 0
@@ -1219,7 +1219,7 @@ func _apply_layers(target: Node3D, center: Vector3, spell: Dictionary, context: 
 		if effect == "elemental":
 			if _live(target): _elemental_hit(target, spell, context)
 		elif effect == "heal":
-			if target == game.player: game.state.health = mini(game.state.max_health, game.state.health + maxi(1, int(spell.power)))
+			if target == game.player: game.state.heal(maxi(1, int(spell.power)) * game.state.HIT_HP)
 			elif target.get("health") != null: target.health = mini(int(target.get_meta("max_health", target.health + int(spell.power))), int(target.health) + int(spell.power))
 		elif effect == "shield" and target == game.player:
 			ward_strength = maxi(ward_strength, int(spell.power) + 1); ward_remaining = maxf(ward_remaining, float(spell.duration))

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.90.0
+
+Health overhaul: a traditional HP bar replaces the lantern pips.
+- 100 HP to start. Every former heart is 20 HP: armour, trinkets and keepsakes add 20–40 max HP each, and the bar grows longer as max HP rises.
+- Enemy hits deal about 20 HP per hit with a little variation (bosses and heavy blows more), so damage reads as numbers.
+- Animated bar: the fill drops at once, a pale chip of lost health lingers and then drains, heals fill in smoothly with a green preview, and "-18" or "+60" numbers pop beside the bar. Faint notches mark every 20 HP.
+- At 25% HP or less the bar pulses and the screen edges glow red (was: only on the last heart).
+- Food, tonics, coffee, waystop rests, Mend and other heal spells, Campfire Warmth (now steady regeneration) and Ward all work in HP, and every description and toast says HP instead of hearts.
+- Existing saves convert automatically (hearts × 20).
+
 ## 0.89.5
 
 - All weapons and tools (swords, axes, pickaxes, lances, daggers, hammers, mace, spear, halberd) are drawn 20% bigger; grips are re-seated so the fist stays on the handle. The fire staff and orb are unchanged.

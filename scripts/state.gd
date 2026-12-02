@@ -18,8 +18,12 @@ var geography_revision: int = 1
 var expanded_world: bool = false
 var stamina: float = 100.0
 var max_stamina: float = 100.0
-var health: int = 5
-var max_health: int = 5
+## Health is a traditional hit-point bar. One "hit" of enemy damage, one food heal step
+## and one point of max-health gear are all worth HIT_HP; a fresh hero has BASE_HEALTH.
+const HIT_HP := 20
+const BASE_HEALTH := 100
+var health: int = BASE_HEALTH
+var max_health: int = BASE_HEALTH
 var speed_bonus: float = 1.0
 var items: Dictionary = _new_inventory()
 var taken: Dictionary = {}
@@ -202,13 +206,13 @@ func has_ability(id: String) -> bool:
 	return shrines.get(id, false) == true
 
 func refresh_stats() -> void:
-	max_health = 5
+	max_health = BASE_HEALTH
 	for id in Crafting.UPGRADES:
 		if upgrades.get(id, false) == true:
-			max_health += int(Crafting.UPGRADES[id].get("health", 0))
+			max_health += int(Crafting.UPGRADES[id].get("health", 0)) * HIT_HP
 	# Keepsakes from solving each region's trouble (see story.gd).
 	var keepsakes: Dictionary = load("res://scripts/story.gd").keepsake_bonus(taken)
-	max_health += int(keepsakes.health)
+	max_health += int(keepsakes.health) * HIT_HP
 	max_stamina = 100.0 + float(keepsakes.stamina)
 	speed_bonus = 1.0 + float(keepsakes.speed)
 	max_mana = Spellbook.MAX_MANA + float(keepsakes.mana)
@@ -220,6 +224,13 @@ func refresh_stats() -> void:
 	mana = clampf(mana, 0.0, max_mana)
 	health = clampi(health, 0, max_health)
 	stamina = clampf(stamina, 0.0, max_stamina)
+
+## Restore hit points, never past the bar. Returns how much was actually restored.
+func heal(amount: int) -> int:
+	if amount <= 0 or health <= 0: return 0
+	var before := health
+	health = mini(max_health, health + amount)
+	return health - before
 
 func use_tonic() -> bool:
 	return use_supply("tonic")
@@ -236,12 +247,12 @@ func use_supply(id: String) -> bool:
 		if Food.is_food(id):
 			# Treats with a boost can be eaten even at full health.
 			if health >= max_health and Food.FOODS[id].boosts.is_empty(): return false
-			health = mini(max_health, health + int(Food.FOODS[id].heal))
+			heal(int(Food.FOODS[id].heal) * HIT_HP)
 		else:
 			if id not in ["coffee", "tonic"] or health >= max_health:
 				return false
 			var healing: int = 1 if id == "coffee" else 3
-			health = mini(max_health, health + healing)
+			heal(healing * HIT_HP)
 	items[id] = int(items[id]) - 1
 	_reconcile_slots()
 	return true
@@ -498,7 +509,7 @@ func save_game(path: String = "user://journey.json") -> bool:
 	if magic.is_empty() or not CampGround.valid(camp_clearings): return false
 	if not preload("res://scripts/world_loot.gd").valid(world_loot, MAX_ITEMS) or loot_epoch < 0 or loot_epoch > 2147483647: return false
 	_reconcile_slots()
-	var data = {"version": 1, "seed": seed_value, "health": health, "max_health": max_health,
+	var data = {"version": 1, "seed": seed_value, "health": health, "max_health": max_health, "health_scale": HIT_HP,
 		"world_id": "mr-justice-world-01" if expanded_world else "legacy-valley",
 		"terrain_revision": terrain_revision, "geography_revision": geography_revision if expanded_world else 0,
 		"stamina": stamina, "max_stamina": max_stamina, "items": items, "taken": taken, "world_loot": world_loot, "loot_epoch": loot_epoch,
@@ -748,7 +759,10 @@ func load_game(path: String = "user://journey.json") -> bool:
 	mana = magic.mana
 	refresh_stats()
 	stamina = clampf(float(data.get("stamina", max_stamina)), 0.0, max_stamina)
-	health = clampi(int(data.get("health", 5)), 1, max_health)
+	# Saves from before the health bar stored whole hearts; scale them up to hit points.
+	var saved_health := int(data.get("health", 5))
+	if not data.has("health_scale"): saved_health *= HIT_HP
+	health = clampi(saved_health, 1, max_health)
 	items = _new_inventory()
 	for id in data.items:
 		items[id] = int(data.items[id])

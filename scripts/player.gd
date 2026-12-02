@@ -1894,11 +1894,15 @@ func take_damage(amount: int) -> void:
 	stop_light_flight()
 	cancel_magic()
 	hit_cooldown = 1.35
+	# Damage arrives in hits; each hit is HIT_HP hit points, give or take a little.
+	var hit_points := maxi(1, roundi(float(amount * state.HIT_HP) * randf_range(0.88, 1.12)))
 	var health_before: int = state.health
-	state.health -= amount
+	state.health = maxi(0, state.health - hit_points)
 	if game != null and "hud" in game and game.hud != null and game.hud.has_method("notify_damage"):
 		game.hud.notify_damage(health_before, state.health, state.max_health)
 	visual_action("hurt", float(amount))
+	if game != null and "hud" in game and game.hud != null and game.hud.has_method("notify_hit_points"):
+		game.hud.notify_hit_points(-hit_points)
 	camera_trauma = minf(1, camera_trauma + 0.55)
 	camera_kick(visual.global_basis.z if visual != null else Vector3.BACK, 0.09)
 	feel_hit_stop(0.075)

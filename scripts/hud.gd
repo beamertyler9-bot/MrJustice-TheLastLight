@@ -53,8 +53,15 @@ var frame_dt: float = 1.0 / 60.0
 var hover_values: Dictionary = {}
 var press_values: Dictionary = {}
 var drawing_offset: Vector2 = Vector2.ZERO
-var displayed_health: int = 5
+var displayed_health: int = 100
 var health_flash: float = 0.0
+# Health bar animation: the fill drops at once, a pale "chip" of lost health lingers then
+# drains after it; heals fill smoothly. A number pops off the bar on every hit.
+var _bar_fill := -1.0
+var _bar_chip := -1.0
+var _chip_hold := 0.0
+var _hp_pop := 0
+var _hp_pop_time := 0.0
 var magic_ui
 const Spellbook = preload("res://scripts/spellbook.gd")
 
@@ -119,6 +126,7 @@ func _process(dt: float) -> void:
 	for key in press_values.keys():
 		press_values[key] = maxf(0, float(press_values[key]) - dt * 5.0)
 	displayed_health = game.state.health
+	_tick_health_bar(dt)
 	_tick_feedback(dt)
 	health_flash = maxf(0, health_flash - dt * 2.5)
 	damage_feedback.tick(dt)
@@ -1276,30 +1284,87 @@ func _draw_quest_card(rect: Rect2, request: Dictionary, alpha: float) -> void:
 	icon(rect.position + Vector2(292, 25), "grimoire", 0.5, Color(Art.BRASS.lightened(0.4), alpha))
 
 
+## The health bar's geometry: a portrait medallion, then a bar that grows a little with
+## max HP (100 HP = 224 px, capped so it never runs into the compass).
 func health_layout(maximum: int, current: int) -> Dictionary:
-	var pips: Array = []
-	maximum = clampi(maximum, 1, 24)
-	var columns := mini(maximum, 12)
-	var side := minf(34.0, (336.0 - 7.0 * (columns - 1)) / columns)
-	for i in range(maximum):
-		var row := i / 12
-		var origin := Vector2(112 + (i % 12) * (side + 7), 29 if maximum <= 12 else 23 + row * 31)
-		pips.append({"rect": Rect2(origin, Vector2.ONE * side), "filled": i < current})
-	return {"medallion": Rect2(22, 20, 86, 86), "pips": pips}
+	var width := clampf(224.0 + float(maxi(0, maximum - 100)) * 0.9, 224.0, 330.0)
+	return {"medallion": Rect2(22, 20, 86, 86), "bar": Rect2(116, 34, width, 24),
+		"fraction": clampf(float(current) / float(maxi(1, maximum)), 0.0, 1.0)}
+
+func notify_hit_points(change: int) -> void:
+	_hp_pop = change
+	_hp_pop_time = 1.1
+
+func _tick_health_bar(dt: float) -> void:
+	var target := float(game.state.health)
+	var maximum := float(maxi(1, game.state.max_health))
+	if _bar_fill < 0.0 or game.mode in ["menu", "loading"] or not ui_motion_enabled():
+		_bar_fill = target; _bar_chip = target; _chip_hold = 0.0
+	elif target < _bar_fill:
+		_bar_chip = maxf(_bar_chip, _bar_fill)
+		_bar_fill = target
+		_chip_hold = 0.5
+	elif target > _bar_fill:
+		_bar_fill = move_toward(_bar_fill, target, dt * maxf(60.0, maximum * 0.8))
+	if _chip_hold > 0.0: _chip_hold -= dt
+	else: _bar_chip = move_toward(_bar_chip, _bar_fill, dt * maximum * 0.7)
+	_bar_chip = maxf(_bar_chip, _bar_fill)
+	_hp_pop_time = maxf(0.0, _hp_pop_time - dt)
 
 func _draw_lantern_health() -> void:
-	var status := health_layout(game.state.max_health, game.state.health)
-	var pips: Array = status.pips
-	var end_x := 112.0
-	for pip in pips: end_x = maxf(end_x, pip.rect.end.x)
+	var maximum: int = maxi(1, game.state.max_health)
+	var current: int = clampi(game.state.health, 0, maximum)
+	var status := health_layout(maximum, current)
+	var bar: Rect2 = status.bar
+	var end_x := bar.end.x
 	draw_colored_polygon(PackedVector2Array([Vector2(93, 23), Vector2(end_x + 20, 23), Vector2(end_x + 10, 54), Vector2(end_x + 20, 82), Vector2(93, 82)]), Color(Art.NIGHT, 0.9))
 	draw_line(Vector2(102, 24), Vector2(end_x + 18, 24), Color(Art.SILVER, 0.7), 1.2, true)
 	Art.draw_fitted(self, Art.texture("portrait"), status.medallion)
 	var pulse: float = damage_feedback.snapshot().portrait_alpha
 	if pulse > 0.0:
 		draw_arc(status.medallion.get_center(), 44 + pulse * 5, 0, TAU, 64, Color(Art.RED, pulse), 2.0, true)
-	for pip in pips:
-		Art.draw_fitted(self, Art.texture("head" if pip.filled else "head_empty"), pip.rect)
+	var fill_fraction := clampf((_bar_fill if _bar_fill >= 0.0 else float(current)) / float(maximum), 0.0, 1.0)
+	var chip_fraction := clampf((_bar_chip if _bar_chip >= 0.0 else float(current)) / float(maximum), 0.0, 1.0)
+	var inner := bar.grow(-3.0)
+	draw_rect(bar, Color("#0b1417", 0.95))
+	draw_rect(inner, Color("#2a1416", 0.95))
+	# Lost health lingers as a pale chip before draining away.
+	if chip_fraction > fill_fraction:
+		draw_rect(Rect2(inner.position + Vector2(inner.size.x * fill_fraction, 0), Vector2(inner.size.x * (chip_fraction - fill_fraction), inner.size.y)), Color("#f3d79a"))
+	# Healing: the true value shows faintly ahead while the fill catches up.
+	var true_fraction := float(current) / float(maximum)
+	if true_fraction > fill_fraction + 0.002:
+		draw_rect(Rect2(inner.position + Vector2(inner.size.x * fill_fraction, 0), Vector2(inner.size.x * (true_fraction - fill_fraction), inner.size.y)), Color("#7fd88a", 0.55))
+	var low := true_fraction <= 0.25 and current > 0
+	var beat := (0.5 + 0.5 * sin(clock * 6.0)) if low and ui_motion_enabled() else 0.0
+	var base := Color("#c8312b").lerp(Color("#ff5a45"), beat * 0.6)
+	var fill := Rect2(inner.position, Vector2(inner.size.x * fill_fraction, inner.size.y))
+	if fill.size.x > 0.5:
+		draw_rect(fill, base)
+		draw_rect(Rect2(fill.position, Vector2(fill.size.x, fill.size.y * 0.38)), Color(1.0, 0.72, 0.62, 0.32))
+		draw_rect(Rect2(fill.position + Vector2(0, fill.size.y - 3), Vector2(fill.size.x, 3)), Color(0.35, 0.02, 0.02, 0.45))
+	# A faint notch every hit's worth of health, so the bar still reads in "hits".
+	var step := float(game.state.HIT_HP) / float(maximum)
+	var notch := step
+	while notch < 0.999:
+		var x := inner.position.x + inner.size.x * notch
+		draw_line(Vector2(x, inner.position.y + 2), Vector2(x, inner.end.y - 2), Color(0.04, 0.06, 0.07, 0.45), 1.0)
+		notch += step
+	draw_rect(bar, Color(Art.SILVER, 0.75), false, 1.5)
+	var label := "%d / %d" % [current, maximum]
+	var size_value := 15
+	var w := body_font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, size_value).x
+	var at := Vector2(bar.get_center().x - w * 0.5, bar.position.y + 18)
+	draw_string_outline(body_font, at, label, HORIZONTAL_ALIGNMENT_LEFT, -1, size_value, 4, Color(Art.NIGHT, 0.95))
+	draw_string(body_font, at, label, HORIZONTAL_ALIGNMENT_LEFT, -1, size_value, Color(Art.PAPER))
+	txt(Vector2(bar.position.x + 2, bar.end.y + 3), "HP", 10, Color(Art.SILVER, 0.85))
+	if _hp_pop_time > 0.0 and _hp_pop != 0:
+		var rise := 1.0 - _hp_pop_time / 1.1
+		var fade := clampf(_hp_pop_time / 0.4, 0.0, 1.0)
+		var pop := ("%d" % _hp_pop) if _hp_pop < 0 else ("+%d" % _hp_pop)
+		var pop_at := Vector2(bar.end.x + 8.0, bar.position.y + 19 - rise * 16.0)
+		draw_string_outline(body_font, pop_at, pop, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, 4, Color(Art.NIGHT, 0.9 * fade))
+		draw_string(body_font, pop_at, pop, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(Color("#ff8a7a") if _hp_pop < 0 else Color("#8be89a"), fade))
 	if not wallet_visible(): return
 	var shards := "%03d" % int(game.state.items.get("shard", 0))
 	var bump := sin(clampf(_shard_bump, 0.0, 1.0) * PI) if ui_motion_enabled() else 0.0
@@ -1403,9 +1468,9 @@ func _unlocal() -> void:
 	draw_set_transform(drawing_offset * ratio, 0, ratio)
 
 
-## Down to the last lantern: the screen edges glow red with a slow heartbeat.
+## A quarter health or less: the screen edges glow red with a slow heartbeat.
 func _draw_last_light() -> void:
-	if game.state.max_health <= 1 or game.state.health != 1: return
+	if game.state.health <= 0 or float(game.state.health) > float(game.state.max_health) * 0.25: return
 	var beat := 0.5 + 0.5 * sin(clock * 5.2) if ui_motion_enabled() else 0.6
 	var strength := (0.08 if bool(game.state.settings.get("low_flash", false)) else 0.2) * (0.55 + beat * 0.45)
 	var edge := Color(0.55, 0.04, 0.03, strength); var clear := Color(0.55, 0.04, 0.03, 0.0)

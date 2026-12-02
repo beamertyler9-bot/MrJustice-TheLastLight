@@ -325,7 +325,7 @@ static func _describe_stage(s: Dictionary) -> String:
 	elif s.form == "mend": effect = "heals the caster"
 	elif s.form == "step": effect = "stops at cover"
 	var action: String = {"volley": "%d %s projectiles" % [s.count, s.trajectory], "beam": "instant line of magic", "burst": "visible area of %.1f m" % s.radius,
-		"ward": "absorbs %d damage for %.1f s" % [s.power + 1, 3.0 + s.power * 0.8], "mend": "restores %d hearts" % maxi(1, int(ceilf(s.power * 0.6))), "step": "moves up to %.1f m toward aim" % s.radius,
+		"ward": "absorbs %d damage for %.1f s" % [(s.power + 1) * 20, 3.0 + s.power * 0.8], "mend": "restores %d HP" % (maxi(1, int(ceilf(s.power * 0.6))) * 20), "step": "moves up to %.1f m toward aim" % s.radius,
 		"touch": "contact within 2 m", "field": "field of %.1f m for %.1f s" % [s.radius, s.duration],
 		"cone": "%.0f° cone within %.1f m" % [s.cone_angle, s.range], "rain": "%d falling projectiles over %.1f m" % [s.count, s.radius],
 		"orbitals": "%d orbiting projectiles, held %.1f s then released" % [s.count, s.hold_time], "trap": "trap of %.1f m for %.1f s" % [s.radius, s.duration],
