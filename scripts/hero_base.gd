@@ -97,6 +97,8 @@ var weapon_style: String = ""
 var _offhand_mount: Node3D
 var _offhand_weapons: Dictionary = {}
 var _caster_props: Dictionary = {}
+const STAFF_REST := Vector3(0.42, -0.04, -0.3)
+const STAFF_PALM := Basis(Vector3(-1, 0, 0), Vector3(0, 0, -1), Vector3(0, -1, 0))
 
 ## Every weapon swings with one of the hero's animation families: swords (and katanas,
 ## rapiers, lances, spears), one-handed chops (axes, maces), two-handed overhead blows
@@ -450,12 +452,13 @@ func _create_equipment() -> void:
 	for id in ["fire_staff", "sun_orb"]:
 		var prop := Node3D.new()
 		prop.name = id
-		hands[0].add_child(prop)
+		# The staff is a weapon: it goes in the sword hand. The orb floats over the off palm.
+		hands[1 if id == "fire_staff" else 0].add_child(prop)
 		WeaponModels.build(prop, id)
 		if id == "fire_staff":
-			# Gripped upright in the off hand, the crystal above head height.
-			prop.position = Vector3(0.02, -0.1, 0.1)
-			prop.rotation = Vector3(PI * 0.5, 0, 0)
+			# Gripped upright in the weapon hand, the crystal above head height.
+			prop.position = Vector3(-0.02, -0.1, -0.1)
+			prop.rotation = Vector3(-PI * 0.5, 0, 0)
 		else:
 			# Floating just above the open palm.
 			prop.position = Vector3(0, -0.36, 0.16)
@@ -552,11 +555,20 @@ func _refresh_grimoire(motion: String) -> void:
 		_grimoire_page.rotation.z = 0.0
 
 func _apply_grimoire_rest(dt: float) -> void:
-	var staff := weapon_item == "fire_staff"
-	_solve_arm(0, Vector3(-0.46, -0.02, -0.36) if staff else Vector3(-0.44, 0.06, -0.46), _grimoire_pose_weight)
+	if weapon_item == "fire_staff":
+		# Staff planted upright in the weapon hand, held a little out from the body.
+		_solve_arm(1, Vector3(STAFF_REST.x, STAFF_REST.y, STAFF_REST.z), _grimoire_pose_weight)
+		_orient_palm(1, torso.basis.orthonormalized().inverse() * STAFF_PALM, _grimoire_pose_weight)
+		hands[1].set_pose(dt, 0.95, 1.5, 0.8, 0.0, 36.0)   # a closed grip round the staff
+		return
+	_solve_arm(0, Vector3(-0.44, 0.06, -0.46), _grimoire_pose_weight)
 	_orient_palm(0, torso.basis.orthonormalized().inverse() * Basis(Vector3.RIGHT, Vector3.FORWARD, Vector3.UP), _grimoire_pose_weight)
-	if staff: hands[0].set_pose(dt, 0.95, 1.5, 0.8, 0.0, 36.0)   # a closed grip round the staff
-	else: hands[0].set_pose(dt, 0.35, 0.55, 0.35, 0.25, 36.0)
+	hands[0].set_pose(dt, 0.35, 0.55, 0.35, 0.25, 36.0)
+
+func caster_prop_visible() -> bool:
+	for key in _caster_props:
+		if _caster_props[key].visible: return true
+	return false
 
 func is_grimoire_casting() -> bool:
 	return _grimoire_left > 0.0
@@ -570,6 +582,9 @@ func _grimoire_blocked(motion: String) -> bool:
 func _apply_grimoire_pose(dt: float) -> void:
 	var p = 1.0 - _grimoire_left / _grimoire_duration
 	var weight = smoothstep(0.0, 0.18, p) * (1.0 - smoothstep(0.78, 1.0, p))
+	if weapon_item == "fire_staff":
+		_apply_staff_cast(dt, p, weight)
+		return
 	var angle = -PI * 0.5 + TAU * smoothstep(0.12, 0.6, p)
 	var trace = Vector3(-0.02 + cos(angle) * 0.13, 0.25 + sin(angle) * 0.1, -0.59 + sin(angle) * 0.04)
 	var release = smoothstep(0.48, 0.6, p)
@@ -589,6 +604,24 @@ func _apply_grimoire_pose(dt: float) -> void:
 	var attention = weight * (1.0 - exp(-dt * 14.0))
 	head.rotation.x = lerp_angle(head.rotation.x, -0.14, attention)
 	head.rotation.y = lerp_angle(head.rotation.y, 0.12, attention)
+
+## Casting with the fire staff: draw it back over the shoulder, sweep it round and thrust
+## the crystal at the target on release, the off hand thrown open toward the spell.
+func _apply_staff_cast(dt: float, p: float, weight: float) -> void:
+	var back := smoothstep(0.05, 0.4, p)
+	var thrust := smoothstep(0.45, 0.6, p)
+	var raised := Vector3(0.3, 0.42, -0.18)
+	var forward := Vector3(0.16, 0.3, -0.72)
+	var hand := STAFF_REST.lerp(raised, back).lerp(forward, thrust)
+	_solve_arm(1, _grimoire_origins[1].lerp(hand, weight), 1.0)
+	var tilt := Basis(Vector3.RIGHT, -0.9 * thrust + 0.35 * back * (1.0 - thrust))
+	_orient_palm(1, torso.basis.orthonormalized().inverse() * (tilt * STAFF_PALM), weight)
+	hands[1].set_pose(dt, 0.95, 1.5, 0.8, 0.0, 60.0)
+	var open_hand := Vector3(-0.3, 0.22, -0.52).lerp(Vector3(-0.24, 0.3, -0.66), thrust)
+	_solve_arm(0, _grimoire_origins[0].lerp(open_hand, weight * 0.8), 1.0)
+	hands[0].set_pose(dt, 0.12, 0.2, 0.05, 0.9, 60.0)
+	var attention = weight * (1.0 - exp(-dt * 14.0))
+	head.rotation.x = lerp_angle(head.rotation.x, -0.1, attention)
 
 func _create_tool(id: String) -> void:
 	var tool = Node3D.new()
@@ -1430,7 +1463,7 @@ func _advance_pose(dt: float, motion: String, speed: float) -> void:
 	authored_climb.pose(self, dt, climb * (1.0 - mantle))
 	if is_grimoire_casting():
 		_apply_grimoire_pose(dt)
-	elif _grimoire.visible:
+	elif _grimoire.visible or caster_prop_visible():
 		_apply_grimoire_rest(dt)
 	supply_pour.pose(dt)
 	_dodge_tuck = 0.0

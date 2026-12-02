@@ -257,7 +257,7 @@ func _phoenix_cross() -> void:
 		game.comic_impact("BLAZE!", centre + Vector3.UP * 1.2, Color("#ffb060"))
 		_shake(0.25, 90)
 	)
-	_later(0.55, func() -> void: _phoenix_dive(target))
+	_later(0.4, func() -> void: _phoenix_dive(target))
 
 func _phoenix_dive(target: Vector3) -> void:
 	var facing := _facing()
@@ -271,7 +271,7 @@ func _phoenix_dive(target: Vector3) -> void:
 	bird.global_position = start
 	var trail := [0.0]
 	var landed := [false]
-	var duration := 1.7
+	var duration := 0.9
 	Fx.spawn(self, start, duration, func(_node: Node3D, age: float, dt: float) -> void:
 		if not is_instance_valid(bird): return
 		if age >= duration:
@@ -280,8 +280,9 @@ func _phoenix_dive(target: Vector3) -> void:
 				bird.queue_free()
 				_phoenix_impact(target)
 			return
-		var t := smoothstep(0.0, 1.0, age / duration) * 0.35 + (age / duration) * 0.65
-		t = minf(1.0, t * t * 0.4 + t * 0.6)
+		# A fast stoop: it comes in quick and keeps accelerating into the strike.
+		var u := age / duration
+		var t := minf(1.0, u * 0.55 + u * u * 0.45)
 		var a := start.lerp(bend, t); var b := bend.lerp(end, t)
 		var at := a.lerp(b, t)
 		var ahead := (b - a).normalized()
@@ -364,6 +365,33 @@ func _phoenix_impact(target: Vector3) -> void:
 
 # --- Final Judgement ------------------------------------------------------------------
 
+## A golden crescent of light cut from the sword, flying from `from` down onto `to`.
+func _light_slash(from: Vector3, to: Vector3, travel: float) -> void:
+	var dir := (to - from).normalized()
+	var looks := [[Color("#ffb830"), 2.4], [Color("#fff6d0"), 3.0], [Color("#ffd75a"), 2.2]]
+	var meshes := [Fx.crescent(150.0, 0.4), Fx.crescent(140.0, 0.14), Fx.arc_band(140.0, 1.4)]
+	var mats := []
+	for look in looks: mats.append(Fx.glow_material(look[0], look[1]))
+	var flat := Vector3(dir.x, 0, dir.z).normalized() if Vector2(dir.x, dir.z).length() > 0.05 else _facing()
+	var basis := Basis.looking_at(dir, Vector3.UP if absf(dir.y) < 0.97 else flat) * Basis(Vector3.BACK, 0.75)
+	var trail := [0.0]
+	var fx := Fx.spawn(self, from, travel + 0.12, func(node: Node3D, age: float, dt: float) -> void:
+		var t := minf(1.0, age / travel)
+		node.global_position = from.lerp(to, t * t * 0.3 + t * 0.7)
+		var radius := lerpf(1.4, 3.6, t)
+		for child in node.get_children():
+			if child is MeshInstance3D: child.scale = Vector3(radius, 1.0, radius)
+		var fade := 1.0 - smoothstep(0.85, 1.0, age / (travel + 0.12))
+		for m in mats: Fx.fade(m, fade)
+		trail[0] -= dt
+		if trail[0] <= 0.0:
+			trail[0] = 0.03
+			game.burst(node.global_position, Color("#ffe27a"), 3)
+	)
+	fx.global_basis = basis
+	for k in meshes.size(): Fx.mesh_node(fx, meshes[k], mats[k])
+	Fx.light(fx, Color("#ffd75a"), 4.0, 9.0)
+
 func _final_judgement() -> void:
 	var p = game.player
 	var target := aim_point(26.0)
@@ -382,6 +410,7 @@ func _final_judgement() -> void:
 	var struck := [false]
 	var pulses := [0]
 	var hit_clock := [0.0]
+	var slashed := [false]
 	var sigil_mat := Fx.glow_material(Color("#ffd75a"), 1.8)
 	var warn_mat := Fx.glow_material(Color("#fff2b0"), 1.6)
 	var shell_mat := Fx.glow_material(Color("#ffb830"), 1.0)
@@ -396,6 +425,15 @@ func _final_judgement() -> void:
 			p.special_velocity = Vector3(0, rise, 0)
 			var look: Vector3 = target - p.global_position; look.y = 0
 			if look.length() > 0.3: p.visual.rotation.y = lerp_angle(p.visual.rotation.y, atan2(-look.x, -look.z), minf(1.0, dt * 6.0))
+		# High in the air he cuts down at the foe; the wave of light from the blade flies
+		# out and calls the pillar down where it lands.
+		if age >= 1.2 and not slashed[0] and is_instance_valid(p):
+			slashed[0] = true
+			p.visual_action("attack", 1.0, 2)
+			_sound("arc_slash", -4.0, 0.8)
+			_later(0.14, func() -> void:
+				if is_instance_valid(p): _light_slash(p.global_position + Vector3.UP * 1.2 + _facing() * 0.6, target + Vector3.UP * 0.6, 0.55)
+			)
 		var sigil: Node3D = node.get_child(0)
 		sigil.rotation.y += dt * 0.6
 		sigil.scale = Vector3.ONE * lerpf(0.2, 9.5, smoothstep(0.9, 1.7, age))

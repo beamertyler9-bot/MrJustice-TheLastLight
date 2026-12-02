@@ -25,7 +25,7 @@ const LOOK := {
 	"dawn": ["#f3f6ff", 0.7, 0.18], "wrap_red": ["#8e2c25", 0.0, 0.8], "wrap_black": ["#1d1a1c", 0.0, 0.85], "wrap_blue": ["#2f4f86", 0.0, 0.8],
 	"wrap_white": ["#e9e1cf", 0.0, 0.85], "bone": ["#d9ccad", 0.0, 0.7], "gem_blue": ["#4fb7ff", 0.1, 0.1], "gem_sun": ["#fff0a0", 0.1, 0.1], "gem_fire": ["#ff8a2a", 0.1, 0.1],
 }
-const GLOW := {"mythril_rune": ["#6fd0ff", 2.2], "ember_glow": ["#ff5a14", 2.2], "sun_glow": ["#fff0a6", 2.6], "gem_blue": ["#4fb7ff", 1.6],
+const GLOW := {"gold_inlay": ["#ffb02a", 1.4], "mythril_rune": ["#6fd0ff", 2.2], "ember_glow": ["#ff5a14", 2.2], "sun_glow": ["#fff0a6", 2.6], "gem_blue": ["#4fb7ff", 1.6],
 	"gem_sun": ["#fff0a0", 2.4], "gem_fire": ["#ff8a2a", 2.6], "prism_glow": ["#d8b8ff", 1.2], "dawn_glow": ["#ffffff", 1.0], "obsidian_sheen": ["#6b3fa8", 0.5]}
 
 static func material(key: String) -> StandardMaterial3D:
@@ -503,35 +503,80 @@ static func _pickaxe(kit: Kit, tier: String) -> void:
 			kit.lathe("gold", [Vector2(0.03, -0.05), Vector2(0.075, -0.045), Vector2(0.08, 0.0), Vector2(0.075, 0.045), Vector2(0.03, 0.05)], 12, disc)
 			kit.lathe("gem_sun", [Vector2(0.001, -0.06), Vector2(0.04, -0.035), Vector2(0.045, 0.0), Vector2(0.04, 0.035), Vector2(0.001, 0.06)], 8, disc)
 
+## One-handed lances: a long conical point that dominates the weapon, a hand guard
+## (vamplate) right in front of the grip, and a counterweighted butt behind the hand.
+## Both are a little longer than a sword (about 1.7 against a sword's 1.35).
 static func _lance(kit: Kit, tier: String) -> void:
-	var k := _tier_keys(tier)
-	var body: String = "steel" if tier == "steel" else "sunsteel"
-	# Butt cap, grip, then the vamplate (a cone guarding the hand) and a long tapering lance.
-	_pommel(kit, k.trim, -0.58, 0.05, "pear")
-	kit.lathe(body, [Vector2(0.04, -0.55), Vector2(0.05, -0.32)], 8)
-	_grip(kit, k.grip, -0.3, 0.1, 0.034, 4, k.wrap)
-	kit.lathe(body, [Vector2(0.045, 0.1), Vector2(0.2, 0.2), Vector2(0.3, 0.3), Vector2(0.29, 0.33), Vector2(0.1, 0.28)], 12)
-	var sides := 8
 	if tier == "sunsteel":
-		kit.lathe("sunsteel", [Vector2(0.16, 0.26), Vector2(0.15, 0.4), Vector2(0.1, 1.0), Vector2(0.055, 1.6), Vector2(0.018, 1.95), Vector2(0.001, 2.08)], sides, Transform3D.IDENTITY, 0.2)
-		# Spiral of light up the lance and rays from the vamplate.
-		for i in 12:
-			var a := float(i) * 0.9
-			var yy := 0.34 + float(i) * 0.13
-			var r := lerpf(0.152, 0.03, (yy - 0.3) / 1.7)
-			kit.box("sun_glow", Vector3(cos(a) * r, yy, sin(a) * r), Vector3(0.016, 0.07, 0.016), Basis(Vector3.UP, -a))
-		for i in 12:
-			var a2 := TAU * float(i) / 12.0
-			var dir := Vector3(cos(a2), 0, sin(a2))
-			kit.loft("gold", DIAMOND, [{"y": 0.0, "w": 0.02, "t": 0.012}, {"y": 0.11 if i % 2 == 0 else 0.07, "w": 0.0, "t": 0.0}],
-				Transform3D(Basis(dir.cross(Vector3.UP).normalized(), -PI * 0.5), Vector3(0, 0.31, 0) + dir * 0.28))
-		kit.lathe("gem_sun", [Vector2(0.001, 2.0), Vector2(0.03, 2.08), Vector2(0.001, 2.2)], 6)
-	else:
-		kit.lathe("steel", [Vector2(0.15, 0.26), Vector2(0.14, 0.42), Vector2(0.095, 1.0), Vector2(0.05, 1.6), Vector2(0.001, 2.1)], sides)
-		kit.lathe("brass", [Vector2(0.118, 0.4), Vector2(0.122, 0.44), Vector2(0.116, 0.48)], sides)
-		for i in 8:
-			var a := TAU * float(i) / 8.0
-			kit.box("steel_dark", Vector3(cos(a) * 0.118, 0.75, sin(a) * 0.118), Vector3(0.014, 0.66, 0.014), Basis(Vector3.UP, -a) * Basis(Vector3(-sin(a), 0, cos(a)), 0.07))
+		_sunsteel_lance(kit)
+		return
+	# Steel: a dark storm-grey cone, faintly fluted, on a short wrapped grip with a brass
+	# collar where the point seats.
+	_pommel(kit, "steel_dark", -0.37, 0.034, "pear")
+	kit.lathe("steel_dark", [Vector2(0.026, -0.36), Vector2(0.03, -0.33)], 8)
+	_grip(kit, "leather", -0.33, -0.02, 0.027, 4, "steel_dark")
+	kit.lathe("brass", [Vector2(0.03, -0.02), Vector2(0.042, 0.0), Vector2(0.042, 0.03), Vector2(0.034, 0.045), Vector2(0.046, 0.06), Vector2(0.046, 0.085), Vector2(0.04, 0.1)], 10)
+	# A small flared guard so the hand is covered when the point strikes home.
+	kit.lathe("steel_dark", [Vector2(0.04, 0.1), Vector2(0.085, 0.115), Vector2(0.088, 0.13), Vector2(0.072, 0.15)], 10)
+	kit.lathe("steel_dark", [Vector2(0.072, 0.15), Vector2(0.064, 0.3), Vector2(0.05, 0.55), Vector2(0.035, 0.8), Vector2(0.021, 1.03), Vector2(0.009, 1.22), Vector2(0.001, 1.32)], 8)
+	# Shallow spiral flutes running up the cone.
+	for i in 4:
+		var strip := []
+		for j in 9:
+			var f := float(j) / 8.0
+			var y := lerpf(0.18, 1.12, f)
+			var r: float = lerpf(0.066, 0.011, pow(f, 0.85))
+			var a := float(i) * TAU / 4.0 + f * 2.2
+			strip.append({"y": y, "w": 0.006 * (1.0 - f * 0.6), "t": 0.006 * (1.0 - f * 0.6), "x": cos(a) * r, "z": sin(a) * r})
+		kit.loft("iron_dark", DIAMOND, strip)
+	kit.lathe("brass", [Vector2(0.05, 0.53), Vector2(0.053, 0.55), Vector2(0.05, 0.57)], 8)
+
+## Sunsteel: a white-and-gold faceted crown of a vamplate with sun emblems and swept-back
+## points, a long faceted point inlaid with gold, and a slender rear shaft ending in a
+## gilded finial.
+static func _sunsteel_lance(kit: Kit) -> void:
+	kit.lathe("gold", [Vector2(0.001, -0.66), Vector2(0.016, -0.62), Vector2(0.024, -0.58), Vector2(0.014, -0.56), Vector2(0.022, -0.54), Vector2(0.012, -0.52)], 8)
+	for y in [-0.5, -0.45]:
+		kit.lathe("gold", [Vector2(0.018, y), Vector2(0.023, y + 0.012), Vector2(0.018, y + 0.024)], 8)
+	kit.lathe("steel_dark", [Vector2(0.017, -0.52), Vector2(0.019, -0.2)], 8)
+	_grip(kit, "wrap_white", -0.2, 0.02, 0.024, 3, "gold")
+	kit.lathe("gold", [Vector2(0.022, 0.02), Vector2(0.034, 0.035), Vector2(0.03, 0.055)], 8)
+	# The crown: a faceted, six-sided bulb, white with gold seams.
+	kit.lathe("dawn", [Vector2(0.03, 0.05), Vector2(0.08, 0.075), Vector2(0.125, 0.14), Vector2(0.136, 0.2), Vector2(0.112, 0.27), Vector2(0.08, 0.33)], 6)
+	kit.lathe("gold", [Vector2(0.135, 0.185), Vector2(0.139, 0.2), Vector2(0.134, 0.215)], 6)
+	kit.lathe("gold", [Vector2(0.079, 0.07), Vector2(0.083, 0.078), Vector2(0.079, 0.086)], 6)
+	for i in 6:
+		var a := TAU * float(i) / 6.0
+		var out := Vector3(cos(a), 0, sin(a))
+		var side := out.cross(Vector3.UP).normalized()
+		if i % 2 == 0:
+			# Swept-back crown points, angled out over the hand.
+			kit.loft("dawn", DIAMOND, [{"y": 0.0, "w": 0.055, "t": 0.026}, {"y": 0.15, "w": 0.032, "t": 0.014}, {"y": 0.3, "w": 0.0, "t": 0.0}],
+				Transform3D(Basis(side, -PI * 0.74), out * 0.115 + Vector3(0, 0.16, 0)))
+			kit.loft("gold", DIAMOND, [{"y": 0.0, "w": 0.014, "t": 0.03}, {"y": 0.2, "w": 0.0, "t": 0.0}],
+				Transform3D(Basis(side, -PI * 0.74), out * 0.119 + Vector3(0, 0.16, 0)))
+		else:
+			# A sun emblem on each of the other faces: a gold disc, rays and a bright gem.
+			var face := out * 0.13 + Vector3(0, 0.205, 0)
+			var facing := Basis(side, -0.2) * Basis(Vector3.UP, -a + PI * 0.5)
+			kit.lathe("gold", [Vector2(0.001, -0.004), Vector2(0.022, 0.0), Vector2(0.001, 0.004)], 10, Transform3D(Basis(side, PI * 0.5), face))
+			for r in 8:
+				var ray := TAU * float(r) / 8.0
+				var dir: Vector3 = (Vector3.UP * cos(ray) + side * sin(ray))
+				kit.box("gold", face + dir * 0.03 + out * 0.002, Vector3(0.006, 0.022 if r % 2 == 0 else 0.014, 0.004), Basis(out, ray) * Basis(Vector3.UP, -a + PI * 0.5))
+			kit.lathe("gem_sun", [Vector2(0.001, -0.006), Vector2(0.008, 0.0), Vector2(0.001, 0.008)], 6, Transform3D(Basis(side, PI * 0.5), face + out * 0.004))
+	# The point: a long faceted cone, white steel with gold inlay down three of its seams.
+	kit.lathe("gold", [Vector2(0.076, 0.32), Vector2(0.082, 0.335), Vector2(0.074, 0.35)], 6)
+	kit.lathe("dawn", [Vector2(0.075, 0.34), Vector2(0.06, 0.5), Vector2(0.043, 0.74), Vector2(0.026, 0.98), Vector2(0.011, 1.18), Vector2(0.001, 1.3)], 6)
+	for i in 3:
+		var a := TAU * float(i * 2) / 6.0
+		var strip := []
+		for j in 8:
+			var f := float(j) / 7.0
+			var y := lerpf(0.36, 0.95, f)
+			var r: float = lerpf(0.076, 0.03, f)
+			strip.append({"y": y, "w": 0.011 * (1.0 - f * 0.7), "t": 0.011 * (1.0 - f * 0.7), "x": cos(a) * r, "z": sin(a) * r})
+		kit.loft("gold_inlay", DIAMOND, strip)
 
 static func _halberd(kit: Kit, tier: String) -> void:
 	var k := _tier_keys(tier)
