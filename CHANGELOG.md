@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.89.1 — Arsenal tweaks (2026-12-02)
+
+- The fire staff is held in the weapon hand, upright, crystal up. It stays upright on
+  the run instead of swinging flat, and casting now draws the staff back and thrusts the
+  crystal at the target while the free hand opens toward the spell.
+- The phoenix dives in much faster, stooping and accelerating into the strike.
+- Final Judgement: hovering on the wings, Mr. Justice cuts down with the sunsteel sword
+  and a wave of golden light flies from the blade to where the pillar then falls.
+- Both lances redesigned, a little longer than a sword:
+  - Steel lance: a dark, faintly fluted cone with a brass collar and a small flared
+    guard on a short wrapped grip.
+  - Sunsteel lance: a faceted white crown of a vamplate with swept-back points and sun
+    emblems, a long faceted white point inlaid with gold, and a slender shaft ending in
+    a gilded finial.
+
 ## 0.89.0 — The arsenal: six tiers of tools and weapons (2026-12-02)
 
 Every tool and weapon was remodelled from research into how real blades, axes, pickaxes
