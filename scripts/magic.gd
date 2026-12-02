@@ -171,6 +171,11 @@ func release() -> bool:
 		last_release_error = "Your mana changed before release."; return false
 	cooldown_remaining = Spellbook.cooldown(spell)
 	_sequence += 1
+	if str(spell.get("custom", "")) != "" and game.get("weapon_spells") != null:
+		game.weapon_spells.deliver(spell, origin, target)
+		_cast_circles(spell, origin, target)
+		if game.get("audio") != null and game.audio.has_method("magic_cue"): game.audio.magic_cue(str(spell.element), "release", float(spell.power))
+		return true
 	release_charge = float(transaction.get("charge", 0.0))
 	weave.begin(spell, origin, target, _sequence)
 	release_charge = 0.0
@@ -307,6 +312,7 @@ func spell_id_active(id: String) -> bool:
 func unique_block(spell: Dictionary) -> String:
 	var id := str(spell.get("id", ""))
 	if UNIQUE_SPELLS.has(id) and spell_id_active(id): return str(UNIQUE_SPELLS[id])
+	if str(spell.get("custom", "")) == "seraph_rift" and game.get("weapon_spells") != null and game.weapon_spells.busy(): return "The rift is already open."
 	return ""
 
 ## Spells that keep pouring out of the hand after the cast (beams, breath cones).

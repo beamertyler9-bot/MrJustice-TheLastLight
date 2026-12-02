@@ -136,6 +136,11 @@ var lock_occlusion: float = 0.0
 var last_grounded_position: Vector3 = Vector3.ZERO
 var light_flight = preload("res://scripts/light_flight.gd").new()
 var light_wings: Node3D
+## Final Judgement: seconds left hovering on wings, and the velocity the special drives.
+var special_hover := 0.0
+## Seconds left of a spell cinematic (Seraph Rift): the hero stands still and watches.
+var cinematic := 0.0
+var special_velocity := Vector3.ZERO
 var _flight_safe_fall := false
 var _primary_jump_held := false
 
@@ -309,6 +314,11 @@ func _physics_process(dt: float) -> void:
 		try_auto_climb(move)
 	if light_flight.active:
 		_step_light_flight(dt, stick)
+	elif special_hover > 0.0:
+		special_hover = maxf(0.0, special_hover - dt)
+		velocity = special_velocity
+		motion = "seraph_hover"
+		_flight_safe_fall = true
 	elif dodge_time > 0.0:
 		var progress = 1.0 - dodge_time / DODGE_DURATION
 		var speed = lerpf(DODGE_SPEED, 2.0, smoothstep(0.45, 1.0, progress))
@@ -478,7 +488,7 @@ func _process(dt: float) -> void:
 	forward_climb_context()
 	visual.animate(dt, motion if active else "idle", Vector2(velocity.x, velocity.z).length() if active else 0.0)
 	if is_instance_valid(light_wings):
-		light_wings.tick(dt, active and light_flight.active, light_flight.boosting(), velocity, bool(state.settings.get("low_flash", false)), motion)
+		light_wings.tick(dt, active and (light_flight.active or special_hover > 0.0), light_flight.boosting(), velocity, bool(state.settings.get("low_flash", false)), motion)
 	if beam_contact >= 0:
 		beam_contact -= dt
 		if beam_contact <= 1.0e-06:
@@ -696,6 +706,7 @@ func _step_locomotion(dt: float, stick: Vector2, move: Vector3) -> void:
 		motion = "run" if running else "walk" if next.length_squared() > 0.0144 else "idle"
 
 func movement_input() -> Vector2:
+	if cinematic > 0.0: return Vector2.ZERO
 	var magnitude := clampf(control_move.length(), 0.0, 1.0)
 	var stick := control_move.normalized() * inverse_lerp(STICK_DEADZONE, 1.0, maxf(magnitude, STICK_DEADZONE))
 	if game != null:
@@ -706,6 +717,7 @@ func dodge_hands_busy() -> bool:
 	return climbing or swimming or mantle_time > 0.0 or hooking > 0.0 or cast_time > 0.0 or is_instance_valid(held_body) or throw_pending or beam_charging or ability_aiming or beam_contact >= 0.0 or visual == null or visual.bag_target > 0.01 or visual.bag_progress > 0.01 or visual.is_throwing() or visual.grapple_active()
 
 func dodge() -> bool:
+	if cinematic > 0.0: return false
 	if not active or state == null or dodge_time > 0.0 or dodge_cooldown > 1.0e-06 or not is_on_floor():
 		return false
 
@@ -1540,6 +1552,7 @@ func release_held(launch: bool) -> void:
 	if game != null and body.get_meta("lifted_stone", false): game.stone_released(body)
 
 func attack() -> void:
+	if cinematic > 0.0: return
 	if grimoire_equipped():
 		cast_spell()
 		return
@@ -1636,6 +1649,7 @@ func resolve_melee() -> void:
 			if not damage_path_clear(global_position + Vector3.UP * (1.05 * HERO_RATIO), damage_target_point(enemy), enemy):
 				continue
 			enemy.take_damage(int(weapon.damage) + (1 if combo_step == 2 else 0))
+			if game != null and game.get("specials") != null: game.specials.melee_hit(enemy, facing)
 			if game != null and game.has_method("comic_impact"):
 				game.comic_impact("KRAK!" if combo_step == 2 else "THOK!", enemy.global_position + Vector3.UP * 1.8)
 			if enemy.has_method("receive_impulse"):
@@ -1650,6 +1664,7 @@ func resolve_melee() -> void:
 				game.burst(enemy.global_position + Vector3.UP, Color("#ffd99a"))
 
 func use_ability(power: float = 0.0) -> void:
+	if cinematic > 0.0: return
 	if not active or dodge_time > 0.0 or ability_cooldown > 0 or is_instance_valid(held_body) or visual.is_throwing() or visual.grapple_active() or mantle_time > 0 or magic_contact >= 0.0 or (visual.has_method("is_grimoire_casting") and visual.is_grimoire_casting()):
 		return
 	if not state.has_ability(ability_id):
@@ -1863,7 +1878,7 @@ func reset_motion() -> void:
 	clear_controls()
 
 func take_damage(amount: int) -> void:
-	if hit_cooldown > 0 or not active or dodge_invulnerable():
+	if hit_cooldown > 0 or not active or dodge_invulnerable() or special_hover > 0.0 or cinematic > 0.0:
 		return
 	var runtime = magic_runtime()
 	if runtime != null:
@@ -1905,6 +1920,7 @@ func magic_hands_busy() -> bool:
 
 
 func begin_spell_cast() -> void:
+	if cinematic > 0.0: return
 	if spell_charging: return
 	var spell: Dictionary = state.equipped_spell() if state != null else {}
 	if spell.is_empty() or float(spell.get("charge", 0.0)) <= 0.0 or not grimoire_equipped() or magic_hands_busy():
@@ -2033,6 +2049,7 @@ func _update_arc_preview(spell: Dictionary, origin: Vector3, amount: float) -> v
 		arc_preview.multimesh.set_instance_color(i, tone)
 
 func cast_spell(charge: float = -1.0) -> bool:
+	if cinematic > 0.0: return false
 	var runtime = magic_runtime()
 	if runtime == null or not active: return false
 	if not grimoire_equipped():

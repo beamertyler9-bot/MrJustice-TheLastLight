@@ -63,6 +63,8 @@ var clock: float = 0.0
 var save_clock: float = 0.0
 var rain: MultiMeshInstance3D
 var rain_amount: float = 0.0
+## 0..1: a summoned storm (the Seraph Rift) greying the sky and bringing rain.
+var weather_override := 0.0
 var motes: MultiMeshInstance3D
 var _sandstorm_warned := false
 var clouds: MultiMeshInstance3D
@@ -110,6 +112,8 @@ var gathering
 var ecology
 var barrowback
 var magic
+var specials
+var weapon_spells
 var wizard_tower
 var dev_tools
 var defer_world_until_journey: bool = OS.has_feature("mobile")
@@ -312,6 +316,12 @@ func _create_magic() -> void:
 		magic = load("res://scripts/magic.gd").new()
 		magic.setup(self)
 		add_child(magic)
+	specials = load("res://scripts/weapon_specials.gd").new()
+	specials.setup(self)
+	add_child(specials)
+	weapon_spells = load("res://scripts/weapon_spells.gd").new()
+	weapon_spells.setup(self)
+	add_child(weapon_spells)
 	if not state.expanded_world:
 		spawn_enemies()
 		deep_adventure = DeepAdventure.new()
@@ -1143,6 +1153,18 @@ func _weather() -> void:
 		environment.environment.fog_density *= 0.65
 	elif not indoors and biome == 6:
 		environment.environment.fog_density *= 1.6
+	if weather_override > 0.0 and not indoors:
+		var w := clampf(weather_override, 0.0, 1.0)
+		rain_amount = maxf(rain_amount, w)
+		rain.visible = w > 0.03 and not protected
+		sky_material.set_shader_parameter("cloud_cover", lerpf(float(sky_material.get_shader_parameter("cloud_cover")), 1.0, w))
+		sky_material.set_shader_parameter("daylight", lerpf(float(sky_material.get_shader_parameter("daylight")), minf(daylight, 0.35), w))
+		sunlight.light_energy *= lerpf(1.0, 0.3, w)
+		environment.environment.ambient_light_energy *= lerpf(1.0, 0.7, w)
+		environment.environment.ambient_light_color = environment.environment.ambient_light_color.lerp(Color("#7c838c"), w)
+		environment.environment.fog_density = lerpf(environment.environment.fog_density, 0.0022, w)
+		fog_day = fog_day.lerp(Color("#6f767e"), w)
+		if audio != null: audio.set_context(biome, rain_amount, protected)
 	fog_day = fog_day.lerp(Color("#c59b94"), dusk * 0.45)
 	environment.environment.fog_light_color = Color("#485a80").lerp(fog_day, daylight)
 	if indoors:
@@ -2492,6 +2514,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		if event.keycode == KEY_R:
 			player.dodge()
 			return
+		if event.keycode == KEY_Z:
+			use_special()
+			return
 		if event.keycode == KEY_TAB:
 			player.toggle_lock_on()
 			return
@@ -2507,6 +2532,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			KEY_C: player.toggle_climb()
 			KEY_Q: cycle_ability()
 			KEY_J: set_mode("journal")
+
+func use_special() -> void:
+	if specials != null: specials.trigger()
 
 func cycle_ability() -> void:
 	player.end_ability_aim(false)

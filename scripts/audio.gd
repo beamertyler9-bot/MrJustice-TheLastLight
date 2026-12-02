@@ -105,6 +105,20 @@ func cue(id: String, pitch_value: float = 1.0) -> void:
 	voice.volume_db = -20 if id.begins_with("step") else -18 if id == "ui" else -15 if id in ["grip", "bag", "splash"] else -11
 	voice.play()
 
+## One-shot effect sounds for weapon specials and caster spells (assets/audio/arsenal).
+var _sfx_cache := {}
+func sfx(id: String, gain_db: float = -8.0, pitch_value: float = 1.0) -> void:
+	if not _sfx_cache.has(id):
+		var path := "res://assets/audio/arsenal/%s.wav" % id
+		_sfx_cache[id] = load(path) if ResourceLoader.exists(path) else null
+	if _sfx_cache[id] == null or voices.is_empty(): return
+	var voice: AudioStreamPlayer = voices[8 + (voice_cursor % 8)] if voices.size() >= 16 else voices[0]
+	voice_cursor = (voice_cursor + 1) % voices.size()
+	voice.stop(); voice.stream = _sfx_cache[id]
+	voice.pitch_scale = clampf(pitch_value, 0.5, 2.0)
+	voice.volume_db = gain_db
+	voice.play()
+
 func magic_cue(element: String, phase: String, power: float = 1.0) -> void:
 
 

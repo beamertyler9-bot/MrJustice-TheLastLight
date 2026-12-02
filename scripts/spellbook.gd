@@ -11,7 +11,7 @@ const FORMS := ["volley", "beam", "burst", "ward", "mend", "step", "touch", "fie
 ## Where the spell leaves Mr. Justice: his casting hand or the lantern in his head.
 const ORIGINS := ["hand", "lantern"]
 ## Weapon spells with their own behaviour (weapon_spells.gd); "" for ordinary recipes.
-const CUSTOMS := ["", "flamethrower", "black_hole", "shadow_erase", "sun_bomb", "seraph_rift"]
+const CUSTOMS := ["", "flamethrower", "plasma_beam", "meteor_shower", "black_hole", "shadow_erase", "sun_bomb", "seraph_rift"]
 ## Signature visual that makes a spell look like its name (see spell_motifs.gd).
 const MOTIFS := ["none", "tornado", "updraft", "geyser", "whirlpool", "quake", "fire_ring", "dome", "thicket", "rain_heal", "bloom", "black_sun", "magnet", "nova", "gale", "shell", "phoenix",
 	"fire_ground", "storm_cloud", "pillar", "wind_cone", "frost_cloud", "tidal_wave", "railgun", "clockwork", "clock_face", "fissure", "vortex"]

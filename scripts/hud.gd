@@ -971,6 +971,7 @@ func dispatch(tag: String) -> void:
 		"magic_far": game.magic.adjust_levitation_distance(0.6)
 		"grimoire": game.open_grimoire()
 		"cast_spell": game.player.cast_spell()
+		"special": game.use_special()
 		"dodge":
 			if game.player.has_method("dodge"):
 				game.player.dodge()
@@ -1102,6 +1103,7 @@ func _draw_combat_controls() -> void:
 	var target = game.player.get("lock_target")
 	var locked := is_instance_valid(target)
 	round_button(Vector2(978, 555), 34, "dodge", "evade", "DODGE")
+	_draw_special_button()
 	round_button(Vector2(1000, 455), 30, "lock", "lock", "RELEASE" if locked else "LOCK ON")
 	var dodge_value = game.player.get("dodge_time")
 	var remaining := float(dodge_value) if dodge_value != null else 0.0
@@ -1112,6 +1114,23 @@ func _draw_combat_controls() -> void:
 		return
 	round_button(Vector2(1050, 389), 22, "lock_cycle", ">", "NEXT TARGET")
 	_draw_lock_target()
+
+## The Special button: shown while a sword with a special ability is in hand.
+func _draw_special_button() -> void:
+	var runtime = game.get("specials")
+	if runtime == null: return
+	var special: Dictionary = runtime.current()
+	if special.is_empty(): return
+	var centre := Vector2(966, 642)
+	var wait: float = runtime.remaining(str(special.id))
+	var label := ("SPECIAL · Z" if desktop_mode() else "SPECIAL") if wait <= 0.0 else "%d s" % ceili(wait)
+	round_button(centre, 30, "special", "magic", label, wait <= 0.0)
+	var tint := Color(str(special.color))
+	if wait > 0.0:
+		draw_arc(centre, 36, -PI / 2, -PI / 2 + TAU * (1.0 - wait / maxf(1.0, float(special.cooldown))), 48, Color(tint, 0.8), 3, true)
+	else:
+		var pulse := 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.006)
+		draw_arc(centre, 35 + pulse * 3.0, 0, TAU, 48, Color(tint, 0.45 + pulse * 0.4), 2.5, true)
 
 func _draw_lock_target() -> void:
 	var target = game.player.get("lock_target")
