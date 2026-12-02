@@ -25,7 +25,7 @@ const LOOK := {
 	"dawn": ["#f3f6ff", 0.7, 0.18], "wrap_red": ["#8e2c25", 0.0, 0.8], "wrap_black": ["#1d1a1c", 0.0, 0.85], "wrap_blue": ["#2f4f86", 0.0, 0.8],
 	"wrap_white": ["#e9e1cf", 0.0, 0.85], "bone": ["#d9ccad", 0.0, 0.7], "gem_blue": ["#4fb7ff", 0.1, 0.1], "gem_sun": ["#fff0a0", 0.1, 0.1], "gem_fire": ["#ff8a2a", 0.1, 0.1],
 }
-const GLOW := {"mythril_rune": ["#6fd0ff", 2.2], "ember_glow": ["#ff6a1a", 3.0], "sun_glow": ["#fff0a6", 2.6], "gem_blue": ["#4fb7ff", 1.6],
+const GLOW := {"mythril_rune": ["#6fd0ff", 2.2], "ember_glow": ["#ff5a14", 2.2], "sun_glow": ["#fff0a6", 2.6], "gem_blue": ["#4fb7ff", 1.6],
 	"gem_sun": ["#fff0a0", 2.4], "gem_fire": ["#ff8a2a", 2.6], "prism_glow": ["#d8b8ff", 1.2], "dawn_glow": ["#ffffff", 1.0], "obsidian_sheen": ["#6b3fa8", 0.5]}
 
 static func material(key: String) -> StandardMaterial3D:
@@ -253,8 +253,15 @@ static func _sword(kit: Kit, tier: String) -> void:
 			kit.lathe("gem_blue", [Vector2(0.001, -0.3), Vector2(0.022, -0.27), Vector2(0.001, -0.24)], 6)
 		"ember":
 			# A broad, wicked blade, black as cooled lava, its edges still glowing.
-			_blade(kit, "ember", HEX, 0.09, 1.04, 0.07, 0.024, func(f): return (1.0 + 0.08 * f - 0.05 * sin(f * 19.0)) * (1.0 if f < 0.74 else smoothstep(1.0, 0.74, f)), 11)
-			_blade(kit, "ember_glow", DIAMOND, 0.1, 1.0, 0.074, 0.007, func(f): return (1.0 + 0.08 * f) * (1.0 if f < 0.74 else smoothstep(1.0, 0.74, f)), 9)
+			_blade(kit, "ember", HEX, 0.09, 1.04, 0.07, 0.03, func(f): return (1.0 + 0.08 * f - 0.05 * sin(f * 19.0)) * (1.0 if f < 0.74 else smoothstep(1.0, 0.74, f)), 11)
+			# Glowing cutting edges: two thin strips of molten metal along both edges.
+			for side in [-1.0, 1.0]:
+				var strip := []
+				for i in 12:
+					var f := float(i) / 11.0
+					var half: float = 0.07 * (1.0 + 0.08 * f - 0.05 * sin(f * 19.0)) * (1.0 if f < 0.74 else smoothstep(1.0, 0.74, f))
+					strip.append({"y": 0.09 + 1.04 * f, "w": 0.008 * (1.0 - f * 0.6), "t": 0.009 * (1.0 - f * 0.5), "x": side * maxf(0.0, half - 0.004)})
+				kit.loft("ember_glow", DIAMOND, strip)
 			for side in [-1.0, 1.0]:
 				kit.loft("ember_red", HEX, [{"y": 0.0, "w": 0.03, "t": 0.03}, {"y": 0.13, "w": 0.022, "t": 0.022, "x": 0.05}, {"y": 0.2, "w": 0.0, "t": 0.0, "x": 0.12}],
 					Transform3D(Basis(Vector3.BACK, -side * 1.1), Vector3(side * 0.02, 0.07, 0)))
@@ -731,12 +738,14 @@ static func build(parent: Node3D, id: String) -> bool:
 static func _flames(parent: Node3D, y0: float, y1: float, curved: bool, width := 0.11) -> void:
 	var holder := Node3D.new(); holder.name = "Flames"; parent.add_child(holder)
 	var m := ShaderMaterial.new(); m.shader = FLAME_SHADER
-	var quad := QuadMesh.new(); quad.size = Vector2(width * 1.6, y1 - y0 + 0.14)
+	m.set_shader_parameter("hollow", 0.6)
+	m.set_shader_parameter("strength", 1.0)
+	var quad := QuadMesh.new(); quad.size = Vector2(width * 2.3, y1 - y0 + 0.2)
 	quad.center_offset = Vector3(0, (y1 + y0) * 0.5, 0)
 	for k in 2:
 		var q := MeshInstance3D.new(); q.mesh = quad; q.material_override = m
 		q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		q.rotation.y = PI * float(k) / 2.0 + 0.4
+		q.rotation.y = PI * float(k) / 2.0
 		if curved: q.position.x = 0.03
 		holder.add_child(q)
 	var light := OmniLight3D.new(); light.light_color = Color("#ff8a3a"); light.light_energy = 0.9; light.omni_range = 1.4

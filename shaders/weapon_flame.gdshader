@@ -7,6 +7,9 @@ uniform vec4 core : source_color = vec4(1.0, 0.62, 0.22, 1.0);
 uniform vec4 rim : source_color = vec4(1.0, 0.32, 0.05, 1.0);
 uniform float speed = 1.6;
 uniform float strength = 0.55;
+// 0 = a solid sheet of fire; toward 1 the middle clears so the blade shows through and
+// the flames lick along its edges instead.
+uniform float hollow = 0.0;
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float noise(vec2 p) {
@@ -25,7 +28,9 @@ void fragment() {
 	float body = smoothstep(0.95, 0.05, across * 1.15 + (n - 0.5) * 1.0);   // hugs the blade
 	float tongues = smoothstep(0.35, 0.75, n2 + (1.0 - uv.y) * 0.15);
 	float ends = smoothstep(0.0, 0.08, uv.y) * smoothstep(1.0, 0.85, uv.y);
-	float a = clamp(body * mix(0.2, 1.0, tongues) * ends, 0.0, 1.0);
+	float edge_band = smoothstep(0.18, 0.42, across + (n - 0.5) * 0.35);
+	float a = clamp(body * mix(0.2, 1.0, tongues) * ends * mix(1.0, mix(0.12, 1.0, edge_band), hollow), 0.0, 1.0);
+	a *= mix(1.0, smoothstep(0.3, 0.6, n2 + 0.1), hollow * 0.7);
 	vec3 col = mix(rim.rgb, core.rgb, smoothstep(0.35, 0.95, a));
 	ALBEDO = col * strength * a;
 	ALPHA = a;
