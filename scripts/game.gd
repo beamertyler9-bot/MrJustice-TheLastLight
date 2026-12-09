@@ -1026,7 +1026,31 @@ func _build_environment() -> void:
 	motes.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(motes)
 
+## A foe that falls soon after a school's spell hit it earns that school experience.
+func award_school_kill(enemy: Node3D) -> void:
+	var school := str(enemy.get_meta("school_hit", ""))
+	if school == "" or Time.get_ticks_msec() - int(enemy.get_meta("school_hit_at", 0)) > 6000: return
+	var max_hp := int(enemy.get_meta("max_health", 4))
+	state.add_school_xp(school, 8 + max_hp / 3)
+
+## Level-ups queued by the state become a toast, a flourish and a sound.
+func process_school_events() -> void:
+	if state == null or state.school_events.is_empty() or player == null: return
+	var event: Dictionary = state.school_events.pop_front()
+	var Schools = preload("res://scripts/magic_schools.gd")
+	var name := str(Schools.SCHOOLS[event.school].name)
+	var line := "%s reached level %d" % [name, int(event.level)]
+	if not event.spells.is_empty():
+		var names: PackedStringArray = []
+		for id in event.spells: names.append(str(state.spell_by_id(str(id)).get("name", id)))
+		line += " · learned " + ", ".join(names)
+	toast(line)
+	burst(player.global_position + Vector3.UP * 1.1, Schools.color(str(event.school)), 18)
+	if audio != null: audio.cue("collect", 1.3)
+	state.save_game()
+
 func _process(dt: float) -> void:
+	process_school_events()
 	if mode in ["play", "rest", "sleep", "loading"] or is_title_context():
 		clock += dt
 	craft_flash = maxf(0, craft_flash - dt * 1.4)
@@ -2204,6 +2228,18 @@ func near_spell_altar() -> bool:
 	var altar = wizard_tower.get_altar()
 	if not is_instance_valid(altar) or not world.is_ancestor_of(altar) or not altar.is_in_group("magic_altar"): return false
 	return player.global_position.distance_to(altar.global_position) <= 2.9 and not player.climbing and player.mantle_time <= 0.0 and not is_instance_valid(player.held_body)
+
+## The Wizard teaches a school of magic at his archive. Returns "" or the reason it failed.
+func learn_school(school: String) -> String:
+	if not near_spell_altar(): return "Visit the Wizard's archive to learn a school."
+	var refusal: String = state.learn_school(school)
+	if refusal != "": return refusal
+	var Schools = preload("res://scripts/magic_schools.gd")
+	toast("The Wizard teaches you the school of %s." % Schools.SCHOOLS[school].name)
+	if is_instance_valid(player): burst(player.global_position + Vector3.UP * 1.1, Schools.color(school), 24)
+	if audio != null: audio.cue("collect", 0.8)
+	state.save_game()
+	return ""
 
 func open_grimoire() -> void:
 	if mode not in ["play", "grimoire", "spellforge", "pause"]: return

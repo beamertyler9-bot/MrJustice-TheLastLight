@@ -580,6 +580,7 @@ func take_damage(amount: int) -> void:
 		_drop_light_essence(2)
 		if posmod(hash(id), 3) == 0: game.state.award_reward("string", 1)
 		game.toast(display_name + " quieted")
+		game.award_school_kill(self)
 		if game.get("quests") != null:
 			game.quests.enemy_defeated(id, global_position, species_id)
 		core.material_override = hurt_glow

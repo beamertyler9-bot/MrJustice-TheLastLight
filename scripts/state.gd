@@ -31,7 +31,7 @@ var world_loot: Array = []
 var loot_epoch: int = 0
 var shrines: Dictionary = {}
 var upgrades: Dictionary = {}
-var unlocked: Dictionary = {"grimoire": true}
+var unlocked: Dictionary = {}
 var equipment: String = "fists"
 var selected_hotbar: int = 0
 var _slots: Array = []
@@ -55,8 +55,13 @@ var journey_time: float = 0.0
 var mana: float = Spellbook.MAX_MANA
 var max_mana: float = Spellbook.MAX_MANA
 var spellbook: Array = Spellbook.starters()
-var spell_slots: Array = SpellCollection.starting_slots()
+var spell_slots: Array = ["", "", "", ""]
 var active_spell_slot: int = 0
+const Schools = preload("res://scripts/magic_schools.gd")
+## Learned schools of magic: school id -> experience points (presence means learned).
+var schools: Dictionary = {}
+## Set by the game when a school levels up; the HUD shows and clears it.
+var school_events: Array = []
 
 func spell_by_id(id: String) -> Dictionary:
 	var weapon_spell: Dictionary = preload("res://scripts/weapon_spells.gd").recipe(id)
@@ -66,8 +71,93 @@ func spell_by_id(id: String) -> Dictionary:
 			return spell.duplicate(true)
 	return SpellCollection.spell_by_id(id)
 
+## The spell collection: every school spell, in school order, each marked with its school,
+## the level it opens at and whether it is still locked. Spells outside the schools (the old
+## custom and curated sets) are not part of the grimoire any more.
 func collection_spells() -> Array:
-	return SpellCollection.entries(spellbook)
+	var result: Array = []
+	for school in Schools.ORDER:
+		for entry in Schools.SCHOOLS[school].spells:
+			var spell: Dictionary = SpellCollection.spell_by_id(str(entry[0]))
+			if spell.is_empty(): continue
+			spell.school = school
+			spell.unlock_level = int(entry[1])
+			spell.locked = not spell_unlocked(str(entry[0]))
+			result.append(spell)
+	return result
+
+func has_grimoire() -> bool:
+	return unlocked.get("grimoire", false) == true
+
+func school_learned(school: String) -> bool:
+	return schools.has(school)
+
+func school_xp(school: String) -> int:
+	return int(schools.get(school, 0))
+
+func school_level(school: String) -> int:
+	return Schools.level_for_xp(school_xp(school)) if schools.has(school) else 0
+
+## A spell is usable once its school is learned and that school has reached the spell's level.
+func spell_unlocked(spell_id: String) -> bool:
+	var school := Schools.school_of_spell(spell_id)
+	if school == "" or not schools.has(school): return false
+	return school_level(school) >= Schools.unlock_level(spell_id)
+
+func unlocked_spell_ids() -> Array:
+	var result: Array = []
+	for spell in collection_spells():
+		if not spell.locked: result.append(spell.id)
+	return result
+
+func lesson_cost() -> int:
+	return Schools.lesson_cost(schools.size())
+
+## The Wizard teaches a school: the first is free, later ones cost Light Essence. The new
+## school's first spells fill any empty quick slots.
+func learn_school(school: String) -> String:
+	if not Schools.SCHOOLS.has(school): return "Unknown school."
+	if not has_grimoire(): return "You need a grimoire first."
+	if schools.has(school): return "You already know that school."
+	var cost := lesson_cost()
+	if int(items.get("shard", 0)) < cost: return "The wizard asks %d Light Essence for this lesson." % cost
+	items.shard = int(items.shard) - cost
+	schools[school] = 0
+	_fill_empty_slots()
+	return ""
+
+## Experience for a school. Returns the spell ids unlocked by any level gained.
+func add_school_xp(school: String, amount: int) -> Array:
+	var opened: Array = []
+	if not schools.has(school) or amount <= 0: return opened
+	var before := school_level(school)
+	schools[school] = mini(Schools.xp_for_level(Schools.MAX_LEVEL), school_xp(school) + amount)
+	var after := school_level(school)
+	for level in range(before + 1, after + 1):
+		var spells := Schools.spells_at(school, level)
+		opened.append_array(spells)
+		school_events.append({"school": school, "level": level, "spells": spells})
+	if after > before: _fill_empty_slots()
+	return opened
+
+func _fill_empty_slots() -> void:
+	if spell_slots.size() != Spellbook.SLOT_COUNT: return
+	var ready := unlocked_spell_ids()
+	for slot in range(spell_slots.size()):
+		var id := str(spell_slots[slot])
+		if id != "" and spell_unlocked(id): continue
+		spell_slots[slot] = ""
+		for candidate in ready:
+			if candidate not in spell_slots:
+				spell_slots[slot] = candidate
+				break
+
+## Quick slots may only hold unlocked spells; anything else is emptied.
+func _sanitize_slots() -> void:
+	for slot in range(spell_slots.size()):
+		var id := str(spell_slots[slot])
+		if id != "" and not spell_unlocked(id): spell_slots[slot] = ""
+	_fill_empty_slots()
 
 ## The four spells on the quick slots: a staff or orb brings its own set, otherwise the
 ## grimoire's slots.
@@ -83,12 +173,14 @@ func equipped_spell() -> Dictionary:
 func select_spell_slot(index: int) -> bool:
 	var ids := slot_ids()
 	if index < 0 or index >= Spellbook.SLOT_COUNT or index >= ids.size() or spell_by_id(str(ids[index])).is_empty(): return false
+	if ids == spell_slots and not spell_unlocked(str(ids[index])): return false
 	active_spell_slot = index
 	return true
 
 func equip_spell(id: String, slot: int = -1) -> bool:
 	if slot == -1: slot = active_spell_slot
 	if slot < 0 or slot >= Spellbook.SLOT_COUNT or spell_by_id(id).is_empty() or spell_slots.size() != Spellbook.SLOT_COUNT: return false
+	if not spell_unlocked(id): return false
 	spell_slots[slot] = id
 	return true
 
@@ -505,7 +597,7 @@ func save_game(path: String = "user://journey.json") -> bool:
 	path = _profile_path(path)
 	for id in Crafting.QuestItems.ITEMS:
 		if int(items.get(id, 0)) < 0 or int(items.get(id, 0)) > 1: return false
-	var magic := _validated_magic({"spellbook": spellbook, "spell_slots": spell_slots, "active_spell_slot": active_spell_slot, "mana": mana})
+	var magic := _validated_magic({"spellbook": spellbook, "spell_slots": spell_slots, "active_spell_slot": active_spell_slot, "mana": mana, "magic_catalog": MAGIC_CATALOG})
 	if magic.is_empty() or not CampGround.valid(camp_clearings): return false
 	if not preload("res://scripts/world_loot.gd").valid(world_loot, MAX_ITEMS) or loot_epoch < 0 or loot_epoch > 2147483647: return false
 	_reconcile_slots()
@@ -516,7 +608,7 @@ func save_game(path: String = "user://journey.json") -> bool:
 		"shrines": shrines, "settings": settings, "time": journey_time,
 		"position": [player_position.x, player_position.y, player_position.z],
 		"checkpoint": [checkpoint.x, checkpoint.y, checkpoint.z],
-		"upgrades": upgrades, "unlocked": unlocked, "equipment": equipment,
+		"upgrades": upgrades, "unlocked": unlocked, "equipment": equipment, "schools": schools,
 		"camp_clearings": camp_clearings, "camp_placed": camp_placed, "camp_position": [camp_position.x, camp_position.y, camp_position.z],
 		"slots": _slots, "selected_hotbar": selected_hotbar,
 		"workbench_placed": workbench_placed, "workbench_position": [workbench_position.x, workbench_position.y, workbench_position.z],
@@ -631,6 +723,9 @@ static func _validated_magic(data: Dictionary) -> Dictionary:
 	for index in range(slots.size()):
 		var id: Variant = slots[index]
 		# A slot pointing at a spell that no longer exists falls back to that slot's starter.
+		if id is String and id == "":
+			clean_slots.append("")
+			continue
 		if not id is String or (not ids.has(id) and not SpellCollection.is_curated(id) and not remapped.has(id)): id = fallback[index]
 		clean_slots.append(remapped.get(id, id))
 	var active: Variant = data.get("active_spell_slot", 0)
@@ -732,7 +827,6 @@ func load_game(path: String = "user://journey.json") -> bool:
 	unlocked.erase("stone_hammer")
 
 
-	unlocked["grimoire"] = true
 	equipment = "fists" if gear == "stone_hammer" else gear
 	camp_clearings = data.get("camp_clearings", []).duplicate(true)
 	camp_placed = data.get("camp_placed", false)
@@ -756,6 +850,13 @@ func load_game(path: String = "user://journey.json") -> bool:
 	spellbook = magic.spellbook
 	spell_slots = magic.spell_slots
 	active_spell_slot = magic.active_spell_slot
+	schools = {}
+	var saved_schools: Variant = data.get("schools", {})
+	if saved_schools is Dictionary:
+		for key in saved_schools:
+			if Schools.SCHOOLS.has(str(key)) and (saved_schools[key] is float or saved_schools[key] is int):
+				schools[str(key)] = clampi(int(saved_schools[key]), 0, Schools.xp_for_level(Schools.MAX_LEVEL))
+	_sanitize_slots()
 	mana = magic.mana
 	refresh_stats()
 	stamina = clampf(float(data.get("stamina", max_stamina)), 0.0, max_stamina)

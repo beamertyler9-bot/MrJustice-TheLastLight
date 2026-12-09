@@ -5,6 +5,7 @@ const Spellbook = preload("res://scripts/spellbook.gd")
 const ObjectMagic = preload("res://scripts/object_magic.gd")
 const MagicWeave = preload("res://scripts/magic_weave.gd")
 const Presentation = preload("res://scripts/spell_presentation.gd")
+const Schools = preload("res://scripts/magic_schools.gd")
 const MAX_SCHEDULED := 48
 const MAX_RESOLVES_PER_TICK := 12
 const MAX_APPLICATIONS := 96
@@ -171,6 +172,7 @@ func release() -> bool:
 		last_release_error = "Your mana changed before release."; return false
 	cooldown_remaining = Spellbook.cooldown(spell)
 	_sequence += 1
+	_school_cast_xp(spell)
 	if str(spell.get("custom", "")) != "" and game.get("weapon_spells") != null:
 		game.weapon_spells.deliver(spell, origin, target)
 		_cast_circles(spell, origin, target)
@@ -184,6 +186,22 @@ func release() -> bool:
 		if game.audio.has_method("magic_cue"): game.audio.magic_cue(str(spell.element), "release", float(spell.power))
 		elif game.audio.has_method("cue"): game.audio.cue("beam", 0.85 + float(spell.power) * 0.04)
 	return true
+
+## --- School experience -----------------------------------------------------------
+## A cast earns its school a little experience, a landed hit a little more, and a foe that
+## falls within a few seconds of being hit by a school's spell earns that school a lot.
+func _school_cast_xp(spell: Dictionary) -> void:
+	var school := Schools.school_of_spell(str(spell.get("id", "")))
+	if school != "": game.state.add_school_xp(school, 2 + int(Spellbook.cost(spell) / 12.0))
+
+func _school_tag(enemy: Variant, spell: Dictionary) -> void:
+	if not is_instance_valid(enemy) or not enemy is Node3D or not enemy.is_in_group("enemy"): return
+	var school := Schools.school_of_spell(str(spell.get("id", "")))
+	if school == "": return
+	var now := Time.get_ticks_msec()
+	if now - int(enemy.get_meta("school_hit_at", -1000)) > 350: game.state.add_school_xp(school, 1)
+	enemy.set_meta("school_hit", school)
+	enemy.set_meta("school_hit_at", now)
 
 func _deliver(spell: Dictionary, origin: Vector3, target: Vector3, direction: Vector3, context: Dictionary) -> void:
 	match spell.form:
@@ -787,6 +805,7 @@ func _burst_cast(spell: Dictionary, origin: Vector3, target: Vector3, context: D
 
 func _elemental_hit(enemy: Node3D, spell: Dictionary, context: Dictionary, chain: bool = true) -> void:
 	if not _live(enemy): return
+	_school_tag(enemy, spell)
 	var position := _target_center(enemy)
 	var wet := has_status(enemy, "wet")
 	var frozen := has_status(enemy, "frozen")
@@ -1204,6 +1223,7 @@ func _area_clear_line(start: Vector3, end: Vector3, target: Node3D) -> bool:
 	return false
 
 func _apply_layers(target: Node3D, center: Vector3, spell: Dictionary, context: Dictionary) -> void:
+	_school_tag(target, spell)
 	if int(context.pool.budget) <= 0 or not _target_allowed(target, spell): return
 	context.pool.budget -= 1
 	var movable_creature_only: bool = str(spell.targeting) == "objects" and object_magic.creature_eligible(target)
