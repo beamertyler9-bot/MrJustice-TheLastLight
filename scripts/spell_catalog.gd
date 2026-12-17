@@ -60,7 +60,7 @@ static func entries() -> Array:
 		[{"id": "halo_ward", "motif": "shell", "name": "Halo Ward", "element": "light", "form": "ward", "power": 4, "particles": "runes", "material_style": "runic", "sigil": "star"},
 			"protection", "A ring of light guards you from harm.", "Absorbs five damage."],
 		[{"id": "radiant_mend", "motif": "bloom", "name": "Radiant Mend", "element": "light", "form": "mend", "power": 3, "particles": "runes", "material_style": "runic", "sigil": "star"},
-			"support", "Warm light knits your wounds closed.", "Restores two hearts."],
+			"support", "Warm light knits your wounds closed.", "Restores 40 HP."],
 
 		# ---------------------------------------------------------------- WIND
 		[{"id": "levitation", "name": "Levitation", "element": "wind", "tier": "basic", "form": "beam", "effect": "levitate", "targeting": "objects", "power": 1, "force": 16.0, "duration": 8.0, "range": 14.0, "mass_limit": 12.0, "projectile": "ribbon", "particles": "runes", "material_style": "spectral", "sigil": "circle", "impact_accent": "rings"},
@@ -109,7 +109,7 @@ static func entries() -> Array:
 		[{"id": "riptide_discs", "name": "Riptide Discs", "element": "water", "form": "orbitals", "projectile": "disc", "trajectory": "returning", "count": 3, "power": 2, "hold_time": 0.5, "orbit_radius": 0.8, "return_time": 0.7, "speed": 22.0, "spread": 9.0, "particles": "stars"},
 			"offense", "Three spinning water discs fly out and return.", "Two chances to hit each foe."],
 		[{"id": "healing_rain", "motif": "rain_heal", "name": "Healing Rain", "element": "water", "form": "mend", "power": 3, "particles": "stars", "sigil": "petals"},
-			"support", "A gentle rain that washes your wounds away.", "Restores two hearts."],
+			"support", "A gentle rain that washes your wounds away.", "Restores 40 HP."],
 
 		# ---------------------------------------------------------------- EARTH
 		[{"id": "rock_throw", "name": "Rock Throw", "element": "earth", "tier": "basic", "projectile": "orb", "trajectory": "lob", "charge": 1.0, "power": 2, "speed": 15.0, "size": 0.3, "lifetime": 3.0, "particles": "runes", "material_style": "crystal", "impact_accent": "shards"},
@@ -132,7 +132,7 @@ static func entries() -> Array:
 		[{"id": "thorn_shot", "name": "Thorn Shot", "element": "grove", "tier": "basic", "projectile": "shard", "count": 2, "trajectory": "fan", "spread": 8.0, "power": 1, "speed": 24.0, "size": 0.12, "particles": "petals", "material_style": "botanical"},
 			"offense", "Two sharp thorns, fired as a pair.", "Each grove hit returns a little health."],
 		[{"id": "bloom_mend", "motif": "bloom", "name": "Bloom Mend", "element": "grove", "tier": "basic", "form": "mend", "power": 2, "particles": "petals", "material_style": "botanical", "sigil": "petals"},
-			"support", "Flowers bloom around you and heal you.", "Restores one heart; cheap to cast."],
+			"support", "Flowers bloom around you and heal you.", "Restores 20 HP; cheap to cast."],
 		[{"id": "vine_snare", "motif": "thicket", "name": "Vine Snare", "element": "grove", "form": "trap", "power": 1, "radius": 2.4, "duration": 5.0, "secondary_effect": "slow", "slow_factor": 0.3, "particles": "petals", "material_style": "botanical", "sigil": "petals"},
 			"control", "Hidden vines that grab the first foe to step in.", "Springs a damaging, slowing trap."],
 		[{"id": "petal_storm", "name": "Petal Storm", "element": "grove", "form": "orbitals", "projectile": "orb", "color": "#f29ac0", "accent": "#ffe3f0", "core_color": "#fff2f8", "trajectory": "fan", "count": 7, "power": 1, "hold_time": 0.7, "orbit_radius": 1.1, "spread": 30.0, "speed": 20.0, "stagger": 0.06, "particles": "petals", "material_style": "botanical"},
@@ -199,7 +199,7 @@ static func entries() -> Array:
 		[{"id": "clock_bolt", "name": "Clock Bolt", "element": "time", "tier": "basic", "projectile": "bolt", "power": 2, "speed": 22.0, "size": 0.15, "secondary_effect": "slow", "slow_factor": 0.5, "duration": 2.0, "particles": "runes", "material_style": "spectral", "sigil": "clock"},
 			"offense", "A clock hand that slows whoever it hits.", "Damage plus a two-second slow."],
 		[{"id": "rewind", "name": "Rewind", "element": "time", "motif": "clock_face", "form": "mend", "power": 2, "particles": "runes", "material_style": "spectral", "sigil": "clock"},
-			"support", "Turn your body's clock back a moment.", "Restores one heart."],
+			"support", "Turn your body's clock back a moment.", "Restores 20 HP."],
 		[{"id": "stasis_field", "name": "Stasis Field", "element": "time", "form": "field", "motif": "clockwork", "effect": "slow", "targeting": "enemies", "power": 1, "radius": 3.2, "duration": 3.0, "slow_factor": 0.2, "particles": "runes", "material_style": "spectral", "sigil": "clock"},
 			"control", "Time nearly stops inside a golden dome.", "Foes inside move at a crawl."],
 		[{"id": "hourglass_rain", "name": "Hourglass Rain", "element": "time", "form": "rain", "motif": "clockwork", "projectile": "bolt", "count": 6, "power": 1, "radius": 2.4, "rain_height": 7.0, "speed": 16.0, "stagger": 0.12, "size": 0.13, "secondary_effect": "slow", "slow_factor": 0.5, "duration": 2.0, "particles": "runes", "material_style": "spectral", "sigil": "clock"},

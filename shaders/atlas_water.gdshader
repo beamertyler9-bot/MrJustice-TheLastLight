@@ -35,16 +35,18 @@ void vertex() {
 }
 
 // A little wave field: returns its slope (d/dx, d/dz).
-vec2 waves(vec2 p, float t) {
+vec2 waves(vec2 p, float t, float footprint) {
 	vec2 slope = vec2(0.0);
 	vec2 d1 = vec2(0.83, 0.56); float a1 = dot(p, d1) * 1.7 + t * 1.3;
 	vec2 d2 = vec2(-0.45, 0.89); float a2 = dot(p, d2) * 2.9 - t * 1.9;
 	vec2 d3 = vec2(0.97, -0.24); float a3 = dot(p, d3) * 5.3 + t * 2.6;
 	vec2 d4 = vec2(-0.71, -0.70); float a4 = dot(p, d4) * 8.1 - t * 3.1;
-	slope += d1 * cos(a1) * 1.7 * 0.05;
-	slope += d2 * cos(a2) * 2.9 * 0.03;
-	slope += d3 * cos(a3) * 5.3 * 0.012;
-	slope += d4 * cos(a4) * 8.1 * 0.006;
+	slope += d1 * cos(a1) * 1.7 * 0.05 * (1.0 - smoothstep(0.35, 1.4, footprint * 1.7));
+	slope += d2 * cos(a2) * 2.9 * 0.03 * (1.0 - smoothstep(0.35, 1.4, footprint * 2.9));
+	if (footprint < 0.27) {
+		slope += d3 * cos(a3) * 5.3 * 0.012 * (1.0 - smoothstep(0.35, 1.4, footprint * 5.3));
+		slope += d4 * cos(a4) * 8.1 * 0.006 * (1.0 - smoothstep(0.35, 1.4, footprint * 8.1));
+	}
 	return slope;
 }
 
@@ -56,7 +58,21 @@ float lava_noise(vec2 point) {
 }
 
 void fragment() {
-	if (lava) {
+	float camera_distance = length(CAMERA_POSITION_WORLD - world);
+	if (!lava && camera_distance > 240.0 && fall_factor < 0.16) {
+		// Unresolvable ripples, foam flecks and glints are dropped at distance.
+		// The same depth and shoreline colors carry through from the detailed surface.
+		float shore = still_lake ? smoothstep(0.34, 0.95, bank_factor) : smoothstep(0.26, 1.0, bank_factor);
+		vec3 deep = liquid_color.rgb * (cola ? 0.38 : 0.45);
+		vec3 pale = cola ? liquid_color.rgb * 1.35 + vec3(0.06, 0.02, 0.0) : mix(liquid_color.rgb, vec3(0.55, 0.78, 0.66), 0.45);
+		float facing = abs((CAMERA_POSITION_WORLD.y - world.y) / camera_distance);
+		float reflection = pow(1.0 - facing, 4.0);
+		vec3 body = mix(deep, pale, shore);
+		body = mix(body, sky_color.rgb * (cola ? 0.5 : 0.9), reflection * (cola ? 0.3 : 0.6));
+		body = mix(body, foam_color.rgb, smoothstep(foam_start, 1.0, bank_factor) * 0.22);
+		ALBEDO = body * light_level * (0.62 + 0.38 * max(sun_dir.y, 0.0)) * mix(vec3(1.0), sun_color.rgb, 0.35);
+		ALPHA = clamp((cola ? mix(0.9, 0.62, shore) : mix(0.84, 0.42, shore)) + reflection * 0.25, 0.0, 1.0);
+	} else if (lava) {
         vec2 molten_uv=still_lake ? world.xz*0.08+vec2(world_time*0.018,-world_time*0.012) : vec2(flow_uv.x*2.4,flow_uv.y*0.055-world_time*0.10);
         float broad=lava_noise(molten_uv);
         float folded=lava_noise(molten_uv*2.1+vec2(7.3,broad*1.8));
@@ -72,8 +88,13 @@ void fragment() {
 		vec2 p = world.xz;
 		vec2 flow = still_lake ? vec2(world_time * 0.12, world_time * 0.07) : vec2(0.0);
 		float t = world_time * (still_lake ? 0.55 : 1.0);
-		// One wave field (it used to be two): half the trigonometry on every water pixel.
-		vec2 slope = waves(p * 0.75 + flow, t) * 1.2;
+		// Fade wavelengths once the pixel footprint can no longer resolve them.
+		vec2 pixel = fwidth(p) * 0.75;
+		float footprint = max(pixel.x, pixel.y);
+		vec2 slope = vec2(0.0);
+		if (footprint < 0.83) {
+			slope = waves(p * 0.75 + flow, t, footprint) * 1.2;
+		}
 		if (!still_lake) {
 			// Running water: streaks that slide along the river and a choppier surface.
 			float along = flow_uv.y * 0.9 - world_time * 2.4;
@@ -87,10 +108,14 @@ void fragment() {
 		vec3 sun = normalize(sun_dir);
 		// Depth: the shallows by the bank are clear and pale, the middle deep and dark.
 		// (Lakes shade from the middle out to the shore, so only the last stretch is shallow.)
-		float shallow = still_lake ? smoothstep(0.8, 1.0, bank_factor) : smoothstep(0.35, 1.0, bank_factor);
+		float shallow = still_lake ? smoothstep(0.34, 0.95, bank_factor) : smoothstep(0.26, 1.0, bank_factor);
 		vec3 deep = liquid_color.rgb * (cola ? 0.38 : 0.45);
 		vec3 shoal = cola ? liquid_color.rgb * 1.35 + vec3(0.06, 0.02, 0.0) : mix(liquid_color.rgb, vec3(0.55, 0.78, 0.66), 0.45);
 		vec3 body = mix(deep, shoal, shallow);
+		float eddies = sin(flow_uv.y * 0.57 - world_time * 2.15 + sin(flow_uv.x * 14.4) * 1.4);
+		float ripples = sin(dot(p, vec2(0.80, 0.23)) - world_time * 0.83 + sin(p.y * 0.29));
+		float relief = 1.0 - smoothstep(0.26, 0.82, footprint);
+		body *= 1.0 + (still_lake ? ripples * 0.055 : eddies * 0.105) * relief;
 		if (cola) body=mix(body,liquid_color.rgb*1.15+vec3(0.07,0.025,0.004),fall_factor*0.75);
 		// The sky reflected at grazing angles.
 		float facing = clamp(abs(dot(n_world, view_world)), 0.0, 1.0);
@@ -101,16 +126,20 @@ void fragment() {
 		float broken = smoothstep(-0.3, 0.8, sin(p.x * 3.1 + p.y * 2.3 + world_time * 0.9) * sin(p.x * 1.7 - p.y * 3.3 - world_time * 0.6));
 		float crest = smoothstep(0.075, 0.11, length(slope)) * wave_strength * 2.0;
 		float cascade = still_lake ? 0.0 : fall_factor * body_shade;
-		float streak=sin(flow_uv.x*87.0+sin(flow_uv.x*23.0)*1.4+sin(flow_uv.y*0.09-world_time*2.8)*0.8);
-		float tumble=smoothstep(0.65,0.95,sin(flow_uv.y*0.35-world_time*8.0+flow_uv.x*12.0));
-		float foam=edge*(0.25+broken*0.4)+crest+cascade*(0.35+smoothstep(-0.3,0.8,streak)*0.4+tumble*0.16);
-		float near_camera = length(CAMERA_POSITION_WORLD - world);
-		if (cola && near_camera < 35.0) {
+		float current_line = smoothstep(0.74, 0.95, eddies) * smoothstep(0.48, 0.83, bank_factor);
+		float foam = edge * (0.15 + broken * (still_lake ? 0.23 : 0.41)) + crest;
+		foam += still_lake ? 0.0 : current_line * relief * 0.14;
+		if (cascade > 0.01) {
+			float streak = sin(flow_uv.x * 87.0 + sin(flow_uv.x * 23.0) * 1.4 + sin(flow_uv.y * 0.09 - world_time * 2.8) * 0.8);
+			float tumble = smoothstep(0.65, 0.95, sin(flow_uv.y * 0.35 - world_time * 8.0 + flow_uv.x * 12.0));
+			foam += cascade * (0.35 + smoothstep(-0.3, 0.8, streak) * 0.4 + tumble * 0.16);
+		}
+		if (cola && camera_distance < 35.0) {
 			// Fizz: tiny bubbles winking in and out (only close enough to see them).
 			vec2 cell = floor(p * 3.0);
 			float bubble = step(0.93, hash(cell + floor(world_time * 2.0 + hash(cell) * 7.0)));
 			vec2 local = fract(p * 3.0) - 0.5;
-			foam += bubble * smoothstep(0.22, 0.08, length(local)) * 0.8;
+			foam += bubble * (1.0 - smoothstep(0.08, 0.22, length(local))) * 0.8;
 		}
 		foam = clamp(foam, 0.0, 1.0);
 		// Sunlight: soft shading, then a sharp glint where the ripples catch the sun.

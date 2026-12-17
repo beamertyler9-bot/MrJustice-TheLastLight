@@ -6,9 +6,12 @@ const Crafting = preload("res://scripts/crafting.gd")
 const HERO_HEIGHT: float = Hero.STANDING_HEIGHT_METRES
 const HERO_RATIO: float = Hero.MODEL_SCALE / 0.75
 const BODY_RADIUS: float = 0.28 * HERO_RATIO
-const WALK_SPEED: float = 1.9
-const RUN_SPEED: float = 3.8
-const CARRY_SPEED: float = 1.65
+const WALK_SPEED: float = 2.5
+const RUN_SPEED: float = 5.2
+const CARRY_SPEED: float = 1.9
+const AIM_MOVE_SCALE := 0.82
+const STICK_DEADZONE := 0.1
+const FLOOR_SNAP := 0.55
 const DODGE_DURATION: float = 0.62
 const DODGE_COOLDOWN: float = 0.8
 const DODGE_SPEED: float = 6.4
@@ -133,6 +136,11 @@ var lock_occlusion: float = 0.0
 var last_grounded_position: Vector3 = Vector3.ZERO
 var light_flight = preload("res://scripts/light_flight.gd").new()
 var light_wings: Node3D
+## Final Judgement: seconds left hovering on wings, and the velocity the special drives.
+var special_hover := 0.0
+## Seconds left of a spell cinematic (Seraph Rift): the hero stands still and watches.
+var cinematic := 0.0
+var special_velocity := Vector3.ZERO
 var _flight_safe_fall := false
 var _primary_jump_held := false
 
@@ -144,8 +152,9 @@ func _ready() -> void:
 	last_grounded_position = state.checkpoint if state != null else global_position
 	collision_layer = 2
 	collision_mask = 1 | 8
-	floor_snap_length = 0.45
-	floor_max_angle = deg_to_rad(49)
+	floor_snap_length = FLOOR_SNAP
+	floor_max_angle = deg_to_rad(72)
+	floor_constant_speed = true
 	var c = CollisionShape3D.new()
 	var capsule = CapsuleShape3D.new()
 	capsule.radius = BODY_RADIUS
@@ -163,8 +172,8 @@ func _ready() -> void:
 	camera = Camera3D.new()
 	camera.top_level = true
 	camera.fov = 62
-	camera.near = 0.08
-	camera.far = 14000 if state != null and state.get("expanded_world") == true else 220
+	camera.near = 0.14
+	camera.far = world.ATLAS_VIEW_DISTANCE if world != null and world.atlas != null else 220
 	camera.current = true
 	add_child(camera)
 	visual.aim_camera = camera
@@ -214,6 +223,9 @@ func supply_speed_multiplier() -> float:
 	return 1.0
 
 func _physics_process(dt: float) -> void:
+	# The cinematic lock always runs out on its own, even if the effect that set it
+	# was cut short; effects that need it longer keep topping it up.
+	cinematic = maxf(0.0, cinematic - dt)
 	if not active or state == null or world == null:
 		cancel_dodge()
 		clear_lock_on()
@@ -305,6 +317,11 @@ func _physics_process(dt: float) -> void:
 		try_auto_climb(move)
 	if light_flight.active:
 		_step_light_flight(dt, stick)
+	elif special_hover > 0.0:
+		special_hover = maxf(0.0, special_hover - dt)
+		velocity = special_velocity
+		motion = "seraph_hover"
+		_flight_safe_fall = true
 	elif dodge_time > 0.0:
 		var progress = 1.0 - dodge_time / DODGE_DURATION
 		var speed = lerpf(DODGE_SPEED, 2.0, smoothstep(0.45, 1.0, progress))
@@ -350,46 +367,7 @@ func _physics_process(dt: float) -> void:
 				if game != null:
 					game.foot_effect(global_position + Vector3.UP * 0.8, true, 0.3)
 	else:
-		coyote = 0.12 if is_on_floor() else maxf(0, coyote - dt)
-		if is_on_floor() or climbing or swimming: air_jumps = 0
-		var wants_run = (control_move.length() > 0.72 or sprinting or Input.is_physical_key_pressed(KEY_SHIFT)) and stick.length() > 0.2
-		var run = wants_run and is_on_floor() and not is_instance_valid(held_body) and not visual.is_throwing() and not ability_aiming
-		var speed = lerpf(WALK_SPEED, RUN_SPEED, smoothstep(0.55, 1.0, stick.length())) if run else WALK_SPEED
-		# Keepsakes and Cocoa Rush make you quicker.
-		if game != null: speed *= float(game.state.speed_bonus) * (game.food.speed_multiplier() if game.food != null else 1.0)
-		if is_instance_valid(held_body):
-			speed = CARRY_SPEED
-
-
-		if beam_locked:
-
-			run = false; speed = WALK_SPEED * BEAM_MOVE_SCALE
-		floor_snap_length = 0.16 if run else 0.45
-		speed *= supply_speed_multiplier()
-		var acceleration = 23.0 if is_on_floor() else 8.0
-		if stick.length() < 0.05 and is_on_floor():
-			acceleration = 20.0
-
-		var flat_now := Vector2(velocity.x, velocity.z)
-		var flat_want: Vector2 = Vector2(move.x, move.z) * speed
-		if is_on_floor() and flat_now.length() > 1.6 and flat_want.length() > 0.5 and flat_now.normalized().dot(flat_want.normalized()) < -0.3:
-			acceleration *= 2.1
-			skid_clock -= dt
-			if skid_clock <= 0.0:
-				skid_clock = 0.35
-				if game != null and game.has_method("foot_effect"): game.foot_effect(global_position, false, 0.3)
-				cue("step", 0.86)
-		else:
-			skid_clock = 0.0
-		velocity.x = move_toward(velocity.x, move.x * speed, dt * acceleration)
-		velocity.z = move_toward(velocity.z, move.z * speed, dt * acceleration)
-		if not is_on_floor():
-			velocity.y -= 19.6 * dt * _gravity_shape()
-		elif velocity.y < 0:
-			velocity.y = -0.6
-		motion = "run" if run else "walk" if Vector2(velocity.x, velocity.z).length() > 0.12 else "idle"
-		if not is_on_floor():
-			motion = "jump"
+		_step_locomotion(dt, stick, move)
 	if beam_locked and not climbing and magic_runtime() != null:
 
 		var beam_dir: Vector3 = magic_runtime().beam_direction
@@ -513,7 +491,7 @@ func _process(dt: float) -> void:
 	forward_climb_context()
 	visual.animate(dt, motion if active else "idle", Vector2(velocity.x, velocity.z).length() if active else 0.0)
 	if is_instance_valid(light_wings):
-		light_wings.tick(dt, active and light_flight.active, light_flight.powered(), velocity, bool(state.settings.get("low_flash", false)), motion)
+		light_wings.tick(dt, active and (light_flight.active or special_hover > 0.0), light_flight.boosting(), velocity, bool(state.settings.get("low_flash", false)), motion)
 	if beam_contact >= 0:
 		beam_contact -= dt
 		if beam_contact <= 1.0e-06:
@@ -682,8 +660,58 @@ func update_camp_camera(dt: float) -> void:
 	camera.global_position = camera.global_position.lerp(desired, 1.0 - exp(-maxf(0, dt) * 9))
 	if camera.global_position.distance_to(focus) > 0.01: camera.look_at(focus)
 
+func _step_locomotion(dt: float, stick: Vector2, move: Vector3) -> void:
+	var grounded := is_on_floor()
+	coyote = 0.12 if grounded else maxf(0.0, coyote - dt)
+	if grounded: air_jumps = 0
+	floor_snap_length = FLOOR_SNAP
+
+	var carrying := is_instance_valid(held_body)
+	var can_sprint: bool = not carrying and not ability_aiming and not beam_locked and not visual.is_throwing()
+	var sprint_input := stick.length() if sprinting or Input.is_physical_key_pressed(KEY_SHIFT) else control_move.length()
+	var sprint_blend := smoothstep(0.7, 1.0, sprint_input) if can_sprint else 0.0
+	var speed_bonus := 1.0
+	if game != null: speed_bonus = float(game.state.speed_bonus) * (game.food.speed_multiplier() if game.food != null else 1.0)
+	var pace := lerpf(WALK_SPEED, RUN_SPEED, sprint_blend) * speed_bonus
+	if ability_aiming: pace *= AIM_MOVE_SCALE
+	if carrying: pace = CARRY_SPEED
+	if beam_locked: pace = WALK_SPEED * BEAM_MOVE_SCALE
+
+	var flat_now := Vector2(velocity.x, velocity.z)
+	var flat_want := Vector2(move.x, move.z) * pace * supply_speed_multiplier()
+	if not grounded and sprint_blend > 0.0 and flat_want.length_squared() > 0.001:
+
+		var direction := flat_want.normalized()
+		var air_pace := minf(flat_want.length(), maxf(WALK_SPEED * speed_bonus * stick.length(), flat_now.dot(direction)))
+		flat_want = direction * air_pace
+
+	var acceleration := 10.0
+	if grounded:
+		acceleration = 24.0 if stick.length_squared() < 0.0025 else 29.0
+	if grounded and flat_now.length_squared() > 2.56 and flat_want.length_squared() > 0.25 and flat_now.normalized().dot(flat_want.normalized()) < -0.3:
+		acceleration *= 2.1
+		skid_clock -= dt
+		if skid_clock <= 0.0:
+			skid_clock = 0.35
+			if game != null and game.has_method("foot_effect"): game.foot_effect(global_position, false, 0.3)
+			cue("step", 0.86)
+	else:
+		skid_clock = 0.0
+	var next := flat_now.move_toward(flat_want, dt * acceleration)
+	velocity.x = next.x
+	velocity.z = next.y
+	if not grounded:
+		velocity.y -= 19.6 * dt * _gravity_shape()
+		motion = "jump"
+	else:
+		if velocity.y < 0.0: velocity.y = -0.6
+		var running := sprint_blend > 0.0 and next.length() > WALK_SPEED * speed_bonus
+		motion = "run" if running else "walk" if next.length_squared() > 0.0144 else "idle"
+
 func movement_input() -> Vector2:
-	var stick = control_move
+	if cinematic > 0.0: return Vector2.ZERO
+	var magnitude := clampf(control_move.length(), 0.0, 1.0)
+	var stick := control_move.normalized() * inverse_lerp(STICK_DEADZONE, 1.0, maxf(magnitude, STICK_DEADZONE))
 	if game != null:
 		stick += Vector2(float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A)), float(Input.is_physical_key_pressed(KEY_S)) - float(Input.is_physical_key_pressed(KEY_W)))
 	return stick.limit_length()
@@ -692,6 +720,7 @@ func dodge_hands_busy() -> bool:
 	return climbing or swimming or mantle_time > 0.0 or hooking > 0.0 or cast_time > 0.0 or is_instance_valid(held_body) or throw_pending or beam_charging or ability_aiming or beam_contact >= 0.0 or visual == null or visual.bag_target > 0.01 or visual.bag_progress > 0.01 or visual.is_throwing() or visual.grapple_active()
 
 func dodge() -> bool:
+	if cinematic > 0.0: return false
 	if not active or state == null or dodge_time > 0.0 or dodge_cooldown > 1.0e-06 or not is_on_floor():
 		return false
 
@@ -1007,7 +1036,7 @@ func _step_light_flight(dt: float, stick: Vector2) -> void:
 			if ground > global_position.y + 0.05: velocity.x = 0.0; velocity.z = 0.0
 			elif next.y < ground + 0.03: velocity.y = maxf(0.0, (ground + 0.03 - global_position.y) / maxf(dt, 0.001))
 	floor_snap_length = 0.0
-	motion = "seraph_boost" if light_flight.boosting() else (("seraph_fly" if light_flight.powered() else "seraph_glide") if stick.y < -0.12 else "seraph_hover")
+	motion = "seraph_boost" if light_flight.boosting() else ("seraph_glide" if stick.length() > 0.12 else "seraph_hover")
 
 func _flight_view_angles() -> Vector2:
 	if is_instance_valid(camera) and camera.is_inside_tree():
@@ -1019,6 +1048,8 @@ func _flight_view_angles() -> Vector2:
 	return Vector2(yaw, pitch)
 
 func position_for_save() -> Vector3:
+	if world != null and world.interior_at(global_position) == "settlement_room":
+		return world.settlement_room.doorstep
 	return last_grounded_position if light_flight.active or _flight_safe_fall else global_position
 
 
@@ -1113,10 +1144,7 @@ func surface_is_terrain(node: Object) -> bool:
 func surface_climbable(node: Object, normal: Vector3) -> bool:
 	if node == null or not is_instance_valid(node) or not normal.is_finite():
 		return false
-	var normal_limit = 0.55
-	if normal.y >= 0.0:
-		normal_limit = 0.76 if surface_is_terrain(node) else maxf(0.55, cos(floor_max_angle) + 0.02)
-	if absf(normal.y) > normal_limit:
+	if normal.y >= cos(floor_max_angle) or normal.y < -0.55:
 		return false
 	return surface_supports_climbing(node)
 
@@ -1527,6 +1555,7 @@ func release_held(launch: bool) -> void:
 	if game != null and body.get_meta("lifted_stone", false): game.stone_released(body)
 
 func attack() -> void:
+	if cinematic > 0.0: return
 	if grimoire_equipped():
 		cast_spell()
 		return
@@ -1623,6 +1652,7 @@ func resolve_melee() -> void:
 			if not damage_path_clear(global_position + Vector3.UP * (1.05 * HERO_RATIO), damage_target_point(enemy), enemy):
 				continue
 			enemy.take_damage(int(weapon.damage) + (1 if combo_step == 2 else 0))
+			if game != null and game.get("specials") != null: game.specials.melee_hit(enemy, facing)
 			if game != null and game.has_method("comic_impact"):
 				game.comic_impact("KRAK!" if combo_step == 2 else "THOK!", enemy.global_position + Vector3.UP * 1.8)
 			if enemy.has_method("receive_impulse"):
@@ -1637,6 +1667,7 @@ func resolve_melee() -> void:
 				game.burst(enemy.global_position + Vector3.UP, Color("#ffd99a"))
 
 func use_ability(power: float = 0.0) -> void:
+	if cinematic > 0.0: return
 	if not active or dodge_time > 0.0 or ability_cooldown > 0 or is_instance_valid(held_body) or visual.is_throwing() or visual.grapple_active() or mantle_time > 0 or magic_contact >= 0.0 or (visual.has_method("is_grimoire_casting") and visual.is_grimoire_casting()):
 		return
 	if not state.has_ability(ability_id):
@@ -1693,6 +1724,7 @@ func resolve_beam() -> void:
 	if game != null:
 
 		game.beam(solution.origin, solution.point, Color("#95f3ee"), lerpf(0.06, 0.45, beam_power), lerpf(0.3, 1.05, beam_power))
+		game.sun_touch(solution.origin, lerpf(0.3, 0.9, beam_power), solution.point)
 		if beam_power >= 0.42:
 			feel_hit_stop(0.05)
 			feel_rumble(int(lerpf(30.0, 90.0, beam_power)), lerpf(0.4, 0.9, beam_power))
@@ -1849,7 +1881,7 @@ func reset_motion() -> void:
 	clear_controls()
 
 func take_damage(amount: int) -> void:
-	if hit_cooldown > 0 or not active or dodge_invulnerable():
+	if hit_cooldown > 0 or not active or dodge_invulnerable() or special_hover > 0.0 or cinematic > 0.0:
 		return
 	var runtime = magic_runtime()
 	if runtime != null:
@@ -1862,11 +1894,15 @@ func take_damage(amount: int) -> void:
 	stop_light_flight()
 	cancel_magic()
 	hit_cooldown = 1.35
+	# Damage arrives in hits; each hit is HIT_HP hit points, give or take a little.
+	var hit_points := maxi(1, roundi(float(amount * state.HIT_HP) * randf_range(0.88, 1.12)))
 	var health_before: int = state.health
-	state.health -= amount
+	state.health = maxi(0, state.health - hit_points)
 	if game != null and "hud" in game and game.hud != null and game.hud.has_method("notify_damage"):
 		game.hud.notify_damage(health_before, state.health, state.max_health)
 	visual_action("hurt", float(amount))
+	if game != null and "hud" in game and game.hud != null and game.hud.has_method("notify_hit_points"):
+		game.hud.notify_hit_points(-hit_points)
 	camera_trauma = minf(1, camera_trauma + 0.55)
 	camera_kick(visual.global_basis.z if visual != null else Vector3.BACK, 0.09)
 	feel_hit_stop(0.075)
@@ -1880,8 +1916,9 @@ func take_damage(amount: int) -> void:
 func magic_runtime():
 	return game.get("magic") if game != null else null
 
+## True for anything that casts: the grimoire, the fire staff and the sunsteel orb.
 func grimoire_equipped() -> bool:
-	return state != null and state.equipment == "grimoire" and state.unlocked.get("grimoire", false) == true
+	return state != null and Crafting.Arsenal.is_caster(state.equipment) and state.unlocked.get(state.equipment, false) == true
 
 func magic_hands_busy() -> bool:
 	if light_flight.active: return true
@@ -1890,6 +1927,7 @@ func magic_hands_busy() -> bool:
 
 
 func begin_spell_cast() -> void:
+	if cinematic > 0.0: return
 	if spell_charging: return
 	var spell: Dictionary = state.equipped_spell() if state != null else {}
 	if spell.is_empty() or float(spell.get("charge", 0.0)) <= 0.0 or not grimoire_equipped() or magic_hands_busy():
@@ -2018,6 +2056,7 @@ func _update_arc_preview(spell: Dictionary, origin: Vector3, amount: float) -> v
 		arc_preview.multimesh.set_instance_color(i, tone)
 
 func cast_spell(charge: float = -1.0) -> bool:
+	if cinematic > 0.0: return false
 	var runtime = magic_runtime()
 	if runtime == null or not active: return false
 	if not grimoire_equipped():

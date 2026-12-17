@@ -105,6 +105,7 @@ static func stream_settlements(world, point: Vector3, immediate: bool = true) ->
 	if world.locations == null: return
 	var outdoors: bool = world.interior_at(point).is_empty()
 	for site in world.site_catalog:
+		if site.id in ["alderhaven", "brindlewick", "bellcrown", "frostharbor", "fizzbridge", "grahamglen", "ironbell", "reedford", "millbrook", "sunspire", "oasisrest", "saffroncross", "prismarion"] and world.get("atlas") != null: continue
 		if site.kind != "city" and world.get("atlas") == null: continue
 		var existing = world.locations.get_node_or_null(str(site.id).capitalize())
 		var distance: float = Vector2(point.x, point.z).distance_to(site.pos) if outdoors else INF
@@ -157,7 +158,9 @@ static func entrance(parent: Node3D, id: String, pos: Vector3, dst: Vector3, tit
 
 static func lantern(parent: Node3D, p: Vector3, pole: bool = true, cave: bool = false) -> void:
 	var O = load("res://scripts/world_overhaul.gd")
-	if pole: O.fit(parent, "avra_allassets_with_texture_streetlamp_01", p, Vector3(0.75, 3.0, 0.75))
+	if pole:
+		var post = O.fit(parent, "avra_allassets_with_texture_streetlamp_01", p, Vector3(0.75, 3.0, 0.75))
+		if post != null: O.support_box(post, Vector3(0, 1.22, 0) / post.scale, Vector3(0.27, 2.44, 0.27) / post.scale)
 	else: O.fit(parent, "kaykit_lantern", p - Vector3.UP * 0.3, Vector3(0.5, 0.65, 0.5))
 	p += Vector3(0, 2.4, 0) if pole else Vector3.ZERO
 	if cave:
@@ -168,22 +171,48 @@ static func lantern(parent: Node3D, p: Vector3, pole: bool = true, cave: bool = 
 		light.omni_range = 12
 		parent.add_child(light)
 
-static func building(parent: Node3D, p: Vector3, width: float, depth: float, color: String, roof_color: String, heading: float = 0, title: String = "Home", identity: String = "", purpose: String = "home", region: int = 9) -> Node3D:
+static func building(parent: Node3D, p: Vector3, width: float, depth: float, color: String, roof_color: String, heading: float = 0, title: String = "Home", identity: String = "", purpose: String = "home", region: int = 9, concept: String = "") -> Node3D:
 	var n = Node3D.new(); n.position = p; n.rotation.y = heading; parent.add_child(n)
 	if identity.is_empty(): identity = title + str(p)
 	n.name = identity.validate_node_name()
 	n.set_meta("building_title", title)
 	n.set_meta("purpose", purpose)
+	if not concept.is_empty(): n.set_meta("building_concept", concept)
 	n.set_meta("plot_id", identity); n.add_to_group("settlement_building")
 	load("res://scripts/village_architecture.gd").build(n, width, depth, region, identity, color, roof_color)
+	if not concept.is_empty():
+		load("res://scripts/medieval_building_concepts.gd").frontage(n, width, depth, concept)
 	var first_interior = n.get_child_count()
 	load("res://scripts/building_interiors.gd").furnish(n, width - 0.4, depth - 0.4, purpose, identity, region)
+	if (identity.begins_with("alderhaven_home_") or identity.begins_with("bellcrown_home_") or identity.begins_with("frostharbor_home_") or identity.begins_with("fizzbridge_home_") or identity.begins_with("grahamglen_home_") or identity.begins_with("ironbell_home_") or identity.begins_with("reedford_home_")) and purpose == "workshop": load("res://scripts/alderhaven_masterplan.gd").compact_forge(n, width - 0.4, depth - 0.4)
+	if identity == "reedford_home_4":
+		var station = interaction(n, "reedford_forge", "workbench", "Use the Farrier’s Forge", Vector3(0, 0.1, -depth * 0.5 + 2.7))
+		station.set_meta("station", "forge"); station.add_to_group("forge")
+	if identity == "ironbell_home_23":
+		var station = interaction(n, "ironbell_forge", "workbench", "Use Hester’s forge", Vector3(0, 0.1, -depth * 0.5 + 2.7))
+		station.set_meta("station", "forge"); station.add_to_group("forge")
+	if identity == "grahamglen_home_5":
+		var station = interaction(n, "grahamglen_forge", "workbench", "Use the Ember & Crumb forge", Vector3(0, 0.1, -depth * 0.5 + 2.7))
+		station.set_meta("station", "forge"); station.add_to_group("forge")
+	if identity == "fizzbridge_home_5":
+		var station = interaction(n, "fizzbridge_forge", "workbench", "Use the Copper Kettle forge", Vector3(0, 0.1, -depth * 0.5 + 2.7))
+		station.set_meta("station", "forge"); station.add_to_group("forge")
+	if identity == "frostharbor_home_7":
+		var station = interaction(n, "frostharbor_forge", "workbench", "Use the Stone & Pine forge", Vector3(0, 0.1, -depth * 0.5 + 2.7))
+		station.set_meta("station", "forge"); station.add_to_group("forge")
+	if purpose == "mill": preload("res://scripts/millbrook_masterplan.gd").furnish_mill(n, width, depth)
+	if identity.begins_with("sunspire_home_") or identity.begins_with("oasisrest_home_") or identity.begins_with("saffroncross_home_"): preload("res://scripts/sunspire_courts.gd").furnish(n, width, depth, purpose)
 	var contents = n.get_children().slice(first_interior)
-	var interior = load("res://scripts/interior_visibility.gd").new(); interior.name = "HouseholdInterior"; n.add_child(interior); interior.setup(n, width, depth)
+	var interior := Node3D.new()
+	interior.name = "HouseholdInterior"
+	n.add_child(interior)
 	for child in contents: child.reparent(interior, false)
-	B.merge_colored(interior); B.batch_static(interior); interior.capture_geometry()
+	B.merge_colored(interior); B.batch_static(interior)
+	interior.hide()
+	interior.process_mode = Node.PROCESS_MODE_DISABLED
+	preload("res://scripts/settlement_rooms.gd").seal(n, width, depth)
 	if load("res://scripts/shop_architecture.gd").service(purpose): load("res://scripts/shop_architecture.gd").frontage(n, width, depth, title)
-	if purpose in ["workshop", "smith_shop"]: load("res://scripts/shop_architecture.gd").smith_bay(n, width, depth, region)
+	if purpose in ["workshop", "smith_shop"] and not identity.begins_with("alderhaven_home_") and not identity.begins_with("brindlewick_home_") and not identity.begins_with("bellcrown_home_") and not identity.begins_with("frostharbor_home_") and not identity.begins_with("fizzbridge_home_") and not identity.begins_with("grahamglen_home_") and not identity.begins_with("ironbell_home_") and not identity.begins_with("reedford_home_") and not identity.begins_with("sunspire_home_"): load("res://scripts/shop_architecture.gd").smith_bay(n, width, depth, region)
 	B.merge_colored(n)
 	return n
 
@@ -227,18 +256,30 @@ static func signboard(parent: Node3D, p: Vector3, title: String, heading: float 
 	n.rotation.y = heading
 	parent.add_child(n)
 	n.add_to_group("wayfinding_sign"); n.set_meta("sign_placement", placement); n.set_meta("sign_title", title)
-	load("res://scripts/world_overhaul.gd").fit(n, "u29_wayfinding_board", Vector3(0, -0.375, 0), Vector3(width, 0.75, 0.12))
-	if placement == "crossroads": load("res://scripts/world_overhaul.gd").fit(n, "resource_wood_log_a", Vector3(0, -1.65, 0), Vector3(0.13, 1.65, 0.13))
-	var label = Label3D.new()
-	label.text = title
-	label.position.z = 0.085
-	label.font_size = 48
-	label.pixel_size = minf(0.009, width / maxf(6.0, title.length()) / 27.0)
-	label.outline_size = 9
-	label.modulate = Color("#ffe2a1")
-	label.no_depth_test = false
-	label.double_sided = false
-	n.add_child(label)
+	var oak := B.world_surface("timber", "#6b4d36")
+	var border := B.world_surface("timber", "#9b7650")
+	var stone := B.world_surface("stone", "#84806d")
+	B.box(n, Vector3.ZERO, Vector3(width, 0.78, 0.17), oak, true)
+	for y in [-0.39, 0.39]:
+		B.box(n, Vector3(0, y, 0), Vector3(width + 0.12, 0.095, 0.22), border)
+	for side in [-1, 1]:
+		var x: float = side * width * 0.39
+		B.box(n, Vector3(x, -1.29, 0), Vector3(0.17, 2.85, 0.2), oak, true)
+		B.box(n, Vector3(x, -2.04, 0), Vector3(0.3, 0.38, 0.28), stone)
+		B.ball(n, Vector3(side * width * 0.46, 0, 0.112), Vector3(0.085, 0.085, 0.04), B.mat("#c0a46d", 0.54))
+	for side in [-1, 1]:
+		var label := Label3D.new()
+		label.text = title
+		label.position.z = side * 0.097
+		label.rotation.y = PI if side < 0 else 0.0
+		label.font = preload("res://assets/fonts/body.ttf")
+		label.font_size = 48
+		label.pixel_size = minf(0.011, (width - 0.35) / maxf(6.0, title.length()) / 27.0)
+		label.outline_size = 7
+		label.modulate = Color("#ffe2a1")
+		label.double_sided = false
+		n.add_child(label)
+	B.merge_colored(n)
 
 	return n
 
@@ -246,7 +287,9 @@ static func bench(parent: Node3D, p: Vector3, heading: float = 0.0) -> void:
 	var paths = load("res://scripts/building_paths.gd")
 	var model = load("res://scripts/world_overhaul.gd").fit(parent, "qprop_bench", p, Vector3(1.35, 0.91, 0.4), heading)
 	if model != null:
-		paths.reserve_mesh(parent, model); return
+		paths.reserve_mesh(parent, model)
+		preload("res://scripts/world_overhaul.gd").support_box(model, Vector3(0, 0.27, 0) / model.scale, Vector3(1.35, 0.55, 0.4) / model.scale)
+		return
 	paths.reserve_prop(parent, p, Vector2(1.35, 0.4), heading)
 	var n = Node3D.new()
 	n.position = p
@@ -256,7 +299,7 @@ static func bench(parent: Node3D, p: Vector3, heading: float = 0.0) -> void:
 	for x in [-0.5, 0.5]:
 		B.box(n, Vector3(x, 0.22, 0), Vector3(0.12, 0.44, 0.36), wood)
 	for z in [-0.13, 0.1]:
-		B.box(n, Vector3(0, 0.48, z), Vector3(1.35, 0.1, 0.18), wood)
+		B.box(n, Vector3(0, 0.48, z), Vector3(1.35, 0.1, 0.18), wood, true)
 	B.box(n, Vector3(0, 0.83, -0.2), Vector3(1.35, 0.15, 0.08), wood)
 
 static func barrel(parent: Node3D, p: Vector3) -> void:
@@ -308,18 +351,33 @@ static func settlement(world, parent: Node3D, town: bool, site_id: String = "") 
 	var timber = B.world_surface("timber", "#5f4c38")
 	var house_z = [-20.0, -7.0, 7.0, 20.0] if town else [-17.0, 0.0, 17.0]
 	var names = ["Bellkeeper's Hall", "The Copper Kettle", "Mara's Provisions", "The Cloth & Quill", "The Tall Oak", "Ironhand Smithy", "Wayfarer House", "The Little Loaf"] if town else ["Pip's Timber Lodge", "Rowan's Pantry", "Juniper's Cottage", "The Willow House", "Emberhand Smithy", "The Hearth & Honey"]
-	var index = 0
-	for side in [-1.0, 1.0]:
-		var x = (-16.0 if side < 0 else 21.0) if town else side * 18.0
-		for z in house_z:
-			var width = (7.0 if town else 6.3) + layout_rng.randf_range(0.0, 0.55)
-			var purpose = "workshop" if "Smithy" in names[index] else "stores" if "Pantry" in names[index] or "Provisions" in names[index] else "home"
-			var house = building(parent, Vector3(x, 0, z + layout_rng.randf_range(-0.4, 0.4)), width, 6.0, ["#d1bd95", "#bac3a1", "#d4c6a5", "#b5c4b3"][index % 4], "#8f4e3e" if index % 2 == 0 else "#526b63", PI / 2 if side < 0 else -PI / 2, names[index], "", purpose)
-			plot_details(house, width, 6.0, index)
-			if absf(float(z)) > 10 and (not town or side > 0):
-				garden(parent, Vector3(x + side * 5.5, 0, z), index % 2 == 1)
-			index += 1
 
+	if site_id == "brindlewick":
+		var plots = [
+			["Pip's Timber Lodge", "home", -18.0, -17.0, 6.3, 6.0, PI / 2],
+			["Juniper's Cottage", "home", -18.0, 0.0, 6.3, 6.0, PI / 2],
+			["The Willow House", "home", -18.0, 17.0, 6.3, 6.0, PI / 2],
+			["Rowan's Pantry", "stores", 18.0, -17.0, 6.3, 6.0, -PI / 2],
+			["Nim's Bakehouse", "stores", 18.0, 7.0, 6.3, 6.0, -PI / 2],
+			["The Hearth & Honey", "home", 18.0, 17.0, 6.3, 6.0, -PI / 2]
+		]
+		for i in range(plots.size()):
+			var plot = plots[i]
+			var house = building(parent, Vector3(plot[2], 0, plot[3]), plot[4], plot[5], ["#d1bd95", "#bac3a1", "#d4c6a5", "#b5c4b3"][i % 4], "#8f4e3e" if i % 2 == 0 else "#526b63", plot[6], plot[0], "brindlewick_" + str(i), plot[1])
+			plot_details(house, plot[4], plot[5], i)
+			if absf(plot[3]) > 10.0: garden(parent, Vector3(plot[2] + (5.5 if plot[2] > 0 else -5.5), 0, plot[3]), i % 2 == 1)
+	else:
+		var index = 0
+		for side in [-1.0, 1.0]:
+			var x = (-16.0 if side < 0 else 21.0) if town else side * 18.0
+			for z in house_z:
+				var width = (7.0 if town else 6.3) + layout_rng.randf_range(0.0, 0.55)
+				var purpose = "workshop" if "Smithy" in names[index] else "stores" if "Pantry" in names[index] or "Provisions" in names[index] else "home"
+				var house = building(parent, Vector3(x, 0, z + layout_rng.randf_range(-0.4, 0.4)), width, 6.0, ["#d1bd95", "#bac3a1", "#d4c6a5", "#b5c4b3"][index % 4], "#8f4e3e" if index % 2 == 0 else "#526b63", PI / 2 if side < 0 else -PI / 2, names[index], "", purpose)
+				plot_details(house, width, 6.0, index)
+				if absf(float(z)) > 10 and (not town or side > 0):
+					garden(parent, Vector3(x + side * 5.5, 0, z), index % 2 == 1)
+				index += 1
 
 	for z in [-25.0, 25.0]:
 		for x in [-5.7, 5.7]:
@@ -372,6 +430,32 @@ static func settlement(world, parent: Node3D, town: bool, site_id: String = "") 
 		npc(world, parent, prefix + "neighbor_" + str(extra), ["Arlen Reed", "Moss Applewick", "Fenna Clay", "Borin Ash"][extra], "#92785d", "", ["Our new quarter keeps the old road open for every traveler.", "The wider frontier holds Alderhaven's autumn market, Sunspire's desert courts, and snowy Frostharbor."], ["human", "smallfolk", "elf", "dwarf"][extra], ["porter", "gardener", "weaver", "mason"][extra], route, "scarf", home.position + Vector3(-4.4 if town else 4.4, 0, 0))
 
 static func city_plots(site: Dictionary, seed_value: int) -> Array:
+	if str(site.get("id", "")) == "prismarion":
+		return preload("res://scripts/prismarion_masterplan.gd").plots()
+	if str(site.get("id", "")) == "saffroncross":
+		return preload("res://scripts/saffroncross_masterplan.gd").plots()
+	if str(site.get("id", "")) == "oasisrest":
+		return preload("res://scripts/oasisrest_masterplan.gd").plots()
+	if str(site.get("id", "")) == "sunspire":
+		return preload("res://scripts/sunspire_masterplan.gd").plots()
+	if str(site.get("id", "")) == "millbrook":
+		return preload("res://scripts/millbrook_masterplan.gd").plots()
+	if str(site.get("id", "")) == "reedford":
+		return preload("res://scripts/reedford_masterplan.gd").plots()
+	if str(site.get("id", "")) == "ironbell":
+		return preload("res://scripts/ironbell_masterplan.gd").plots()
+	if str(site.get("id", "")) == "grahamglen":
+		return preload("res://scripts/grahamglen_masterplan.gd").plots()
+	if str(site.get("id", "")) == "fizzbridge":
+		return preload("res://scripts/fizzbridge_masterplan.gd").plots()
+	if str(site.get("id", "")) == "frostharbor":
+		return preload("res://scripts/frostharbor_masterplan.gd").plots()
+	if str(site.get("id", "")) == "bellcrown":
+		return preload("res://scripts/bellcrown_masterplan.gd").plots()
+	if str(site.get("id", "")) == "brindlewick":
+		return preload("res://scripts/brindlewick_masterplan.gd").plots()
+	if str(site.get("id", "")) == "alderhaven":
+		return preload("res://scripts/alderhaven_masterplan.gd").plots()
 	if site.has("region") and FileAccess.file_exists("res://assets/world/fixed/map.bin"):
 		return preload("res://scripts/fixed_world.gd").town_plots(site.id)
 	var rng := RandomNumberGenerator.new()
@@ -441,7 +525,7 @@ static func _city_plot(world, parent: Node3D, site: Dictionary, plot: Dictionary
 	elif site.id == "sunspire": lines.append("Our four courtyard markets shelter travelers from the dunes. Take water before crossing the sandstone ridges.")
 	else: lines.append("The long avenues lead through the snow. Conifer woods shelter the road back toward Mosswake.")
 	if shop != "": lines.append("My stock is ready. Come browse when you need provisions or equipment.")
-	var title = forenames[i % 12] + " " + ["Reed", "Copperleaf"][i / 12]; var race = races[i % 5]
+	var title = forenames[i % 12] + " " + ["Reed", "Copperleaf"][(i / 12) % 2]; var race = races[i % 5]
 	if site.id in ["brindlewick", "ironbell"] and i < 8:
 		var identities = ["merchant", "smith", "resident", "gardener", "mason", "baker", "weaver", "porter"]
 		id = site.id + "_" + identities[i]

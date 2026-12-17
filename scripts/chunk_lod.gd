@@ -2,10 +2,12 @@ extends Node
 
 
 const SIZE = 48.0
-const NEAR = 48.0
-const FAR = 96.0
+const NEAR = 45.0
+const FAR = 92.0
 const MARGIN = 8.0
+static var _index_cache: Dictionary = {}
 var level: int = -1
+var _needs_update := false
 var _records: Array = []
 var _ground: WeakRef
 var _terrain: Array = []
@@ -19,14 +21,22 @@ static func attach(chunk: Node3D):
 	controller.name = "ChunkLOD"; chunk.add_child(controller); controller._capture(chunk)
 	return controller
 
+func refresh() -> void:
+	_clear_records()
+	_needs_update = true
+	_capture(get_parent())
+
 func _capture(chunk: Node3D) -> void:
 	for node in chunk.find_children("*", "GeometryInstance3D", true, false):
 		if node is MeshInstance3D and node.name == "TerrainSurface":
-			_ground = weakref(node); _terrain = [node.mesh, null, null]
-			_terrain_bounds = node.transform * node.mesh.get_aabb()
-			_has_terrain_bounds = true
+			if _ground == null:
+				_ground = weakref(node)
+				_terrain = [node.mesh, null, null]
+				_terrain_bounds = node.transform * node.mesh.get_aabb()
+				_has_terrain_bounds = true
 			continue
-		if not node.visible: continue
+		if node.name == "AtlasGrass": continue
+		if not node.visible or str(node.name).begins_with("TerrainStitch"): continue
 		var ancestor = node.get_parent(); var moving = false
 		var forest: bool = node.get_meta("forest_canopy", false)
 		while ancestor != chunk:
@@ -53,9 +63,10 @@ func update_viewer(position: Vector3) -> bool:
 	if level == 0: next = 2 if distance > FAR + MARGIN else 1 if distance > NEAR + MARGIN else 0
 	elif level == 1: next = 0 if distance < NEAR - MARGIN else 2 if distance > FAR + MARGIN else 1
 	elif level == 2: next = 0 if distance < NEAR - MARGIN else 1 if distance < FAR - MARGIN else 2
-	if next == level: return false
+	if next == level and not _needs_update: return false
+	_needs_update = false
 	level = next; chunk.set_meta("chunk_detail_level", level)
-	if _ground != null and is_instance_valid(_ground.get_ref()):
+	if _ground != null and is_instance_valid(_ground.get_ref()) and not chunk.get_meta("terrain_keep_detail", false):
 		if _terrain[level] == null: _terrain[level] = terrain_mesh(_terrain[0], 2 if level == 1 else 4)
 		_ground.get_ref().mesh = _terrain[level]
 	for record in _records:
@@ -75,32 +86,40 @@ func _restore(record: Dictionary) -> void:
 	if not is_instance_valid(node): return
 	node.layers = record.layers; node.lod_bias = record.bias; node.cast_shadow = record.shadow
 
-func _exit_tree() -> void:
+func _clear_records() -> void:
 	for record in _records:
 		_restore(record)
 		var node = record.node.get_ref()
 		var callback = _restore.bind(record)
 		if is_instance_valid(node) and node.tree_exiting.is_connected(callback): node.tree_exiting.disconnect(callback)
+	_records.clear()
+
+func _exit_tree() -> void:
+	_clear_records()
 	if _ground != null and is_instance_valid(_ground.get_ref()): _ground.get_ref().mesh = _terrain[0]
 
 static func terrain_mesh(source: ArrayMesh, stride: int) -> ArrayMesh:
-	if stride not in [2, 4] or source.get_surface_count() != 1: return source
-	var arrays = source.surface_get_arrays(0)
+	if source.get_surface_count() != 1: return source
+	var arrays := source.surface_get_arrays(0)
 	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	if vertices.size() != 289: return source
+	arrays[Mesh.ARRAY_INDEX] = grid_indices(stride)
+	var result := ArrayMesh.new()
+	result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	result.surface_set_material(0, source.surface_get_material(0))
+	return result
 
-
-	for z in range(17):
-		for x in range(17):
-			var v = vertices[z * 17 + x]
-			if not is_equal_approx(v.x, x * 3.0) or not is_equal_approx(v.z, z * 3.0): return source
-	var indices = PackedInt32Array()
+static func grid_indices(stride: int = 1) -> PackedInt32Array:
+	if _index_cache.has(stride): return _index_cache[stride]
+	var indices := PackedInt32Array()
 	for z in range(0, 16, stride):
 		for x in range(0, 16, stride):
-			var ring = PackedInt32Array()
-
-
-			var step = 1 if z == 0 else stride
+			var first := z * 17 + x
+			if stride == 1:
+				indices.append_array([first, first + 1, first + 17, first + 1, first + 18, first + 17])
+				continue
+			var ring := PackedInt32Array()
+			var step := 1 if z == 0 else stride
 			for px in range(x, x + stride + 1, step): ring.append(z * 17 + px)
 			step = 1 if x + stride == 16 else stride
 			for pz in range(z + step, z + stride + 1, step): ring.append(pz * 17 + x + stride)
@@ -108,9 +127,7 @@ static func terrain_mesh(source: ArrayMesh, stride: int) -> ArrayMesh:
 			for px in range(x + stride - step, x - 1, -step): ring.append((z + stride) * 17 + px)
 			step = 1 if x == 0 else stride
 			for pz in range(z + stride - step, z, -step): ring.append(pz * 17 + x)
-			var center = (z + stride / 2) * 17 + x + stride / 2
-			for i in range(ring.size()): indices.append_array(PackedInt32Array([center, ring[i], ring[(i + 1) % ring.size()]]))
-	arrays[Mesh.ARRAY_INDEX] = indices
-	var result = ArrayMesh.new(); result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	result.surface_set_material(0, source.surface_get_material(0))
-	return result
+			var middle := (z + stride / 2) * 17 + x + stride / 2
+			for i in ring.size(): indices.append_array([middle, ring[i], ring[(i + 1) % ring.size()]])
+	_index_cache[stride] = indices
+	return indices

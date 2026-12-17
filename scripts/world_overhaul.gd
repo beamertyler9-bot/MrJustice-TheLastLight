@@ -42,6 +42,7 @@ static func roof(parent: Node3D, width: float, depth: float, region: int, eaves:
 	if region not in [9, 10, 11]: return false
 	var model = fit(parent, "qv_roof_roundtiles_6x8", Vector3(0, eaves, 0), Vector3(width + 0.85, rise, depth + 0.95))
 	if model == null: return false
+	load("res://scripts/village_architecture.gd").apply_asset_palette(model, preload("res://scripts/settlement_palettes.gd").roof_for(region))
 	model.name = "AuthoredTileRoof"; structural(model)
 	var soffit = B.box(parent, Vector3(0, eaves + 0.08, 0), Vector3(width, 0.1, depth), B.world_surface("timber", "#89715b"))
 	soffit.name = "RoofSoffit"
@@ -85,11 +86,13 @@ static func ground(parent: Node3D, region: int, at: Vector3, variant: int, stabl
 		var point = parent.to_global(at); var id = stable_id if not stable_id.is_empty() else "ground_rock_%d_%d" % [roundi(point.x * 32), roundi(point.z * 32)]
 		if not world.state.taken.has(id):
 			holder = load("res://scripts/mineable.gd").new(); holder.world = world; holder.position = at
-			holder.set_meta("id", id); holder.set_meta("item", "stone"); holder.set_meta("amount", 3); holder.set_meta("authored_outcrop", true)
+			var ore: String = holder.ore_for(id, region)
+			holder.set_meta("id", id); holder.set_meta("item", ore); holder.set_meta("amount", int(holder.ORE_AMOUNT.get(ore, 3))); holder.set_meta("authored_outcrop", true); holder.set_meta("dress_ore", ore != "stone")
 			parent.add_child(holder); rock_at = Vector3.ZERO
 		else: holder = null
 	if holder != null:
 		var model = A.place(holder, rock, rock_at, 0.48 + posmod(variant, 3) * 0.15, variant * 1.7)
+		if region == 10: preload("res://scripts/regional_ground.gd").chocolate_rock(model)
 		if world != null and model != null:
 
 			var bounds = holder.global_transform.affine_inverse() * A.bounds(model)
@@ -178,7 +181,8 @@ static func cave(parent: Node3D, record: Dictionary, room_data: Dictionary) -> v
 		if not natural: at = Vector3((1 if i % 2 else -1) * size.x * 0.25, 0, size.y * 0.32)
 		at.y = S.floor_height(record.id, room_data.p + Vector2(at.x, at.z), level) - base_floor
 		var id = "qnat_rock_medium_" + str(1 + i % 3) if natural else "ruin_pillarsquarecut"
-		A.place(parent, id, at, 1.0 + i * 0.14 if natural else 2.6, i * 0.7)
+		var piece = A.place(parent, id, at, 1.0 + i * 0.14 if natural else 2.6, i * 0.7)
+		if natural and int(record.get("region", 0)) == 10: preload("res://scripts/regional_ground.gd").chocolate_rock(piece)
 		if natural and i % 2 == 0:
 			var mushroom = at + Vector3(0.5, 0, 0.2)
 			mushroom.y = S.floor_height(record.id, room_data.p + Vector2(mushroom.x, mushroom.z), level) - base_floor + 0.02

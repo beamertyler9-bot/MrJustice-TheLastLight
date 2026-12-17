@@ -1,5 +1,10 @@
 #include "res://shaders/regional_ground.gdshaderinc"
 #include "res://shaders/volcanic_surface.gdshaderinc"
+#ifndef BUILDING_PATH
+#include "res://shaders/terrain_vista.gdshaderinc"
+#else
+#include "res://shaders/road_surface.gdshaderinc"
+#endif
 uniform sampler2D ground_detail : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D rock_detail : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform int clearing_count=0;
@@ -14,6 +19,17 @@ void vertex() {
 	terrain_normal = normalize(MODEL_NORMAL_MATRIX * NORMAL);
 }
 void fragment() {
+#ifndef BUILDING_PATH
+	float view_distance = distance(CAMERA_POSITION_WORLD, world_position);
+	float vista_blend = regional_surfaces ? smoothstep(36.0, 72.0, view_distance) : 0.0;
+	if (vista_blend >= 1.0) {
+		vec4 vista = terrain_vista(world_position, terrain_normal, COLOR, view_distance);
+		ALBEDO = vista.rgb;
+		EMISSION = vec3(0.45, 0.10, 0.01) * vista.a;
+		ROUGHNESS = 1.0;
+		SPECULAR = 0.22;
+	} else {
+#endif
 	vec2 p = world_position.xz;
 	float patch = sin(p.x * 0.15 + sin(p.y * 0.11) * 1.2) * sin(p.y * 0.12 - cos(p.x * 0.09) * 0.8);
 	float slope = 1.0 - smoothstep(0.5, 0.85, terrain_normal.y);
@@ -84,6 +100,11 @@ void fragment() {
 	vec3 painted_rock=mix(vec3(0.17,0.17,0.15),vec3(0.27,0.25,0.21),rock_mottle)*(0.78+stone_luma*0.7)*strata;
 	painted_rock=mix(painted_rock,terrain_tint*vec3(0.85,0.95,0.7),smoothstep(0.55,0.9,terrain_normal.y)*0.55);
 	ALBEDO=mix(ALBEDO,painted_rock,authored_rock);
+#ifndef BUILDING_PATH
+	if (regional_surfaces) {
+		ALBEDO *= landscape_tone(world_position, terrain_normal, ground_region(p));
+	}
+#endif
 	float soil=0.0;
 	float edge_noise=sin(p.x*3.7+sin(p.y*2.1))*sin(p.y*4.2)*0.14;
 	for(int i=0;i<8;i++){
@@ -98,20 +119,48 @@ void fragment() {
 		EMISSION=vec3(0.45,0.10,0.01)*ash.a*(1.0-soil);
 	}
 #endif
+#ifndef BUILDING_PATH
+	if (regional_surfaces) {
+		ALBEDO = worn_road(ALBEDO, p, ground_region(p));
+		EMISSION *= 1.0 - ground_road_ink(p).r;
+	}
+#endif
 	float small_detail=(1.0-max(slope,authored_rock))*(1.0-soil*0.7);
 	if(regional_surfaces){
-		vec2 relief=(planted_relief.xy*2.0-1.0)*small_detail*0.38;
+		vec3 road = ground_road_ink(p);
+#ifdef BUILDING_PATH
+		road = vec3(1.0, 1.0, road.z);
+#endif
+		vec2 relief = (planted_relief.xy * 2.0 - 1.0) * small_detail * 0.38 * (1.0 - road.x);
+		relief += road_micro_relief(p, road.z, road.x);
 		vec3 planted_normal=normalize(terrain_normal+vec3(relief.x,0.0,relief.y));
 		NORMAL=normalize((VIEW_MATRIX*vec4(planted_normal,0.0)).xyz);
 	}
 	ROUGHNESS = mix(0.94,planted_relief.a,small_detail*0.7);
 	SPECULAR = 0.22;
+#ifndef BUILDING_PATH
+	if (vista_blend > 0.0) {
+		vec4 vista = terrain_vista(world_position, terrain_normal, COLOR, view_distance);
+		ALBEDO = mix(ALBEDO, vista.rgb, vista_blend);
+		EMISSION = mix(EMISSION, vec3(0.45, 0.10, 0.01) * vista.a, vista_blend);
+		NORMAL = mix(NORMAL, normalize((VIEW_MATRIX * vec4(terrain_normal, 0.0)).xyz), vista_blend);
+		ROUGHNESS = mix(ROUGHNESS, 1.0, vista_blend);
+	}
+	}
+#endif
 #ifdef BUILDING_PATH
 	// The shoulder reveals the ground well before the mesh boundary. Two
 	// scales of world-space wear dissolve its edge without a straight border.
 	float wear=sin(p.x*3.1+sin(p.y*2.3))*sin(p.y*3.7+p.x*0.6)*0.10;
 	wear+=sin(p.x*10.7-p.y*7.3)*sin(p.y*9.1)*0.035;
 	wear+=(grit-0.5)*0.08;
-	ALPHA=(1.0-smoothstep(0.36+wear,0.96+wear*0.25,abs(UV2.x)))*smoothstep(0.0,0.30,UV2.y+wear*0.18);
+	vec3 street = ground_road_ink(p);
+	if (regional_surfaces) {
+		float region = ground_region(p);
+		ALBEDO = road_pigment(p, region) * (0.93 + 0.12 * ground_noise(p * 1.9));
+		if (street.z > 0.025) ALBEDO = mix(ALBEDO, sett_pigment(p, region), street.z);
+	}
+	ALPHA = (1.0-smoothstep(0.30+wear,0.94+wear*0.3,abs(UV2.x)))
+		* smoothstep(0.0,0.33,UV2.y+wear*0.18) * (1.0 - street.x);
 #endif
 }

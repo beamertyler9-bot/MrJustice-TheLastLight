@@ -87,7 +87,7 @@ func end_camp_pose() -> void:
 	_show_pick_power_grip(false); reset_cape_motion()
 
 func set_weapon(id: String) -> void:
-	var model: String = MODEL_ALIASES.get(id, id)
+	var model: String = anim_proxy(id)
 	if model != weapon_id and model in TOOLS and arms.size() == 2:
 		_tool_equip_age = 0.0; _tool_equip_starts.clear()
 		for joint in arms + forearms + wrists: _tool_equip_starts.append(joint.quaternion)
@@ -188,6 +188,11 @@ func _advance_pose_body(dt: float, motion: String, speed: float) -> void:
 		_correct_grip(dt, run_weight * _run_arm_blends[1])
 	elif running and _held_mount.visible and not _held_supporting():
 		_orient_palm(1, _held_mount.basis.inverse(), 1.0)
+	if running and weapon_item == "fire_staff" and caster_prop_visible() and not is_grimoire_casting():
+		# Carry the staff upright on the run, like a walking staff, not swung flat.
+		_orient_palm(1, torso.global_basis.orthonormalized().inverse() * global_basis.orthonormalized() * STAFF_PALM, 1.0)
+		hands[1].set_pose(dt, 0.95, 1.5, 0.8, 0.0, 36.0)
+		_lean_staff(1.0)
 	if running and _grimoire.visible and not is_grimoire_casting():
 		_orient_palm(0, torso.global_basis.orthonormalized().inverse() * global_basis.orthonormalized() * Basis(Vector3.RIGHT, Vector3.FORWARD, Vector3.UP), 1.0)
 	performance.pose(self, dt, motion, speed)
@@ -598,7 +603,7 @@ func _approved_reference_run(dt: float, speed: float, arm_weights: Array) -> voi
 		arms[i].rotation = Vector3(0.1 - cos(p * TAU) * 0.66, 0, side * abduction)
 		forearms[i].rotation = Vector3(1.08 + cos(p * TAU) * 0.12, 0, 0)
 		wrists[i].rotation = Vector3(0, -side * PI * 0.5, 0)
-		var holding = (_grimoire.visible and i == 0) or (i == 1 and (_weapon_mount.visible or _held_mount.visible))
+		var holding = (_grimoire.visible and i == 0) or (i == 1 and (_weapon_mount.visible or _held_mount.visible or caster_prop_visible()))
 		if arm_weights[i] > 0.01 and not holding: hands[i].set_pose(dt, 0.25, 0.4, 0.25, 0, 32 * arm_weights[i])
 
 func _capture_strike_start() -> void:
@@ -624,7 +629,7 @@ func _tool_hand_target(age: float) -> Vector3:
 
 	if weapon_id == "stone_pickaxe":
 		if phase_key.x < 0.5: target.z -= 0.18 * (1.0 - phase_key.y)
-		else: target.z -= 0.18 * smoothstep(strike_contact(weapon_id, _strike_variant) + 0.28, _strike_duration, age)
+		else: target.z -= 0.18 * smoothstep(strike_contact(weapon_item, _strike_variant) + 0.28, _strike_duration, age)
 	return target
 
 func _solve_tool_arm(i: int, target: Vector3, weight: float) -> void:

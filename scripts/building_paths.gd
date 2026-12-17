@@ -33,6 +33,15 @@ static func frame(node: Node3D) -> Transform3D:
 	return result
 
 static func streets(world, site: Dictionary) -> Array:
+	if str(site.get("id", "")) == "alderhaven" and world.get("atlas") != null:
+		return preload("res://scripts/alderhaven_masterplan.gd").roads(site.pos)
+	if world.get("atlas") != null:
+		var plan = load("res://scripts/fixed_world.gd").TERRAIN_PLANS.get(site.get("id", ""), [])
+		if not plan.is_empty():
+			var lanes: Array = []
+			for road in plan[0].streets():
+				lanes.append([site.pos + road.a, site.pos + road.b])
+			return lanes
 	var result: Array = []
 	var at: Vector2 = site.pos; var reach: float = site.get("clearance", 70.0)
 
@@ -298,7 +307,7 @@ static func _terrain_triangles(world, x: int, z: int) -> Array:
 			triangles.append(PackedVector2Array([o + Vector2(step, 0), o + Vector2(step, step), o + Vector2(0, step)]))
 	return triangles
 
-static func _ribbon(world, points: PackedVector2Array, _start: Vector3, inverse: Transform3D) -> ArrayMesh:
+static func _ribbon(world, points: PackedVector2Array, _start: Vector3, inverse: Transform3D, half_width: float = HALF) -> ArrayMesh:
 	var vertices = PackedVector3Array(); var normals = PackedVector3Array(); var uvs = PackedVector2Array(); var edges = PackedVector2Array(); var traveled = 0.0
 	var total_length = 0.0
 	for i in range(1, points.size()): total_length += points[i - 1].distance_to(points[i])
@@ -311,7 +320,7 @@ static func _ribbon(world, points: PackedVector2Array, _start: Vector3, inverse:
 		if before.is_zero_approx(): before = after
 		if after.is_zero_approx(): after = before
 		var normal = (before.orthogonal() + after.orthogonal()).normalized()
-		var offset = normal * minf(HALF / maxf(0.4, normal.dot(after.orthogonal())), CLEARANCE - 0.05)
+		var offset = normal * minf(half_width / maxf(0.4, normal.dot(after.orthogonal())), half_width + CLEARANCE - HALF - 0.05)
 		left.append(points[i] + offset); right.append(points[i] - offset)
 	for segment in range(points.size() - 1):
 		var a: Vector2 = points[segment]; var b: Vector2 = points[segment + 1]; var length = a.distance_to(b)
@@ -332,12 +341,13 @@ static func _ribbon(world, points: PackedVector2Array, _start: Vector3, inverse:
 							var face: Array[Vector3] = []; var edge: Array[Vector2] = []
 							for p in [piece[0], piece[i], piece[i + 1]]:
 								var ground: float = world.surface_height_at(p.x, p.y) + 0.018
-								var y = ground
+								var width_fraction := _ribbon_width(p, polygon)
+								var y := ground
 								face.append(inverse * Vector3(p.x, y, p.y))
 								var from_start = absf(start_edge.cross(p - left[segment]))
 								var to_end = absf(end_edge.cross(p - left[segment + 1]))
 								var distance = traveled + length * from_start / maxf(1.0e-06, from_start + to_end)
-								edge.append(Vector2(_ribbon_width(p, polygon), clampf(minf(distance, total_length - distance), 0.0, 1.0)))
+								edge.append(Vector2(width_fraction, clampf(minf(distance, total_length - distance), 0.0, 1.0)))
 							var normal = (face[1] - face[0]).cross(face[2] - face[0]).normalized()
 							if normal.y < 0: normal = -normal
 							if (face[1] - face[0]).cross(face[2] - face[0]).y > 0: face.reverse(); edge.reverse()

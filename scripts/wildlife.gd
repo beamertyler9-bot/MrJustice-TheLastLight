@@ -234,6 +234,10 @@ func _animate_critter(critter: Dictionary, dt: float) -> void:
 		else: node.position = _ground(anchor)
 	Motion.wildlife_pose(critter, clock, dt, movement, fleeing)
 	if not critter.flying: _align_ground(critter)
+	# Bank into turns and pitch with changes of pace (see Motion.steer).
+	var turn: Vector3 = critter.get("steer", Vector3.ZERO)
+	critter.body.rotate_object_local(Vector3.BACK, turn.x)
+	critter.body.rotate_object_local(Vector3.RIGHT, turn.z)
 	node.advance_reaction(dt)
 	var hurt = sin(PI * clampf(1.0 - node.hurt_timer / Actor.HURT_DURATION, 0.0, 1.0)) if node.hurt_timer > 0 else 0.0
 	critter.body.rotation.z += node.flinch_side * hurt * 0.32

@@ -21,8 +21,13 @@ static func receipt(rewards: Dictionary, unique: String = "") -> String:
 	for item in rewards: parts.append("%d %s" % [int(rewards[item]), Catalog.item_name(str(item))])
 	return "Treasure secured: " + ", ".join(parts) + "."
 
+## Treasure that always holds a particular weapon. The Mosswake root cache holds a grimoire.
+static func unique_for(id: String) -> String:
+	return "grimoire" if id == "mosswake_cache_rootglow" else ""
+
 static func claim(game, node: Node3D, id: String, rewards: Dictionary, unique: String = "", extra_flags: Dictionary = {}) -> bool:
 	var s = game.state
+	if unique.is_empty(): unique = unique_for(id)
 	if not s._valid_id(id) or s.taken.has(id): return false
 	if rewards.is_empty() and unique.is_empty(): return false
 	var next_items: Dictionary = s.items.duplicate(true)

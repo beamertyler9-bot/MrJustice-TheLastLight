@@ -26,14 +26,22 @@ static func pose(actor, dt: float, speed: float, contact := false) -> void:
 	var progress := clampf(1.0 - actor.windup / float(actor.profile.windup), 0, 1) if actor.windup > 0 else 0.0
 	var settle := smoothstep(0.0, 1.0, clampf(actor.recovery / float(actor.profile.recovery), 0, 1))
 	if contact: progress = 1.0; settle = 0.0
-	var loading := smoothstep(0.0, 0.52, progress) * (1 - smoothstep(0.65, 1.0, progress))
-	var release := smoothstep(0.65, 1.0, progress) + settle
-	var follow := sin((1 - clampf(actor.recovery / float(actor.profile.recovery), 0, 1)) * PI) if actor.recovery > 0 and not contact else 0.0
+	# Timing: a long readable wind-up, then the blow lands in the last eighth of it with a
+	# fast ease-out; the recovery holds the impact pose briefly before easing back.
+	var strike := 0.0 if progress < 0.87 else 1.0 - pow(1.0 - (progress - 0.87) / 0.13, 3.0)
+	var loading := smoothstep(0.0, 0.8, progress) * (1.0 - strike)
+	var recovered := 1.0 - clampf(actor.recovery / float(actor.profile.recovery), 0, 1)
+	if actor.recovery > 0 and not contact: settle = 1.0 - smoothstep(0.22, 1.0, recovered)
+	var release := strike + settle
+	var follow := sin(recovered * PI) if actor.recovery > 0 and not contact else 0.0
+	var tension := smoothstep(0.62, 0.86, progress) * (1.0 - strike)
+	var tremble := Vector3(sin(actor.clock * 47.0), sin(actor.clock * 53.0), 0) * tension * 0.018
 	var stride := gait if actor.windup <= 0 and actor.recovery <= 0 and not contact else 0.0
 	var lean: float = 0.05 * loading - 0.13 * release
 	if actor.scrapper_kind == "bruiser": lean = 0.09 * loading - 0.23 * release
 	elif actor.scrapper_kind == "slinger": lean = 0.025 * loading - 0.035 * release
-	Motion._place(actor.model, Vector3(0, absf(sin(cycle)) * 0.025 * stride - 0.035 * loading, -0.045 * release))
+	var lunge: float = {"scout": 0.22, "bruiser": 0.17, "slinger": 0.05}.get(actor.scrapper_kind, 0.15)
+	Motion._place(actor.model, Vector3(0, absf(sin(cycle)) * 0.025 * stride - 0.05 * loading - 0.03 * release, 0.06 * loading - lunge * release))
 	actor.model.rotation.x = lean; actor.model.rotation.z = sin(cycle * 0.5) * 0.018 * stride
 	var twist: float = 0.3 * loading - 0.27 * release - 0.12 * follow
 	if actor.scrapper_kind == "bruiser": twist = 0.24 * loading - 0.32 * release
@@ -44,8 +52,9 @@ static func pose(actor, dt: float, speed: float, contact := false) -> void:
 	for i in range(2):
 		var side: float = -1.0 if i == 0 else 1.0
 		var walk: float = sin(cycle + i * PI) * stride
-		Motion._rotate(actor.feet[i], Vector3(walk * 0.48 + (0.1 if i == 0 else -0.06) * release, 0, side * 0.025 * loading))
-		Motion._rotate(actor.knees[i], Vector3(-maxf(0, -walk) * 0.58 - 0.12 * loading - 0.05 * release, 0, 0))
+		# Plant the trailing foot in the wind-up, step into the blow with the lead foot.
+		Motion._rotate(actor.feet[i], Vector3(walk * 0.48 + (0.32 if i == 0 else -0.24) * release + (-0.08 if i == 0 else 0.14) * loading, 0, side * 0.025 * loading))
+		Motion._rotate(actor.knees[i], Vector3(-maxf(0, -walk) * 0.58 - 0.22 * loading - (0.3 if i == 0 else 0.08) * release, 0, 0))
 		var arm := Vector3(-walk * 0.36, 0, side * 0.07)
 		var elbow := Vector3(0.1, 0, 0)
 		var wrist := Vector3.ZERO
@@ -75,7 +84,7 @@ static func pose(actor, dt: float, speed: float, contact := false) -> void:
 				else:
 					arm += Vector3(0.72, -0.5, 0.1) * loading + Vector3(0.65, 0.08, 0.12) * release
 					elbow.x += 0.85 * loading + 0.55 * release
-		Motion._rotate(actor.arms[i], arm)
+		Motion._rotate(actor.arms[i], arm + tremble)
 		Motion._rotate(actor.forearms[i], elbow)
 		Motion._rotate(actor.visual_rig.wrists[i], wrist)
 	if actor.scrapper_kind == "slinger": _sling(actor, loading)

@@ -45,6 +45,8 @@ var phase: float = 0.0
 var bag_progress: float = 0.0
 var bag_target: float = 0.0
 var attack_time: float = 0.0
+## When >= 0, the current strike is frozen at this many seconds in (a held pose).
+var _strike_hold := -1.0
 var carry_pose: bool = false
 var carry_half_width: float = 0.52
 var carry_half_height: float = 0.47
@@ -88,6 +90,52 @@ var _grimoire_duration: float = 0.62
 var _grimoire_origins: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]
 const TOOLS = ["makeshift_axe", "stone_axe", "stone_pickaxe"]
 const EquipmentArt = preload("res://scripts/equipment_art.gd")
+const Arsenal = preload("res://scripts/arsenal.gd")
+const WeaponModels = preload("res://scripts/weapon_models.gd")
+## The item actually held (weapon_id is the animation family it swings with).
+var weapon_item: String = "fists"
+## "thrust" for lances and spears, otherwise the weapon's class.
+var weapon_style: String = ""
+var _offhand_mount: Node3D
+var _offhand_weapons: Dictionary = {}
+var _caster_props: Dictionary = {}
+const STAFF_REST := Vector3(0.6, -0.1, -0.32)
+const SWORD_GRIP_SHIFT := 0.11
+## Every held weapon and tool (not the fire staff or the orb) is drawn this much bigger
+## than its authored model; grip shifts scale with it so the fist stays on the grip.
+const GEAR_SCALE := 1.2
+const LANCE_GRIP_SHIFT := {"steel_lance": 0.24, "sunsteel_lance": 0.16}
+## The staff stands out at the side, its top leaning away so it never crosses the head.
+const STAFF_LEAN := 0.2
+## Spell gestures layered over everything else: "palm_out" (one open hand slowly raised at
+## the target) and "hands_up" (both hands high over the head, then thrown forward).
+var _gesture := ""
+var _gesture_age := 0.0
+var _gesture_total := 0.0
+var _gesture_release := 0.0
+var _gesture_dir := Vector3.FORWARD
+const STAFF_PALM := Basis(Vector3(-1, 0, 0), Vector3(0, 0, -1), Vector3(0, -1, 0)) * Basis(Vector3.UP, -PI * 0.5) * Basis(Vector3.RIGHT, PI)
+
+## Every weapon swings with one of the hero's animation families: swords (and katanas,
+## rapiers, lances, spears), one-handed chops (axes, maces), two-handed overhead blows
+## (pickaxes, halberds, warhammers), punches (daggers, one in each hand) and casting
+## (grimoire, staff, orb).
+static func anim_proxy(id: String) -> String:
+	if id in ["fists", "grimoire", ""]: return "fists" if id == "" else id
+	match Arsenal.weapon_class(id):
+		"sword", "katana", "rapier", "lance", "spear": return "iron_blade"
+		"axe", "mace": return "stone_axe" if id != "makeshift_axe" else "makeshift_axe"
+		"pickaxe", "halberd", "warhammer": return "stone_pickaxe"
+		"daggers": return "fists"
+		"staff", "orb": return "grimoire"
+	return id
+
+static func anim_style(id: String) -> String:
+	var kind := Arsenal.weapon_class(id)
+	return "thrust" if kind in ["lance", "spear"] else kind
+
+static func _weapon_pace(id: String) -> float:
+	return clampf(float(Arsenal.gear(id).get("speed", 1.0)), 0.5, 1.8) if Arsenal.GEAR.has(id) else 1.0
 
 
 
@@ -106,6 +154,11 @@ const THROW_CONTACT: float = 11.0 / 15.0
 
 
 static func strike_contact(id: String, variant: int = 0) -> float:
+	var pace := _weapon_pace(id)
+	if anim_style(id) == "thrust": return [0.3, 0.27, 0.36][posmod(variant, 3)] / pace
+	return _proxy_contact(anim_proxy(id), variant) / pace
+
+static func _proxy_contact(id: String, variant: int) -> float:
 	if id == "stone_pickaxe":
 		return 0.42
 	if id == "stone_hammer":
@@ -120,6 +173,11 @@ static func strike_contact(id: String, variant: int = 0) -> float:
 	return 0.28
 
 static func strike_duration(id: String, variant: int = 0) -> float:
+	var pace := _weapon_pace(id)
+	if anim_style(id) == "thrust": return [0.66, 0.62, 0.78][posmod(variant, 3)] / pace
+	return _proxy_duration(anim_proxy(id), variant) / pace
+
+static func _proxy_duration(id: String, variant: int) -> float:
 	if id == "stone_pickaxe":
 		return 1.04
 	if id == "stone_hammer":
@@ -362,14 +420,36 @@ func _create_equipment() -> void:
 	_weapon_mount.position = Vector3(0, -0.12, 0.12)
 	_weapon_mount.rotation.z = PI * 0.5
 	hands[1].add_child(_weapon_mount)
-	for id in ["iron_blade", "dawn_blade"]:
+	_offhand_mount = Node3D.new()
+	_offhand_mount.name = "OffhandMount"
+	_offhand_mount.position = Vector3(0, -0.12, 0.12)
+	_offhand_mount.rotation.z = -PI * 0.5
+	hands[0].add_child(_offhand_mount)
+	for id in Arsenal.GEAR:
+		var kind := Arsenal.weapon_class(id)
+		if kind in ["staff", "orb"]: continue
 		var weapon = Node3D.new()
 		weapon.name = id
 		_weapon_mount.add_child(weapon)
 		_weapons[id] = weapon
-		EquipmentArt.build_sword(weapon, id)
-	for id in TOOLS:
-		_create_tool(id)
+		WeaponModels.build(weapon, id)
+		weapon.scale = Vector3.ONE * GEAR_SCALE
+		if kind == "pickaxe": weapon.rotation.y = deg_to_rad(12)
+		# Blades are built with the grip just below the origin; slide them up so the fist
+		# closes round the middle of the grip, not up against the guard.
+		if kind in ["sword", "katana", "rapier", "daggers"]: weapon.position.y = SWORD_GRIP_SHIFT * GEAR_SCALE
+		# Lances: the fist closes round the grip just behind the vamplate, not inside it.
+		if kind == "lance": weapon.position.y = float(LANCE_GRIP_SHIFT.get(id, 0.14)) * GEAR_SCALE
+		weapon.visible = false
+		if kind == "daggers":
+			var other = Node3D.new()
+			other.name = id
+			_offhand_mount.add_child(other)
+			WeaponModels.build(other, id)
+			other.scale = Vector3.ONE * GEAR_SCALE
+			other.position.y = SWORD_GRIP_SHIFT * GEAR_SCALE
+			other.visible = false
+			_offhand_weapons[id] = other
 	_held_mount = Node3D.new()
 	_held_mount.name = "HeldItemMount"
 	_held_mount.position = Vector3(0, -0.06, 0.09)
@@ -393,6 +473,24 @@ func _create_equipment() -> void:
 	B.cyl(_roasting_stick, Vector3(0, 0.35, 0), 0.014, 0.95, B.surface("leather", "#79543a"))
 	B.beveled_box(_roasting_stick, Vector3(0, 0.78, 0), Vector3(0.13, 0.16, 0.13), B.mat("#f5deb0"))
 	_create_grimoire()
+	for id in ["fire_staff", "sun_orb"]:
+		var prop := Node3D.new()
+		prop.name = id
+		# The staff is a weapon: it goes in the sword hand. The orb floats over the off palm.
+		if id == "fire_staff": hands[1].add_child(prop)
+		else: add_child(prop)
+		WeaponModels.build(prop, id)
+		if id == "fire_staff":
+			# Gripped upright in the weapon hand, the crystal above head height.
+			# Through the fist along the same grip channel the swords use.
+			prop.position = Vector3(0, -0.12, 0.12)
+			prop.rotation = Vector3(0, 0, PI * 0.5)
+		else:
+			# Placed every frame by _place_orb: over the open palm, between both hands when
+			# casting, circling him when he runs.
+			prop.top_level = true
+		prop.visible = false
+		_caster_props[id] = prop
 	set_weapon(weapon_id)
 	set_held_item(held_item_id)
 
@@ -456,7 +554,7 @@ func begin_grimoire_cast(color: Color, duration: float = 0.62) -> void:
 	_grimoire_rune_material.emission = color
 	_grimoire_cover.rotation.z = 2.8
 	_grimoire_page.rotation.z = 0.0
-	_grimoire.visible = true
+	_grimoire.visible = weapon_item == "grimoire"
 	_grimoire_rune.visible = false
 	_weapon_mount.visible = false
 	_held_mount.visible = false
@@ -473,16 +571,135 @@ func is_grimoire_equipped() -> bool:
 func _refresh_grimoire(motion: String) -> void:
 	if _grimoire == null:
 		return
-	_grimoire.visible = is_grimoire_equipped() and held_item_id.is_empty() and not _grimoire_blocked(motion)
+	var showing := is_grimoire_equipped() and held_item_id.is_empty() and not _grimoire_blocked(motion)
+	_grimoire.visible = showing and weapon_item == "grimoire"
+	# The staff and orb stay in hand while aiming and charging: spells pour from them.
+	var holding := is_grimoire_equipped() and held_item_id.is_empty() and not _caster_blocked(motion)
+	for key in _caster_props:
+		_caster_props[key].visible = holding and key == weapon_item
 	if not is_grimoire_casting():
 		_grimoire_rune.visible = false
 		_grimoire_cover.rotation.z = 2.8
 		_grimoire_page.rotation.z = 0.0
 
 func _apply_grimoire_rest(dt: float) -> void:
+	if weapon_item == "fire_staff":
+		# Staff planted upright in the weapon hand, held a little out from the body. While
+		# aiming or charging the aim pose points the crystal at the target instead.
+		var rest := _grimoire_pose_weight * (1.0 - clampf(aim_weight, 0.0, 1.0))
+		hands[1].set_pose(dt, 0.95, 1.5, 0.8, 0.0, 36.0)   # a closed grip round the staff
+		if rest <= 0.001: return
+		_solve_arm(1, Vector3(STAFF_REST.x, STAFF_REST.y, STAFF_REST.z), rest)
+		_orient_palm(1, torso.basis.orthonormalized().inverse() * STAFF_PALM, rest)
+		_lean_staff(rest)
+		return
+	if weapon_item == "sun_orb":
+		var w := _grimoire_pose_weight * (1.0 - _orb_orbit)
+		if _orb_casting():
+			_orb_cup(dt, w, 0.0)
+			return
+		if w <= 0.001: return
+		# The off hand held out at the side, palm up, the orb floating over it.
+		_solve_arm(0, Vector3(-0.3, -0.1, -0.44), w)
+		_orient_palm(0, torso.global_basis.orthonormalized().inverse() * Grapple.facing(Vector3.UP), w)
+		hands[0].set_pose(dt, 0.2, 0.3, 0.15, 0.6, 36.0)
+		return
 	_solve_arm(0, Vector3(-0.44, 0.06, -0.46), _grimoire_pose_weight)
 	_orient_palm(0, torso.basis.orthonormalized().inverse() * Basis(Vector3.RIGHT, Vector3.FORWARD, Vector3.UP), _grimoire_pose_weight)
 	hands[0].set_pose(dt, 0.35, 0.55, 0.35, 0.25, 36.0)
+
+## Where a caster weapon's spells leave from: the staff's crystal or the orb's core.
+## Returns null when no caster weapon is in hand (spells then leave from the palm).
+func spell_focus() -> Variant:
+	if not _caster_props.has(weapon_item) or not _caster_props[weapon_item].visible: return null
+	var prop: Node3D = _caster_props[weapon_item]
+	var focus: Node3D = prop.get_node_or_null("Flames") if weapon_item == "fire_staff" else prop.get_node_or_null("OrbRings")
+	if focus == null: return prop.global_position
+	for child in focus.get_children():
+		if child is OmniLight3D: return child.global_position
+	return focus.global_position
+
+## Strike with the equipped weapon and hold the pose at full extension (a held thrust).
+func hold_strike(seconds_in: float = -1.0) -> void:
+	trigger_action("attack", 1.0, 0)
+	_strike_hold = seconds_in if seconds_in >= 0.0 else strike_contact(weapon_item, 0) + 0.03
+
+func release_strike_hold() -> void:
+	if _strike_hold >= 0.0:
+		_strike_hold = -1.0
+		attack_time = minf(attack_time, 0.12)
+
+func play_gesture(kind: String, duration: float, release: float = -1.0, direction := Vector3.ZERO) -> void:
+	if direction.length() > 0.01: _gesture_dir = direction.normalized()
+	_gesture = kind
+	_gesture_age = 0.0
+	_gesture_total = maxf(0.2, duration)
+	_gesture_release = release if release >= 0.0 else duration
+	cancel_grimoire_cast()
+
+func gesture_active() -> bool:
+	return not _gesture.is_empty()
+
+func _apply_gesture(dt: float) -> void:
+	_gesture_age += dt
+	if _gesture_age >= _gesture_total:
+		_gesture = ""
+		return
+	var into := smoothstep(0.0, 0.45, _gesture_age)
+	var out := 1.0 - smoothstep(_gesture_total - 0.3, _gesture_total, _gesture_age)
+	var w := into * out
+	var to_torso := torso.basis.orthonormalized().inverse()
+	match _gesture:
+		"palm_out":
+			# Slow and deliberate: the arm comes up straight, fingers spread, palm to the target.
+			var reach := smoothstep(0.0, 0.8, _gesture_age)
+			_solve_arm(1, Vector3(0.14, lerpf(0.05, 0.36, reach), lerpf(-0.4, -0.7, reach)), w)
+			_orient_palm(1, to_torso * Basis(Quaternion(Vector3.BACK, Vector3(0.05, 0.12, -1.0).normalized())), w)
+			hands[1].set_pose(dt, 0.0, 0.02, 0.0, 1.0, 40.0)
+			head.rotation.x = lerp_angle(head.rotation.x, -0.08, w * (1.0 - exp(-dt * 10.0)))
+		"lance_aim":
+			# Braced like a couched lance: the weapon hand low and forward at the hip, the
+			# point levelled at the target, the off hand steadying the shaft behind it.
+			var kick := smoothstep(_gesture_release, _gesture_release + 0.06, _gesture_age) * (1.0 - smoothstep(_gesture_release + 0.1, _gesture_release + 0.6, _gesture_age))
+			_solve_arm(1, Vector3(0.24, 0.1 + kick * 0.05, -0.46 + kick * 0.12), w)
+			var lance: Node3D = _weapons.get(weapon_item)
+			if is_instance_valid(lance) and lance.is_visible_in_tree():
+				var axis := lance.global_basis.y.normalized()
+				var want := _gesture_dir.normalized()
+				if axis.dot(want) < 0.9999:
+					var turn := Basis(Quaternion(axis, want)).orthonormalized()
+					var wrist := wrists[1]
+					wrist.global_basis = Basis.IDENTITY.slerp(turn, w) * wrist.global_basis
+				var rear: Vector3 = hands[1].global_position - _gesture_dir * 0.42 + Vector3.DOWN * 0.03
+				_solve_arm(0, torso.to_local(rear), w * 0.9)
+				hands[0].set_pose(dt, 0.9, 1.4, 0.8, 0.0, 40.0)
+		"hands_up":
+			# Both hands high over the head gathering the light, then thrown at the target.
+			var thrown := smoothstep(_gesture_release, _gesture_release + 0.2, _gesture_age)
+			for i in 2:
+				var side := -1.0 if i == 0 else 1.0
+				var high := Vector3(side * 0.62, 1.15, 0.0)
+				var forward := Vector3(side * 0.12, 0.42, -0.72)
+				_solve_arm(i, high.lerp(forward, thrown), w)
+				var up_palm := Basis(Quaternion(Vector3.BACK, Vector3(-side * 0.25, 1.0, -0.15).normalized()))
+				var out_palm := Basis(Quaternion(Vector3.BACK, Vector3(side * -0.1, 0.1, -1.0).normalized()))
+				_orient_palm(i, to_torso * up_palm.slerp(out_palm, thrown), w)
+				hands[i].set_pose(dt, 0.05, 0.1, 0.0, 0.9, 40.0)
+			head.rotation.x = lerp_angle(head.rotation.x, lerpf(0.35, -0.05, thrown), w * (1.0 - exp(-dt * 8.0)))
+
+## Tip the staff's top outward, away from the head, by turning the wrist about the
+## hero's forward axis.
+func _lean_staff(weight: float) -> void:
+	var axis := global_basis.z.normalized()
+	wrists[1].global_basis = Basis(axis, -STAFF_LEAN * weight) * wrists[1].global_basis
+
+func caster_prop_visible() -> bool:
+	for key in _caster_props:
+		if _caster_props[key].visible: return true
+	return false
+
+func _caster_blocked(motion: String) -> bool:
+	return carry_pose or is_throwing() or attack_time > 0.0 or maxf(float(_event_left.jump), float(_event_left.hurt)) > 0.0 or dodge_progress >= 0.0 or bag_progress > 0.01 or bag_target > 0.01 or grapple.active() or maxf(_weights.climb, maxf(_weights.mantle, _weights.swim)) > 0.05 or motion in ["jump", "climb", "mantle", "swim", "hook"] or not rest_pose.is_empty()
 
 func is_grimoire_casting() -> bool:
 	return _grimoire_left > 0.0
@@ -496,6 +713,12 @@ func _grimoire_blocked(motion: String) -> bool:
 func _apply_grimoire_pose(dt: float) -> void:
 	var p = 1.0 - _grimoire_left / _grimoire_duration
 	var weight = smoothstep(0.0, 0.18, p) * (1.0 - smoothstep(0.78, 1.0, p))
+	if weapon_item == "fire_staff":
+		_apply_staff_cast(dt, p, weight)
+		return
+	if weapon_item == "sun_orb":
+		_orb_cup(dt, weight, smoothstep(0.45, 0.6, p))
+		return
 	var angle = -PI * 0.5 + TAU * smoothstep(0.12, 0.6, p)
 	var trace = Vector3(-0.02 + cos(angle) * 0.13, 0.25 + sin(angle) * 0.1, -0.59 + sin(angle) * 0.04)
 	var release = smoothstep(0.48, 0.6, p)
@@ -516,12 +739,31 @@ func _apply_grimoire_pose(dt: float) -> void:
 	head.rotation.x = lerp_angle(head.rotation.x, -0.14, attention)
 	head.rotation.y = lerp_angle(head.rotation.y, 0.12, attention)
 
+## Casting with the fire staff: draw it back over the shoulder, sweep it round and thrust
+## the crystal at the target on release, the off hand thrown open toward the spell.
+func _apply_staff_cast(dt: float, p: float, weight: float) -> void:
+	var back := smoothstep(0.05, 0.4, p)
+	var thrust := smoothstep(0.45, 0.6, p)
+	var raised := Vector3(0.3, 0.42, -0.18)
+	var forward := Vector3(0.16, 0.3, -0.72)
+	var hand := STAFF_REST.lerp(raised, back).lerp(forward, thrust)
+	_solve_arm(1, _grimoire_origins[1].lerp(hand, weight), 1.0)
+	var tilt := Basis(Vector3.RIGHT, -0.9 * thrust + 0.35 * back * (1.0 - thrust))
+	_orient_palm(1, torso.basis.orthonormalized().inverse() * (tilt * STAFF_PALM), weight)
+	hands[1].set_pose(dt, 0.95, 1.5, 0.8, 0.0, 60.0)
+	var open_hand := Vector3(-0.3, 0.22, -0.52).lerp(Vector3(-0.24, 0.3, -0.66), thrust)
+	_solve_arm(0, _grimoire_origins[0].lerp(open_hand, weight * 0.8), 1.0)
+	hands[0].set_pose(dt, 0.12, 0.2, 0.05, 0.9, 60.0)
+	var attention = weight * (1.0 - exp(-dt * 14.0))
+	head.rotation.x = lerp_angle(head.rotation.x, -0.1, attention)
+
 func _create_tool(id: String) -> void:
 	var tool = Node3D.new()
 	tool.name = id
 	_weapon_mount.add_child(tool)
 	_weapons[id] = tool
 	EquipmentArt.build_tool(tool, id)
+	tool.scale = Vector3.ONE * GEAR_SCALE
 func _tool_head_mesh(id: String) -> ArrayMesh:
 	var authored = EquipmentArt.head(id)
 	if authored != null: return authored
@@ -555,10 +797,10 @@ func _tool_head_mesh(id: String) -> ArrayMesh:
 	return B.geometry_cache[key]
 
 ## Newer weapons and tools reuse the closest existing model in the hand.
-const MODEL_ALIASES := {"obsidian_blade": "iron_blade", "sunsteel_sword": "dawn_blade", "prism_saber": "dawn_blade", "iron_axe": "stone_axe", "iron_pickaxe": "stone_pickaxe"}
+const MODEL_ALIASES := {}
 
 ## ...each with its own colour laid over the shared model, so they read as new weapons.
-const MODEL_TINTS := {"obsidian_blade": [Color("#2e2340"), 0.1], "sunsteel_sword": [Color("#ffb21f"), 0.5], "prism_saber": [Color("#b48cff"), 0.8], "iron_axe": [Color("#d5dde6"), 0.0], "iron_pickaxe": [Color("#d5dde6"), 0.0]}
+const MODEL_TINTS := {}
 static var _tint_materials: Dictionary = {}
 var _weapon_skin := ""
 
@@ -583,15 +825,21 @@ func set_weapon(id: String) -> void:
 	if id != _weapon_skin:
 		_weapon_skin = id
 		_skin_weapon(id)
-	id = MODEL_ALIASES.get(id, id)
-	if id != weapon_id:
+	var item := id if Catalog.WEAPONS.has(id) else "fists"
+	var proxy := anim_proxy(item)
+	if proxy != weapon_id or item != weapon_item:
 		cancel_grimoire_cast()
-	weapon_id = id if id in ["iron_blade", "dawn_blade", "grimoire"] or id in TOOLS else "fists"
+	weapon_item = item
+	weapon_style = anim_style(item)
+	weapon_id = proxy if proxy in ["iron_blade", "grimoire", "fists"] or proxy in TOOLS else "fists"
 	for key in _weapons:
-		_weapons[key].visible = key == weapon_id
+		_weapons[key].visible = key == weapon_item
+	for key in _offhand_weapons:
+		_offhand_weapons[key].visible = key == weapon_item
 	_refresh_grimoire(_last_motion)
 	if _weapon_mount:
-		_weapon_mount.visible = _weapons.has(weapon_id) and held_item_id.is_empty() and not _hand_occupied()
+		_weapon_mount.visible = _weapons.has(weapon_item) and held_item_id.is_empty() and not _hand_occupied()
+		_offhand_mount.visible = _weapon_mount.visible and _offhand_weapons.has(weapon_item)
 
 func set_held_item(id: String) -> void:
 	if id != held_item_id:
@@ -622,7 +870,8 @@ func set_held_item(id: String) -> void:
 	_held_mount.rotation = Vector3(PI * 0.5, 0, 0) if _held_supporting() else Vector3(0, 0, PI * 0.5 - roll)
 	_refresh_grimoire(_last_motion)
 	if _weapon_mount:
-		_weapon_mount.visible = _weapons.has(weapon_id) and held_item_id.is_empty() and not _hand_occupied()
+		_weapon_mount.visible = _weapons.has(weapon_item) and held_item_id.is_empty() and not _hand_occupied()
+		_offhand_mount.visible = _weapon_mount.visible and _offhand_weapons.has(weapon_item)
 
 func _held_busy() -> bool:
 	return _hand_occupied() or attack_time > 0.0 or dodge_progress >= 0.0 or _last_motion == "jump" or float(_weights.jump) > 0.05
@@ -632,7 +881,7 @@ func _held_supporting() -> bool:
 	return held_item_id not in ["herb", "tonic", "mana_potion", "coffee", "wood", "stick", "crystal", "shard", "marshmallow", "roasted_marshmallow", "chocolate_bar", "graham_cracker", "smore"]
 
 func _held_two_hands() -> bool:
-	return held_item_id in ["crafting_table", "camp_kit", "planks", "spring_boots", "plated_chest", "warden_plate"]
+	return held_item_id in ["crafting_table", "forge", "camp_kit", "planks", "spring_boots", "plated_chest", "warden_plate"]
 
 func _prop_floor(node: Node3D, relative: Transform3D = Transform3D.IDENTITY) -> float:
 	var low = INF
@@ -695,6 +944,11 @@ func _create_held_prop(n: Node3D, id: String) -> void:
 			for part in n.get_children():
 				if part is Node3D: part.transform = carry * part.transform
 			table.free()
+		"forge":
+			var art := Node3D.new()
+			preload("res://scripts/forge.gd").build_art(art)
+			_copy_prop_geometry(art, n, Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 0.2), Vector3(0.03, -0.13, -0.066)))
+			art.free()
 		"camp_kit":
 			B.cyl(n, Vector3.ZERO, 0.13, 0.4, B.mat("#5d7c71")).rotation.z = PI * 0.5
 			for x in [-0.13, 0.13]:
@@ -837,7 +1091,7 @@ func trigger_action(kind: String, strength: float = 1.0, variant: int = 0) -> vo
 				_punch_arm = _next_punch_arm
 				_next_punch_arm = 1 - _punch_arm
 			_strike_strength = strength
-			_strike_duration = strike_duration(weapon_id, _strike_variant)
+			_strike_duration = strike_duration(weapon_item, _strike_variant)
 			attack_time = _strike_duration
 			_last_attack_time = attack_time
 		"throw":
@@ -917,6 +1171,46 @@ func animate(dt: float, motion: String, speed: float) -> void:
 			break
 	_last_attack_time = attack_time
 	_update_secondary(dt)
+	_place_orb(dt, motion, speed)
+
+var _orb_orbit := 0.0
+var _orb_angle := 0.0
+var _orb_clock := 0.0
+
+## Where the sunsteel orb floats: circling him while he runs, between both hands while he
+## casts (or above his head between raised hands), otherwise over his open palm.
+func _place_orb(dt: float, motion: String, speed: float) -> void:
+	var orb: Node3D = _caster_props.get("sun_orb")
+	if orb == null or not orb.visible: return
+	_orb_clock += dt
+	var moving := motion in ["walk", "run"] and speed > 0.6
+	_orb_orbit = move_toward(_orb_orbit, 1.0 if moving and not _orb_casting() else 0.0, dt * 3.0)
+	_orb_angle += dt * lerpf(1.2, 4.2, _orb_orbit)
+	var bob := sin(_orb_clock * 2.4) * 0.035
+	var held: Vector3
+	if _gesture == "hands_up" or _orb_casting():
+		held = (hands[0].palm_origin() + hands[1].palm_origin()) * 0.5
+		if _gesture == "hands_up": held += global_basis.y.normalized() * 0.18
+	elif _gesture == "palm_out":
+		held = hands[1].palm_origin() + global_basis * Vector3(0, 0.05, -0.22)
+	else:
+		held = hands[0].palm_origin() + global_basis.y.normalized() * (0.17 + bob)
+	var circle := to_global(Vector3(cos(_orb_angle) * 1.25, 1.55 + bob * 4.0, sin(_orb_angle) * 1.25))
+	var want := held.lerp(circle, smoothstep(0.0, 1.0, _orb_orbit))
+	orb.global_position = want if orb.global_position.distance_to(want) > 2.5 else orb.global_position.lerp(want, 1.0 - exp(-dt * 18.0))
+	orb.global_basis = global_basis
+
+func _orb_casting() -> bool:
+	return weapon_item == "sun_orb" and (is_grimoire_casting() or aim_weight > 0.3 or charge_weight > 0.05)
+
+## Both hands cupped round the orb in front of the chest, pushed forward on `push`.
+func _orb_cup(dt: float, weight: float, push: float) -> void:
+	for i in 2:
+		var side := -1.0 if i == 0 else 1.0
+		_solve_arm(i, Vector3(side * 0.17, 0.3 + push * 0.04, -0.5 - push * 0.18), weight)
+		var inward := (global_basis * Vector3(-side, 0.15, -0.25)).normalized()
+		_orient_palm(i, torso.global_basis.orthonormalized().inverse() * Grapple.facing(inward), weight)
+		hands[i].set_pose(dt, 0.25, 0.35, 0.15, 0.55, 40.0)
 
 func _advance_pose(dt: float, motion: String, speed: float) -> void:
 	time += dt
@@ -940,19 +1234,23 @@ func _advance_pose(dt: float, motion: String, speed: float) -> void:
 		_motion_age += dt
 	bag_progress = move_toward(bag_progress, clampf(bag_target, 0.0, 1.0), dt * 0.8)
 	attack_time = maxf(0.0, attack_time - dt)
+	if _strike_hold >= 0.0: attack_time = maxf(0.001, _strike_duration - _strike_hold)
 	_throw_left = maxf(0.0, _throw_left - dt)
 	for event in _event_left:
 		_event_left[event] = maxf(0.0, float(_event_left[event]) - dt)
 	var ease = 1.0 - exp(-dt * 14.0)
 	var resting = rest_pose in ["sit", "coffee", "marshmallow", "sleep"] and motion == "idle" and not carry_pose and not is_throwing() and bag_progress < 0.04
 	_rest_weight = lerpf(_rest_weight, 1.0 if resting else 0.0, 1.0 - exp(-dt * 7.0))
-	_weapon_mount.visible = _weapons.has(weapon_id) and held_item_id.is_empty() and not _hand_occupied()
+	_weapon_mount.visible = _weapons.has(weapon_item) and held_item_id.is_empty() and not _hand_occupied()
+	_offhand_mount.visible = _weapon_mount.visible and _offhand_weapons.has(weapon_item)
 	_held_mount.visible = not held_item_id.is_empty() and not _held_busy()
 	_cup.visible = resting and rest_pose == "coffee" and not supply_pour.active()
 	_roasting_stick.visible = resting and rest_pose == "marshmallow"
 	_refresh_grimoire(motion)
 	if supply_pour.active(): _grimoire.hide()
-	_grimoire_pose_weight = move_toward(_grimoire_pose_weight, 1.0 if _grimoire.visible else 0.0, dt * 6.0)
+	var caster_shown := _grimoire.visible
+	for key in _caster_props: caster_shown = caster_shown or _caster_props[key].visible
+	_grimoire_pose_weight = move_toward(_grimoire_pose_weight, 1.0 if caster_shown else 0.0, dt * 6.0)
 	var equipped = _weapon_mount.visible
 	var charge = charge_weight * maxf(aim_weight, float(_weights.beam))
 	var grounded = _grounded if _has_context else motion not in ["jump", "climb", "mantle", "swim", "hook"]
@@ -1249,6 +1547,17 @@ func _advance_pose(dt: float, motion: String, speed: float) -> void:
 				var palm_right = (-aim_camera.global_basis.y).cross(palm_direction).normalized()
 				if palm_right.length_squared() > 0.1:
 					facing = Basis(palm_right, palm_direction.cross(palm_right).normalized(), palm_direction)
+			if weapon_item == "sun_orb" and caster_prop_visible():
+				_orb_cup(dt, aim_weight, 0.0)
+				continue
+			if weapon_item == "fire_staff" and caster_prop_visible():
+				# Point the staff's crystal at the target, a little raised, gripped firmly.
+				var shaft := (palm_direction + Vector3.UP * 0.45).normalized()
+				var z := -shaft
+				var x := z.cross(Vector3.UP).normalized() if absf(shaft.y) < 0.97 else Vector3.RIGHT
+				var y := z.cross(x).normalized()
+				facing = Basis(y.cross(z).normalized(), y, z) * Basis(Vector3.UP, -PI * 0.5) * Basis(Vector3.RIGHT, PI)
+				hands[i].set_pose(dt, 0.95, 1.5, 0.8, 0.0, 36.0)
 			_orient_palm(i, torso.global_basis.orthonormalized().inverse() * facing, aim_weight)
 		if tool_striking and i == 1:
 
@@ -1341,8 +1650,10 @@ func _advance_pose(dt: float, motion: String, speed: float) -> void:
 	authored_climb.pose(self, dt, climb * (1.0 - mantle))
 	if is_grimoire_casting():
 		_apply_grimoire_pose(dt)
-	elif _grimoire.visible:
+	elif _grimoire.visible or caster_prop_visible():
 		_apply_grimoire_rest(dt)
+	if not _gesture.is_empty():
+		_apply_gesture(dt)
 	supply_pour.pose(dt)
 	_dodge_tuck = 0.0
 	if dodge_progress >= 0.0 and not _hand_occupied() and maxf(climb, mantle) < 0.1:
@@ -1369,7 +1680,7 @@ func _advance_pose(dt: float, motion: String, speed: float) -> void:
 		_throw_release_pending = true
 
 func _tool_envelope(age: float) -> float:
-	var contact = strike_contact(weapon_id, _strike_variant)
+	var contact = strike_contact(weapon_item, _strike_variant)
 
 
 
@@ -1380,7 +1691,7 @@ func _tool_envelope(age: float) -> float:
 
 
 func _work_phase(age: float) -> Vector2:
-	var contact = strike_contact(weapon_id, _strike_variant)
+	var contact = strike_contact(weapon_item, _strike_variant)
 	var sword = weapon_id in ["iron_blade", "dawn_blade"]
 	var drive_start = contact * (0.44 if sword else 0.64)
 	if age < drive_start:
@@ -1469,7 +1780,7 @@ func _apply_tool_support(age: float, weight: float) -> void:
 
 
 
-		var contact = strike_contact(weapon_id, _strike_variant)
+		var contact = strike_contact(weapon_item, _strike_variant)
 		var support_roll = smoothstep(contact + 0.033, contact + 0.145, age) * PI
 		palm_basis = Basis(tool_basis.y, support_roll) * palm_basis
 	var grasp = torso.to_local(_weapon_mount.to_global(Vector3(0, support_distance, 0)))
@@ -1481,10 +1792,13 @@ func _apply_tool_support(age: float, weight: float) -> void:
 	_orient_palm(0, palm_basis, weight)
 
 func _sword_hand_target(age: float) -> Vector3:
-
-
-
-
+	if weapon_style == "thrust":
+		# Point on line: draw the hand back to the hip, drive it straight out, hold, recover.
+		var t_windup: Vector3 = [Vector3(0.36, 0.36, -0.08), Vector3(0.42, 0.86, -0.02), Vector3(0.3, 0.3, 0.02)][_strike_variant]
+		var t_contact: Vector3 = [Vector3(0.12, 0.46, -0.86), Vector3(0.16, 0.7, -0.8), Vector3(0.06, 0.4, -0.9)][_strike_variant]
+		var t_follow: Vector3 = [Vector3(0.12, 0.45, -0.82), Vector3(0.16, 0.66, -0.76), Vector3(0.06, 0.38, -0.86)][_strike_variant]
+		var t_rebound: Vector3 = Vector3(0.34, 0.38, -0.42)
+		return _work_vector(age, _strike_origins[1], t_windup, t_contact, t_follow, t_rebound)
 	var windup: Vector3 = [Vector3(0.1, 0.82, -0.7), Vector3(0.62, 0.82, -0.32), Vector3(0.62, 0.43, -0.35)][_strike_variant]
 	var contact: Vector3 = [Vector3(0.46, 0.27, -0.73), Vector3(0.14, 0.27, -0.73), Vector3(0.05, 0.43, -0.7)][_strike_variant]
 	var follow: Vector3 = [Vector3(0.64, 0.12, -0.6), Vector3(-0.14, 0.12, -0.6), Vector3(-0.2, 0.43, -0.56)][_strike_variant]
@@ -1500,6 +1814,10 @@ func _sword_ready_orientation() -> Basis:
 	return Basis(shaft.cross(normal).normalized(), shaft, normal)
 
 func _sword_shaft(age: float) -> Vector3:
+	if weapon_style == "thrust":
+		var aim: Vector3 = [Vector3(-0.08, 0.06, -1.0), Vector3(-0.05, -0.22, -1.0), Vector3(-0.04, 0.1, -1.0)][_strike_variant].normalized()
+		var pulled: Vector3 = [Vector3(-0.12, 0.14, -1.0), Vector3(-0.1, -0.12, -1.0), Vector3(-0.14, 0.2, -1.0)][_strike_variant].normalized()
+		return _work_vector(age, _strike_start_tool.y, pulled, aim, aim, _strike_start_tool.y).normalized()
 	var windup: Vector3 = [Vector3(-0.55, 0.82, -0.16), Vector3(0.35, 0.94, -0.1), Vector3(0.85, 0, -0.3)][_strike_variant]
 	var contact: Vector3 = [Vector3(0.4, -0.34, -0.85), Vector3(-0.4, -0.34, -0.85), Vector3(-0.45, 0, -0.89)][_strike_variant]
 	var follow: Vector3 = [Vector3(0.78, -0.58, 0.03), Vector3(-0.78, -0.58, 0.03), Vector3(-0.9, 0, 0.04)][_strike_variant]
@@ -1510,7 +1828,7 @@ func _sword_shaft(age: float) -> Vector3:
 
 func _sword_orientation(age: float) -> Basis:
 	var shaft := _sword_shaft(age)
-	if _strike_variant == 2:
+	if _strike_variant == 2 or weapon_style == "thrust":
 
 
 		var normal := Vector3.UP.slide(shaft).normalized()
@@ -1518,7 +1836,7 @@ func _sword_orientation(age: float) -> Basis:
 	var delta := 0.004
 
 
-	var contact := strike_contact(weapon_id, _strike_variant)
+	var contact := strike_contact(weapon_item, _strike_variant)
 	var plane_age := minf(age, contact - 0.023) if age < contact + 0.033 else age
 	var before := maxf(0.0, plane_age - delta)
 	var after := plane_age + delta
@@ -1736,7 +2054,7 @@ func _landing_weight() -> float:
 
 
 func _punch_phase(age: float) -> Vector2:
-	var contact = strike_contact(weapon_id, _strike_variant)
+	var contact = strike_contact(weapon_item, _strike_variant)
 	var gather = contact * 0.5
 	if age < gather:
 		return Vector2(0.0, smoothstep(0.0, gather, age))

@@ -4,9 +4,15 @@ extends RefCounted
 const PATH = "res://assets/world/fixed/water.bin"
 static var _data: Dictionary = {}
 static var _grid: Dictionary = {}
+const SAMPLE_CELL := 24.0
 static func _load() -> void:
 	if not _data.is_empty(): return
 	_data = FileAccess.open(PATH, FileAccess.READ).get_var()
+	if not _data.get("rebuilt", false):
+		_data.rivers.append(preload("res://scripts/millbrook_masterplan.gd").millrace())
+		_data.lakes.append_array(preload("res://scripts/millbrook_masterplan.gd").ponds())
+		_data.lakes.append(preload("res://scripts/sunspire_masterplan.gd").oasis())
+		_data.lakes.append(preload("res://scripts/oasisrest_masterplan.gd").oasis())
 	for river in _data.rivers: _seat_river(river)
 	for lake in _data.lakes:
 		_fit_summit_spring(lake)
@@ -146,8 +152,10 @@ static func _seat_lake(lake: Dictionary) -> void:
 
 
 static func _register(bounds: Rect2, entry: Dictionary) -> void:
-	for z in range(floori(bounds.position.y / 128), floori(bounds.end.y / 128) + 1):
-		for x in range(floori(bounds.position.x / 128), floori(bounds.end.x / 128) + 1):
+	bounds = bounds.grow(0.002)
+	entry["bounds"] = bounds
+	for z in range(floori(bounds.position.y / SAMPLE_CELL), floori(bounds.end.y / SAMPLE_CELL) + 1):
+		for x in range(floori(bounds.position.x / SAMPLE_CELL), floori(bounds.end.x / SAMPLE_CELL) + 1):
 			var key = Vector2i(x, z)
 			if not _grid.has(key): _grid[key] = []
 			_grid[key].append(entry)
@@ -174,7 +182,8 @@ static func section_height(p: Vector2, a: Dictionary, b: Dictionary) -> float:
 	return -INF
 static func sample(p: Vector2) -> Dictionary:
 	_load(); var selected = {}; var highest = -INF
-	for entry in _grid.get(Vector2i(floori(p.x / 128), floori(p.y / 128)), []):
+	for entry in _grid.get(Vector2i(floori(p.x / SAMPLE_CELL), floori(p.y / SAMPLE_CELL)), []):
+		if not entry.bounds.has_point(p): continue
 		var h = -INF
 		if entry.has("lake"):
 			if Geometry2D.is_point_in_polygon(p, entry.lake.outline): h = entry.lake.height
@@ -197,28 +206,56 @@ static func terrain_height(p: Vector2) -> float:
 	var d = fixed.height_at(at + Vector2.ONE * 3)
 	return d + (c - d) * (1 - q.x) + (b - d) * (1 - q.y)
 static func river_mesh(river: Dictionary) -> ArrayMesh:
-	var verts := PackedVector3Array(); var uv := PackedVector2Array(); var colors := PackedColorArray(); var ids := PackedInt32Array()
-	var sections: Array = river.sections
-	for row in sections:
-		for p in [row.left, row.get("channel_center", (row.left + row.right) * 0.5), row.right]:
-			verts.append(_at(p, row.height)); uv.append(Vector2(float((verts.size() - 1) % 3) * 0.5, row.distance)); colors.append(Color(1, 1, 1, 1 if verts.size() % 3 != 2 else 0))
-	for i in range(sections.size() - 1):
-		var n = i * 3
-		for col in range(2): ids.append_array(PackedInt32Array([n + col, n + col + 3, n + col + 1, n + col + 1, n + col + 3, n + col + 4]))
+	var verts := PackedVector3Array()
+	var uv := PackedVector2Array()
+	var colors := PackedColorArray()
+	var ids := PackedInt32Array()
 	var outline := PackedInt32Array()
-	for i in range(sections.size()): outline.append(i * 3)
-	outline.append((sections.size() - 1) * 3 + 1)
-	for i in range(sections.size() - 1, -1, -1): outline.append(i * 3 + 2)
-	outline.append(1)
+	var sections: Array = river.sections
+	const SIDE := [0.0, 0.15, 0.5, 0.85, 1.0]
+	const BANK := [1.0, 0.6, 0.0, 0.6, 1.0]
+	for row in sections:
+		var center: Vector2 = row.get("channel_center", (row.left + row.right) * 0.5)
+		for col in SIDE.size():
+			var t: float = SIDE[col]
+			var p: Vector2 = row.left.lerp(center, t * 2.0) if t < 0.5 else center.lerp(row.right, (t - 0.5) * 2.0)
+			verts.append(_at(p, row.height))
+			uv.append(Vector2(t, row.distance))
+			colors.append(Color(1, 1, 1, BANK[col]))
+	for i in range(sections.size() - 1):
+		var n := i * SIDE.size()
+		for col in range(SIDE.size() - 1):
+			var j := n + col
+			var next := j + SIDE.size()
+			ids.append_array(PackedInt32Array([j, next, j + 1, j + 1, next, next + 1]))
+	for i in sections.size(): outline.append(i * SIDE.size())
+	for col in range(1, SIDE.size() - 1): outline.append((sections.size() - 1) * SIDE.size() + col)
+	for i in range(sections.size() - 1, -1, -1): outline.append(i * SIDE.size() + SIDE.size() - 1)
+	for col in range(SIDE.size() - 2, 0, -1): outline.append(col)
 	return _volume(verts, uv, colors, ids, outline, 0.0 if river.get("terrain_fitted", false) else float(river.get("depth", 3.4)))
+
 static func lake_mesh(lake: Dictionary) -> ArrayMesh:
-	var verts := PackedVector3Array([_at(lake.pos, lake.height)]); var uv := PackedVector2Array([Vector2(0.5, 0)]); var colors := PackedColorArray([Color(1, 1, 1, 0)]); var ids := PackedInt32Array(); var outline := PackedInt32Array()
-	for i in range(lake.outline.size()):
-		var p: Vector2 = lake.outline[i]
-		verts.append(_at(p, lake.height)); uv.append(Vector2(0.5 + (p.x - lake.pos.x) / (lake.extent.x * 2), (p.y - lake.pos.y))); colors.append(Color.WHITE); outline.append(i + 1)
-		if i > 0: ids.append_array(PackedInt32Array([0, i + 1, i]))
-	ids.append_array(PackedInt32Array([0, 1, lake.outline.size()]))
-	return _volume(verts, uv, colors, ids, outline, float(lake.get("depth", 3.4)))
+	var verts := PackedVector3Array([_at(lake.pos, lake.height)])
+	var uv := PackedVector2Array([Vector2(0.5, 0)])
+	var colors := PackedColorArray([Color(1, 1, 1, 0)])
+	var ids := PackedInt32Array()
+	var sides: int = lake.outline.size()
+	for ring in range(2):
+		for i in sides:
+			var edge: Vector2 = lake.outline[i]
+			var p: Vector2 = edge.move_toward(lake.pos, minf(6.0, edge.distance_to(lake.pos) * 0.27)) if ring == 0 else edge
+			verts.append(_at(p, lake.height))
+			uv.append(Vector2(0.5 + (p.x - lake.pos.x) / (lake.extent.x * 2), (p.y - lake.pos.y)))
+			colors.append(Color(1, 1, 1, 0.38 if ring == 0 else 1.0))
+	for i in sides:
+		var inner_a := i + 1
+		var inner_b := (i + 1) % sides + 1
+		var outer_a := inner_a + sides
+		var outer_b := inner_b + sides
+		ids.append_array(PackedInt32Array([0, inner_b, inner_a, inner_a, inner_b, outer_a, inner_b, outer_b, outer_a]))
+
+
+	return _volume(verts, uv, colors, ids, PackedInt32Array(), 0.0)
 static func _volume(verts: PackedVector3Array, uv: PackedVector2Array, colors: PackedColorArray, ids: PackedInt32Array, outline: PackedInt32Array, depth: float) -> ArrayMesh:
 	var count = verts.size(); var top_ids = ids.duplicate()
 	if depth > 0.0:

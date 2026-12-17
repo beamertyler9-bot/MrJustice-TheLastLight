@@ -11,7 +11,7 @@ const ItemModels = preload("res://scripts/item_models.gd")
 
 const BOOSTS := {
 	"cocoa": {"name": "Cocoa Rush", "text": "+15% run speed", "color": Color("#c98a54")},
-	"warmth": {"name": "Campfire Warmth", "text": "a heart back every 8 s", "color": Color("#ffb45e")},
+	"warmth": {"name": "Campfire Warmth", "text": "health regenerates", "color": Color("#ffb45e")},
 	"grit": {"name": "Graham Grit", "text": "the next hit does 1 less damage", "color": Color("#e2c27a")},
 }
 const FOODS := {
@@ -26,7 +26,10 @@ const FOODS := {
 	"sugar_drop": {"heal": 1, "boosts": {"cocoa": 30.0}},
 	"mossbloom_tonic": {"heal": 4, "boosts": {"warmth": 20.0}},
 }
-const WARMTH_TICK := 8.0
+const WARMTH_TICK := 2.0
+## Campfire Warmth regenerates a little every tick (one hit's worth every 8 s).
+const WARMTH_HP := 5
+const HIT_HP := 20
 const COCOA_SPEED := 1.15
 
 var game
@@ -45,7 +48,7 @@ static func is_food(id: String) -> bool: return FOODS.has(id)
 static func effect_text(id: String) -> String:
 	if not FOODS.has(id): return ""
 	var food: Dictionary = FOODS[id]
-	var parts: Array = ["+%d heart%s" % [food.heal, "" if int(food.heal) == 1 else "s"]]
+	var parts: Array = ["+%d HP" % (int(food.heal) * HIT_HP)]
 	for boost in food.boosts: parts.append("%s (%s, %ds)" % [BOOSTS[boost].name, BOOSTS[boost].text, int(food.boosts[boost])])
 	return ", ".join(parts)
 
@@ -59,7 +62,7 @@ func eaten(id: String, healed: int) -> void:
 		names.append(BOOSTS[boost].name)
 	_play(id)
 	var line := preload("res://scripts/crafting.gd").item_name(id)
-	if healed > 0: line += " · +%d heart%s" % [healed, "" if healed == 1 else "s"]
+	if healed > 0: line += " · +%d HP" % healed
 	if not names.is_empty(): line += " · " + ", ".join(names)
 	game.toast(line, 4)
 
@@ -85,9 +88,8 @@ func tick(dt: float) -> void:
 		_warm_clock += dt
 		if _warm_clock >= WARMTH_TICK:
 			_warm_clock = 0.0
-			if game.state.health > 0 and game.state.health < game.state.max_health:
-				game.state.health += 1
-				if game.player != null: game.burst(game.player.global_position + Vector3.UP * 1.2, Color("#ffb45e"), 6)
+			if game.state.heal(WARMTH_HP) > 0:
+				if game.player != null: game.burst(game.player.global_position + Vector3.UP * 1.2, Color("#ffb45e"), 3)
 	else: _warm_clock = 0.0
 
 

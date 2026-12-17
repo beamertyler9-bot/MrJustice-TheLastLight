@@ -1,0 +1,982 @@
+{
+  "status": "approved implementation",
+  "site": "bellcrown",
+  "revision": 1,
+  "origin_shift": [
+    30,
+    0
+  ],
+  "proposed_origin": [
+    918,
+    -318
+  ],
+  "plots": [
+    {
+      "number": 1,
+      "title": "Cedar home 1",
+      "position": [
+        -79,
+        -78
+      ],
+      "footprint": [
+        20,
+        18
+      ],
+      "door": "S",
+      "approach": [
+        -79,
+        -63
+      ],
+      "type": "home",
+      "district": 1
+    },
+    {
+      "number": 2,
+      "title": "Watch barracks",
+      "position": [
+        -47,
+        -78
+      ],
+      "footprint": [
+        22,
+        20
+      ],
+      "door": "S",
+      "approach": [
+        -47,
+        -63
+      ],
+      "type": "civic",
+      "district": 1
+    },
+    {
+      "number": 3,
+      "title": "City hall",
+      "position": [
+        -16,
+        -78
+      ],
+      "footprint": [
+        22,
+        20
+      ],
+      "door": "S",
+      "approach": [
+        -16,
+        -63
+      ],
+      "type": "civic",
+      "district": 1
+    },
+    {
+      "number": 4,
+      "title": "Bellward records",
+      "position": [
+        16,
+        -78
+      ],
+      "footprint": [
+        22,
+        20
+      ],
+      "door": "S",
+      "approach": [
+        16,
+        -63
+      ],
+      "type": "civic",
+      "district": 1
+    },
+    {
+      "number": 5,
+      "title": "Watch armoury",
+      "position": [
+        47,
+        -78
+      ],
+      "footprint": [
+        22,
+        20
+      ],
+      "door": "S",
+      "approach": [
+        47,
+        -63
+      ],
+      "type": "craft",
+      "district": 1
+    },
+    {
+      "number": 6,
+      "title": "Stonecutters",
+      "position": [
+        79,
+        -78
+      ],
+      "footprint": [
+        22,
+        20
+      ],
+      "door": "S",
+      "approach": [
+        79,
+        -63
+      ],
+      "type": "craft",
+      "district": 1
+    },
+    {
+      "number": 7,
+      "title": "Westgate inn",
+      "position": [
+        -79,
+        -46
+      ],
+      "footprint": [
+        22,
+        20
+      ],
+      "door": "E",
+      "approach": [
+        -63,
+        -46
+      ],
+      "type": "shop",
+      "district": 0
+    },
+    {
+      "number": 8,
+      "title": "Cedar home 2",
+      "position": [
+        -16,
+        -46
+      ],
+      "footprint": [
+        20,
+        18
+      ],
+      "door": "E",
+      "approach": [
+        0,
+        -46
+      ],
+      "type": "home",
+      "district": 0
+    },
+    {
+      "number": 9,
+      "title": "Cedar home 3",
+      "position": [
+        16,
+        -46
+      ],
+      "footprint": [
+        20,
+        18
+      ],
+      "door": "W",
+      "approach": [
+        0,
+        -46
+      ],
+      "type": "home",
+      "district": 3
+    },
+    {
+      "number": 10,
+      "title": "Masons workshop",
+      "position": [
+        79,
+        -46
+      ],
+      "footprint": [
+        22,
+        20
+      ],
+      "door": "W",
+      "approach": [
+        63,
+        -46
+      ],
+      "type": "craft",
+      "district": 3
+    },
+    {
+      "number": 11,
+      "title": "Cedar home 4",
+      "position": [
+        -79,
+        -16
+      ],
+      "footprint": [
+        20,
+        18
+      ],
+      "door": "E",
+      "approach": [
+        -63,
+        -16
+      ],
+      "type": "home",
+      "district": 0
+    },
+    {
+      "number": 12,
+      "title": "The Cedar Kettle",
+      "position": [
+        -47,
+        -16
+      ],
+      "footprint": [
+        22,
+        20
+      ],
+      "door": "E",
+      "approach": [
+        -31,
+        -16
+      ],
+      "type": "shop",
+      "district": 0
+    },
+    {
+      "number": 13,
+      "title": "Cedar home 5",
+      "position": [
+        47,
+        -16
+      ],
+      "footprint": [
+        20,
+        18
+      ],
+      "door": "W",
+      "approach": [
+        31,
+        -16
+      ],
+      "type": "home",
+      "district": 3
+    },
+    {
+      "number": 14,
+      "title": "Old Stone archive",
+      "position": [
+        79,
+        -16
+      ],
+      "footprint": [
+        22,
+        20
+      ],
+      "door": "W",
+      "approach": [
+        63,
+        -16
+      ],
+      "type": "civic",
+      "district": 3
+    },
+    {
+      "number": 15,
+      "title": "Timber store",
+      "position": [
+        -79,
+        16
+      ],
+      "footprint": [
+        22,
+        20
+      ],
+      "door": "E",
+      "approach": [
+        -63,
+        16
+      ],
+      "type": "craft",
+      "district": 0
+    },
+    {
+      "number": 16,
+      "title": "Cedar home 6",
+      "position": [
+        -47,
+        16
+      ],
+      "footprint": [
+        20,
+        18
+      ],
+      "door": "E",
+      "approach": [
+        -31,
+        16
+      ],
+      "type": "home",
+      "district": 0
+    },
+    {
+      "number": 17,
+      "title": "Cedar home 7",
+      "position": [
+        47,
+        16
+      ],
+      "footprint": [
+        20,
+        18
+      ],
+      "door": "W",
+      "approach": [
+        31,
+        16
+      ],
+      "type": "home",
+      "district": 3
+    },
+    {
+      "number": 18,
+      "title": "Curio dealer",
+      "position": [
+        79,
+        16
+      ],
+      "footprint": [
+        22,
+        20
+      ],
+      "door": "W",
+      "approach": [
+        63,
+        16
+      ],
+      "type": "shop",
+      "district": 3
+    },
+    {
+      "number": 19,
+      "title": "Cartwright",
+      "position": [
+        -79,
+        46
+      ],
+      "footprint": [
+        22,
+        20
+      ],
+      "door": "E",
+      "approach": [
+        -63,
+        46
+      ],
+      "type": "craft",
+      "district": 4
+    },
+    {
+      "number": 20,
+      "title": "Cedar home 8",
+      "position": [
+        -16,
+        46
+      ],
+      "footprint": [
+        20,
+        18
+      ],
+      "door": "E",
+      "approach": [
+        0,
+        46
+      ],
+      "type": "home",
+      "district": 4
+    },
+    {
+      "number": 21,
+      "title": "Cedar home 9",
+      "position": [
+        16,
+        46
+      ],
+      "footprint": [
+        20,
+        18
+      ],
+      "door": "W",
+      "approach": [
+        0,
+        46
+      ],
+      "type": "home",
+      "district": 4
+    },
+    {
+      "number": 22,
+      "title": "Weavers workshop",
+      "position": [
+        79,
+        46
+      ],
+      "footprint": [
+        22,
+        20
+      ],
+      "door": "W",
+      "approach": [
+        63,
+        46
+      ],
+      "type": "craft",
+      "district": 5
+    },
+    {
+      "number": 23,
+      "title": "Caravan store",
+      "position": [
+        -79,
+        78
+      ],
+      "footprint": [
+        22,
+        20
+      ],
+      "door": "N",
+      "approach": [
+        -79,
+        63
+      ],
+      "type": "craft",
+      "district": 4
+    },
+    {
+      "number": 24,
+      "title": "Valley provisions",
+      "position": [
+        -47,
+        78
+      ],
+      "footprint": [
+        22,
+        20
+      ],
+      "door": "N",
+      "approach": [
+        -47,
+        63
+      ],
+      "type": "shop",
+      "district": 4
+    },
+    {
+      "number": 25,
+      "title": "Travel lodge",
+      "position": [
+        -16,
+        78
+      ],
+      "footprint": [
+        22,
+        20
+      ],
+      "door": "N",
+      "approach": [
+        -16,
+        63
+      ],
+      "type": "shop",
+      "district": 4
+    },
+    {
+      "number": 26,
+      "title": "Caravan guild",
+      "position": [
+        16,
+        78
+      ],
+      "footprint": [
+        22,
+        20
+      ],
+      "door": "N",
+      "approach": [
+        16,
+        63
+      ],
+      "type": "civic",
+      "district": 4
+    },
+    {
+      "number": 27,
+      "title": "Cedar home 10",
+      "position": [
+        47,
+        78
+      ],
+      "footprint": [
+        20,
+        18
+      ],
+      "door": "N",
+      "approach": [
+        47,
+        63
+      ],
+      "type": "home",
+      "district": 5
+    },
+    {
+      "number": 28,
+      "title": "Garden stores",
+      "position": [
+        79,
+        78
+      ],
+      "footprint": [
+        22,
+        20
+      ],
+      "door": "N",
+      "approach": [
+        79,
+        63
+      ],
+      "type": "shop",
+      "district": 5
+    },
+    {
+      "number": 29,
+      "title": "Moss & Herbs",
+      "position": [
+        -15,
+        -24
+      ],
+      "footprint": [
+        12,
+        8
+      ],
+      "door": "S",
+      "approach": [
+        -15,
+        -17
+      ],
+      "type": "shop",
+      "shop": "alchemist",
+      "district": 2
+    },
+    {
+      "number": 30,
+      "title": "The Blue Bottle",
+      "position": [
+        15,
+        -24
+      ],
+      "footprint": [
+        12,
+        8
+      ],
+      "door": "S",
+      "approach": [
+        15,
+        -17
+      ],
+      "type": "shop",
+      "shop": "alchemist",
+      "district": 2
+    },
+    {
+      "number": 31,
+      "title": "Camp Sweethearts",
+      "position": [
+        -15,
+        24
+      ],
+      "footprint": [
+        12,
+        8
+      ],
+      "door": "N",
+      "approach": [
+        -15,
+        17
+      ],
+      "type": "shop",
+      "shop": "grocer",
+      "district": 2
+    },
+    {
+      "number": 32,
+      "title": "Cedar & Copper",
+      "position": [
+        15,
+        24
+      ],
+      "footprint": [
+        12,
+        8
+      ],
+      "door": "N",
+      "approach": [
+        15,
+        17
+      ],
+      "type": "craft",
+      "shop": "blacksmith",
+      "district": 2
+    },
+    {
+      "number": 33,
+      "title": "Market provisions",
+      "position": [
+        -24,
+        -10
+      ],
+      "footprint": [
+        8,
+        10
+      ],
+      "door": "E",
+      "approach": [
+        -15,
+        -10
+      ],
+      "type": "shop",
+      "shop": "general",
+      "district": 2
+    },
+    {
+      "number": 34,
+      "title": "Fishing & tackle",
+      "position": [
+        -24,
+        10
+      ],
+      "footprint": [
+        8,
+        10
+      ],
+      "door": "E",
+      "approach": [
+        -15,
+        10
+      ],
+      "type": "shop",
+      "shop": "angler",
+      "district": 2
+    },
+    {
+      "number": 35,
+      "title": "Cloth & camp gear",
+      "position": [
+        24,
+        -10
+      ],
+      "footprint": [
+        8,
+        10
+      ],
+      "door": "W",
+      "approach": [
+        15,
+        -10
+      ],
+      "type": "shop",
+      "shop": "general",
+      "district": 2
+    },
+    {
+      "number": 36,
+      "title": "Travellers curios",
+      "position": [
+        24,
+        10
+      ],
+      "footprint": [
+        8,
+        10
+      ],
+      "door": "W",
+      "approach": [
+        15,
+        10
+      ],
+      "type": "shop",
+      "shop": "curio",
+      "district": 2
+    }
+  ],
+  "roads": [
+    {
+      "points": [
+        [
+          -63,
+          -94
+        ],
+        [
+          -63,
+          94
+        ]
+      ],
+      "width": 5
+    },
+    {
+      "points": [
+        [
+          -31,
+          -94
+        ],
+        [
+          -31,
+          94
+        ]
+      ],
+      "width": 5
+    },
+    {
+      "points": [
+        [
+          31,
+          -94
+        ],
+        [
+          31,
+          -59
+        ],
+        [
+          29,
+          -56
+        ],
+        [
+          29,
+          -29
+        ],
+        [
+          31,
+          -26
+        ],
+        [
+          31,
+          94
+        ]
+      ],
+      "width": 5
+    },
+    {
+      "points": [
+        [
+          63,
+          -94
+        ],
+        [
+          63,
+          94
+        ]
+      ],
+      "width": 5
+    },
+    {
+      "points": [
+        [
+          -95,
+          -63
+        ],
+        [
+          95,
+          -63
+        ]
+      ],
+      "width": 5
+    },
+    {
+      "points": [
+        [
+          -95,
+          -31
+        ],
+        [
+          95,
+          -31
+        ]
+      ],
+      "width": 5
+    },
+    {
+      "points": [
+        [
+          -95,
+          31
+        ],
+        [
+          95,
+          31
+        ]
+      ],
+      "width": 5
+    },
+    {
+      "points": [
+        [
+          -95,
+          63
+        ],
+        [
+          95,
+          63
+        ]
+      ],
+      "width": 5
+    },
+    {
+      "points": [
+        [
+          0,
+          -105
+        ],
+        [
+          0,
+          -31
+        ]
+      ],
+      "width": 8
+    },
+    {
+      "points": [
+        [
+          0,
+          31
+        ],
+        [
+          0,
+          105
+        ]
+      ],
+      "width": 8
+    },
+    {
+      "points": [
+        [
+          -105,
+          0
+        ],
+        [
+          -31,
+          0
+        ]
+      ],
+      "width": 8
+    },
+    {
+      "points": [
+        [
+          31,
+          0
+        ],
+        [
+          105,
+          0
+        ]
+      ],
+      "width": 8
+    },
+    {
+      "points": [
+        [
+          -105,
+          31
+        ],
+        [
+          -95,
+          31
+        ]
+      ],
+      "width": 4
+    },
+    {
+      "points": [
+        [
+          -105,
+          -75
+        ],
+        [
+          -95,
+          -63
+        ]
+      ],
+      "width": 4
+    },
+    {
+      "points": [
+        [
+          -105,
+          63
+        ],
+        [
+          -95,
+          63
+        ]
+      ],
+      "width": 6
+    }
+  ],
+  "garden_courts": [
+    {
+      "position": [
+        -47,
+        -46
+      ],
+      "title": "Cedar court",
+      "footprint": [
+        18,
+        18
+      ]
+    },
+    {
+      "position": [
+        45,
+        -45
+      ],
+      "title": "Watchcourt",
+      "footprint": [
+        24,
+        20
+      ]
+    },
+    {
+      "position": [
+        -47,
+        46
+      ],
+      "title": "Kitchen gardens",
+      "footprint": [
+        18,
+        18
+      ]
+    },
+    {
+      "position": [
+        47,
+        46
+      ],
+      "title": "Fern court",
+      "footprint": [
+        18,
+        18
+      ]
+    }
+  ],
+  "preserved_gates": [
+    {
+      "id": "rootglow",
+      "position": [
+        -170,
+        46
+      ]
+    },
+    {
+      "id": "cedarwatch",
+      "position": [
+        36,
+        -42
+      ]
+    }
+  ]
+}

@@ -23,7 +23,14 @@ const NOTES = {
 	"prism_relay": "A prism lens splits one stolen chord into three lights. The repair card reads: 'Ground the bass: LOW. Align the heart: MIDDLE. Release the sky: HIGH.' Dissonance has crossed out 'release' and written 'obey'. Returning this chord will reopen the frontier's listening line.",
 	"dissonance_stronghold": "SOUNDFOUNDRY — final requisition. Five Scrappers guard the stolen voices. The Scout watches the gate, the walking Sound-Blast guards the yard, and the Echo tests three pulses at once. Dissonance waits on the rear stage: 'Let my crew wear the little hero down. When every last one is spent, I will give him a performance he cannot forget.' A worker has scratched a reply beneath it: 'We were people before you called us parts.' Free the soundfoundry, then restore its three-note relay so the valley can hear itself again."
 }
-static func records() -> Array: return RECORDS.duplicate(true)
+static func records() -> Array:
+	var result := RECORDS.duplicate(true)
+	var fixed := preload("res://scripts/fixed_world.gd")
+	if fixed.rebuilt():
+		var relocation := preload("res://scripts/atlas_relocation.gd")
+		for record in result:
+			record.anchors = record.anchors.map(relocation.point)
+	return result
 
 
 

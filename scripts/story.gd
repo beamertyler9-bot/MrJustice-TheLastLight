@@ -68,7 +68,7 @@ const CHAPTERS := [
 ## Three pieces per region; the kind decides how it looks (journal, stone or note).
 const LORE := {
 	9: {"region": "Mosswake Valley", "trouble": "The Mason's Last Lantern",
-		"keepsake": {"id": "charm_mosswake", "name": "Mason's Thimble", "text": "+1 heart", "health": 1},
+		"keepsake": {"id": "charm_mosswake", "name": "Mason's Thimble", "text": "+20 max HP", "health": 1},
 		"pieces": [
 			{"kind": "journal", "title": "A Mason's Daybook", "text": "Forty lanterns finished this season. The Dawnbell's spark takes to brass like a cat to a sunbeam. We are told a lantern carrying the light should never be left in the dark."},
 			{"kind": "stone", "title": "Carved Stone of the Masons", "text": "HERE THE LANTERN MASONS SWORE: EVERY LIGHT WE MAKE SHALL BE CARRIED, NOT KEPT. A LIGHT KEPT IS A LIGHT LOST."},
@@ -80,7 +80,7 @@ const LORE := {
 			{"kind": "stone", "title": "Graham-stone Marker", "text": "GRAHAM GLEN, FOUNDED ON THE FIRST SWEET HARVEST. SHARE THE FIRE, SHARE THE MALLOW. NO ONE EATS ALONE."},
 			{"kind": "note", "title": "Child's Note", "text": "Dear lantern man, if you go up Fizzpeak can you bring back some cloud? Mum says they taste like marshmallow but I think she's making it up. - Pip"}]},
 	11: {"region": "Windbell Plains", "trouble": "The Backwards Windmills",
-		"keepsake": {"id": "charm_windbell", "name": "Kitewatch Feather", "text": "+1 heart", "health": 1},
+		"keepsake": {"id": "charm_windbell", "name": "Kitewatch Feather", "text": "+20 max HP", "health": 1},
 		"pieces": [
 			{"kind": "journal", "title": "Miller's Journal", "text": "Third week of the storm. Every mill on the plain turns backwards now. The grain grinds itself to dust. Old Harl swears he heard a horn in the thunder, and a bell under it."},
 			{"kind": "stone", "title": "Windstone", "text": "THE WIND IS THE PLAINS' BREATH. WHEN IT TURNS AGAINST US, ASK WHO HAS STOLEN ITS VOICE."},
@@ -92,13 +92,13 @@ const LORE := {
 			{"kind": "stone", "title": "Sun-worn Obelisk", "text": "WATER IS LIFE. SHADE IS MERCY. LIGHT IS THE PATH. GIVE ALL THREE TO THE TRAVELLER."},
 			{"kind": "note", "title": "Caravan Master's Warning", "text": "Don't follow the glass dog into the pyramid. Three of my drivers did. The sand gave back their boots, and it was laughing."}]},
 	13: {"region": "Ashfall Caldera", "trouble": "The Blue Fire",
-		"keepsake": {"id": "charm_ashfall", "name": "Ember-heart Bead", "text": "+1 heart", "health": 1},
+		"keepsake": {"id": "charm_ashfall", "name": "Ember-heart Bead", "text": "+20 max HP", "health": 1},
 		"pieces": [
 			{"kind": "journal", "title": "Foundry Logbook", "text": "The night the bell broke, the Furnace Cathedral's fire turned blue, and nobody here has been able to light a red flame since. The smiths are working with cold iron."},
 			{"kind": "stone", "title": "Basalt Prayer-stone", "text": "FIRE THAT WARMS, FIRE THAT FORGES, FIRE THAT GUIDES. WE KEEP ALL THREE. WE FEAR ONLY THE FIRE THAT IS COLD."},
 			{"kind": "note", "title": "Smith's Scrawl", "text": "If the lantern-walker comes through, send it to the Cathedral. A blue fire is waiting for something to come and take it home."}]},
 	14: {"region": "Hollowmourn", "trouble": "The Ones Who Don't Sleep",
-		"keepsake": {"id": "charm_hollowmourn", "name": "Widow's Locket", "text": "+1 heart", "health": 1},
+		"keepsake": {"id": "charm_hollowmourn", "name": "Widow's Locket", "text": "+20 max HP", "health": 1},
 		"pieces": [
 			{"kind": "journal", "title": "Abbey Register", "text": "Burials this month: eleven. Returns this month: eleven. The Pale Watcher rings his bell at midnight, and the graveyard empties. We have stopped digging."},
 			{"kind": "stone", "title": "Grave of the Regent's Herald", "text": "HE SERVED THE BLACKTHORN REGENT FAITHFULLY, AND WAS THE FIRST TO LEARN THAT THE REGENT WANTED NO DAWN AT ALL."},

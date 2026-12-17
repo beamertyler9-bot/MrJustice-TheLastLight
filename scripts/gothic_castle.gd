@@ -23,11 +23,12 @@ static func build(parent: Node3D, detailed: bool = true, world = null):
 
 	B.box(parent, Vector3(0, 23, 30), Vector3(20, 10, 3), stone, detailed)
 	A.castle_door(parent, detailed)
+	_gatehouse_front(parent, trim, detailed)
 	var gate_arch = Node3D.new(); gate_arch.position = Vector3(0, 0, 31.62); parent.add_child(gate_arch)
 	_arch(gate_arch, 10.1, 15.3, 0.5, trim)
 	var tympanum: Array[PackedVector3Array] = [PackedVector3Array([Vector3(-4, 10, 0.01), Vector3(4, 10, 0.01), Vector3(0, 14.1, 0.01)])]
 	B.mesh(gate_arch, B._flat_geometry(tympanum), B.world_surface("stone", "#27232c"))
-	var roof = A.module(parent, "qv_roof_roundtiles_8x8", Vector3(0, 24, 0), Vector3(69, 8, 64)); A.tint(roof, Color("#3e3b50"))
+	var roof = A.module(parent, "qv_roof_roundtiles_8x8", Vector3(0, 24, 0), Vector3(69, 8, 64)); A.tint(roof, Color(preload("res://scripts/settlement_palettes.gd").roof_for(14)))
 	if detailed: O.support_box(parent, Vector3(0, 24.1, 0), Vector3(69, 0.2, 64))
 	for row in TOWERS: _tower(parent, row, detailed)
 	for side in [-1, 1]:
@@ -44,6 +45,20 @@ static func build(parent: Node3D, detailed: bool = true, world = null):
 			if detailed: _support(parent, rock, false)
 	if detailed: _approach(parent, world)
 	parent.set_meta("replacement_art", 29); parent.set_meta("castle_revision", 31); parent.set_meta("entry_via_ring_only", true)
+static func _gatehouse_front(parent: Node3D, trim: Material, detailed: bool) -> void:
+	var gate := Node3D.new()
+	gate.name = "GatehouseRelief"
+	parent.add_child(gate)
+	var iron := B.mat("#45424c", 0.5)
+	for side in [-1, 1]:
+		for section in 3:
+			var x: float = side * (10.9 + section * 0.35)
+			B.box(gate, Vector3(x, 3 + section * 5.8, 32.29), Vector3(1.45 - section * 0.18, 6.1, 2.17 - section * 0.4), trim, detailed)
+		B.branch(gate, Vector3(side * 11.45, 15.0, 33.3), Vector3(side * 6.3, 21.4, 31.7), 0.24, trim, 1)
+	B.ring(gate, Vector3(0, 20.5, 32.0), 2.16, 0.17, trim).rotation.x = PI * 0.5
+	B.ring(gate, Vector3(0, 20.5, 32.09), 1.29, 0.078, iron).rotation.x = PI * 0.5
+	B.facet(gate, Vector3(0, 20.5, 32.25), Vector3(0.83, 1.29, 0.32), B.mat("#b86b52", 0.38, 0.12))
+
 static func _tower(parent: Node3D, row: Array, detailed: bool):
 	var x = float(row[0]); var z = float(row[1]); var base = float(row[2]); var height = float(row[3]); var radius = float(row[4]); var roof_height = float(row[5])
 	var root = Node3D.new(); root.name = "GothicSpire_%d_%d" % [x, z]; root.position = Vector3(x, base, z); parent.add_child(root)
@@ -52,7 +67,7 @@ static func _tower(parent: Node3D, row: Array, detailed: bool):
 		var body = A.module(root, "u29_castle_tower_hexagon_mid", Vector3(0, i * step, 0), Vector3(radius * 2, step, radius * 1.73205)); A.tint(body, Color("#5d5360"))
 		if detailed: _support(root, body, true)
 	var crown = A.module(root, "u29_castle_tower_hexagon_top", Vector3(0, height - 1.1, 0), Vector3(radius * 2.15, 1.6, radius * 1.86)); A.tint(crown, Color("#7a6770"))
-	var roof = A.module(root, "u29_castle_tower_hexagon_roof", Vector3(0, height, 0), Vector3(radius * 2.4, roof_height, radius * 2.0784)); A.tint(roof, Color("#343447"))
+	var roof = A.module(root, "u29_castle_tower_hexagon_roof", Vector3(0, height, 0), Vector3(radius * 2.4, roof_height, radius * 2.0784)); A.tint(roof, Color(preload("res://scripts/settlement_palettes.gd").roof_for(14)))
 	if detailed: _support(root, roof, false)
 	B.cyl(root, Vector3(0, height + roof_height + 1.0, 0), 0.12, 2.0, B.mat("#292b36", 0.55))
 	var floors = maxi(2, floori(height / 13)) if detailed else 2

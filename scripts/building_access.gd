@@ -16,7 +16,7 @@ static func attach_building(house: Node3D, width: float, depth: float, identity:
 	var front = depth * 0.5
 	var door_width = float(options.get("door_width", 2.06)); var door_height = float(options.get("door_height", 2.48))
 	var door = Node3D.new(); door.name = "BuildingDoor"; house.add_child(door)
-	var timber = B.world_surface("timber", "#665341")
+	var timber = B.world_surface("timber", house.get_meta("settlement_timber_color", "#665341"))
 	var iron = B.mat("#414b46", 0.5)
 
 
@@ -72,19 +72,20 @@ static func _marker(house: Node3D, title: String, identity: String, label: Strin
 	marker.add_to_group("interactable"); house.add_child(marker)
 	Ring.build_marker(marker)
 
-static func ground_exterior(house: Node3D, world) -> void:
+static func ground_exterior(house: Node3D, world, deck_height: float = -INF) -> void:
 
 
 	var paths = load("res://scripts/building_paths.gd")
 	var transform_value: Transform3D = paths.frame(house)
 	var entry = house.get_node("BuildingEntry") as Node3D
 	var p = transform_value * entry.position
-	var floor_height: float = world.surface_height_at(p.x, p.z) + 0.018
+	var floor_height: float = maxf(deck_height, world.surface_height_at(p.x, p.z)) + 0.018
 	entry.position = transform_value.affine_inverse() * Vector3(p.x, floor_height + LANDING_Y - 0.018, p.z)
 	house.get_node("BuildingExit").set_meta("destination_local", entry.position)
 	var visual = entry.get_node("EntranceRing") as Node3D
 	entry.set_meta("ring_ground_offset", 0.018 - LANDING_Y)
 	visual.position.y = 0.018 - LANDING_Y
+	if is_finite(deck_height): return
 
 
 

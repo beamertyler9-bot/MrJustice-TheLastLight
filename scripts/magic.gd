@@ -5,6 +5,7 @@ const Spellbook = preload("res://scripts/spellbook.gd")
 const ObjectMagic = preload("res://scripts/object_magic.gd")
 const MagicWeave = preload("res://scripts/magic_weave.gd")
 const Presentation = preload("res://scripts/spell_presentation.gd")
+const Schools = preload("res://scripts/magic_schools.gd")
 const MAX_SCHEDULED := 48
 const MAX_RESOLVES_PER_TICK := 12
 const MAX_APPLICATIONS := 96
@@ -171,6 +172,12 @@ func release() -> bool:
 		last_release_error = "Your mana changed before release."; return false
 	cooldown_remaining = Spellbook.cooldown(spell)
 	_sequence += 1
+	_school_cast_xp(spell)
+	if str(spell.get("custom", "")) != "" and game.get("weapon_spells") != null:
+		game.weapon_spells.deliver(spell, origin, target)
+		_cast_circles(spell, origin, target)
+		if game.get("audio") != null and game.audio.has_method("magic_cue"): game.audio.magic_cue(str(spell.element), "release", float(spell.power))
+		return true
 	release_charge = float(transaction.get("charge", 0.0))
 	weave.begin(spell, origin, target, _sequence)
 	release_charge = 0.0
@@ -179,6 +186,22 @@ func release() -> bool:
 		if game.audio.has_method("magic_cue"): game.audio.magic_cue(str(spell.element), "release", float(spell.power))
 		elif game.audio.has_method("cue"): game.audio.cue("beam", 0.85 + float(spell.power) * 0.04)
 	return true
+
+## --- School experience -----------------------------------------------------------
+## A cast earns its school a little experience, a landed hit a little more, and a foe that
+## falls within a few seconds of being hit by a school's spell earns that school a lot.
+func _school_cast_xp(spell: Dictionary) -> void:
+	var school := Schools.school_of_spell(str(spell.get("id", "")))
+	if school != "": game.state.add_school_xp(school, 2 + int(Spellbook.cost(spell) / 12.0))
+
+func _school_tag(enemy: Variant, spell: Dictionary) -> void:
+	if not is_instance_valid(enemy) or not enemy is Node3D or not enemy.is_in_group("enemy"): return
+	var school := Schools.school_of_spell(str(spell.get("id", "")))
+	if school == "": return
+	var now := Time.get_ticks_msec()
+	if now - int(enemy.get_meta("school_hit_at", -1000)) > 350: game.state.add_school_xp(school, 1)
+	enemy.set_meta("school_hit", school)
+	enemy.set_meta("school_hit_at", now)
 
 func _deliver(spell: Dictionary, origin: Vector3, target: Vector3, direction: Vector3, context: Dictionary) -> void:
 	match spell.form:
@@ -195,7 +218,7 @@ func _deliver(spell: Dictionary, origin: Vector3, target: Vector3, direction: Ve
 			ward_remaining = (3.0 + float(spell.power) * 0.8) * 1.6
 			_glyph(game.player.global_position + Vector3.UP * 0.62, spell, "ward", ward_remaining, 0.6)
 		"mend":
-			game.state.health = mini(game.state.max_health, game.state.health + maxi(1, int(ceilf(float(spell.power) * 0.6))))
+			game.state.heal(maxi(1, int(ceilf(float(spell.power) * 0.6))) * game.state.HIT_HP)
 			_glyph(game.player.global_position + Vector3.UP * 0.2, spell, "mend", 2.0, 1.0)
 		"step": _step(spell, target)
 		"strike": _strike_cast(spell, origin, target, context)
@@ -307,6 +330,7 @@ func spell_id_active(id: String) -> bool:
 func unique_block(spell: Dictionary) -> String:
 	var id := str(spell.get("id", ""))
 	if UNIQUE_SPELLS.has(id) and spell_id_active(id): return str(UNIQUE_SPELLS[id])
+	if str(spell.get("custom", "")) == "seraph_rift" and game.get("weapon_spells") != null and game.weapon_spells.busy(): return "The rift is already open."
 	return ""
 
 ## Spells that keep pouring out of the hand after the cast (beams, breath cones).
@@ -469,6 +493,11 @@ func _tick_slice(dt: float) -> void:
 func _origin() -> Vector3:
 	var chest: Vector3 = game.player.global_position + Vector3.UP * 0.82
 	var visual: Variant = game.player.get("visual")
+	if is_instance_valid(visual) and visual.has_method("spell_focus"):
+		var focus = visual.spell_focus()
+		if focus is Vector3:
+			var through := _ray(chest, focus)
+			return through.position + through.normal * 0.06 if not through.is_empty() else focus
 	if is_instance_valid(visual) and visual.get("hands") is Array and visual.hands.size() > 1 and is_instance_valid(visual.hands[1]):
 		var palm: Vector3 = visual.hands[1].global_position
 
@@ -776,6 +805,7 @@ func _burst_cast(spell: Dictionary, origin: Vector3, target: Vector3, context: D
 
 func _elemental_hit(enemy: Node3D, spell: Dictionary, context: Dictionary, chain: bool = true) -> void:
 	if not _live(enemy): return
+	_school_tag(enemy, spell)
 	var position := _target_center(enemy)
 	var wet := has_status(enemy, "wet")
 	var frozen := has_status(enemy, "frozen")
@@ -829,7 +859,7 @@ func _elemental_hit(enemy: Node3D, spell: Dictionary, context: Dictionary, chain
 			if wet: weave.remove_status(enemy, "wet")
 		"grove":
 			if not context.pool.healed:
-				context.pool.healed = true; game.state.health = mini(game.state.max_health, game.state.health + 1)
+				context.pool.healed = true; game.state.heal(game.state.HIT_HP / 2)
 				_glyph(game.player.global_position + Vector3.UP * 0.62, spell, "mend", 0.6, 0.4)
 		"light", "wind":
 			var direction: Vector3 = position - (game.player.global_position + Vector3.UP * 0.62); direction.y = 0
@@ -1166,6 +1196,8 @@ func _tick_scheduled(dt: float) -> void:
 
 func _resolve_event(event: Dictionary) -> void:
 	if int(event.context.pool.budget) <= 0: return
+	if str(event.spell.get("motif", "")) == "pillar" and str(event.spell.get("element", "")) == "light" and game != null and game.has_method("sun_touch"):
+		game.sun_touch(event.center, float(event.spell.get("radius", 2.4)))
 	if event.area:
 		for target in _near_targets(event.center, event.spell):
 			if _area_clear_line(event.center, _target_center(target), target): _apply_layers(target, event.center, event.spell, event.context)
@@ -1191,6 +1223,7 @@ func _area_clear_line(start: Vector3, end: Vector3, target: Node3D) -> bool:
 	return false
 
 func _apply_layers(target: Node3D, center: Vector3, spell: Dictionary, context: Dictionary) -> void:
+	_school_tag(target, spell)
 	if int(context.pool.budget) <= 0 or not _target_allowed(target, spell): return
 	context.pool.budget -= 1
 	var movable_creature_only: bool = str(spell.targeting) == "objects" and object_magic.creature_eligible(target)
@@ -1206,7 +1239,7 @@ func _apply_layers(target: Node3D, center: Vector3, spell: Dictionary, context: 
 		if effect == "elemental":
 			if _live(target): _elemental_hit(target, spell, context)
 		elif effect == "heal":
-			if target == game.player: game.state.health = mini(game.state.max_health, game.state.health + maxi(1, int(spell.power)))
+			if target == game.player: game.state.heal(maxi(1, int(spell.power)) * game.state.HIT_HP)
 			elif target.get("health") != null: target.health = mini(int(target.get_meta("max_health", target.health + int(spell.power))), int(target.health) + int(spell.power))
 		elif effect == "shield" and target == game.player:
 			ward_strength = maxi(ward_strength, int(spell.power) + 1); ward_remaining = maxf(ward_remaining, float(spell.duration))

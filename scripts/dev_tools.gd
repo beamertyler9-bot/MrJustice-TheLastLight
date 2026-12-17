@@ -48,7 +48,11 @@ func _surface(pos: Vector2) -> Vector3:
 
 func destinations() -> Array:
 	if game == null or not is_instance_valid(game.world): return []
-	if game.world.get("atlas") != null: return _atlas_destinations()
+	if game.world.get("atlas") != null:
+		var list: Array = _atlas_destinations().duplicate()
+		var giant = game.get("barrowback")
+		if is_instance_valid(giant): list.append({"id": "barrowback", "name": "Barrowback, the walking hill · root curtain", "kind": "Landmark", "point": giant.approach_point()})
+		return list
 	var result: Array = []
 	for site in Locations.SITES + Locations.MOUNTAINS:
 		var point: Vector3 = _surface(site.pos)
@@ -125,7 +129,7 @@ func execute(action: String, payload: Variant = null, queued_travel: bool = fals
 		"light_flight":
 			if game.mode != "dev": return _message("Seraph Flight is available in DEV only.", false)
 			game.player.enable_light_flight(not game.player.light_flight.enabled)
-			return _message("Seraph Flight " + ("ON. Double jump + hold to fly. Stop to hover; double-tap and hold A/Space to boost." if game.player.light_flight.enabled else "OFF."))
+			return _message("Seraph Flight " + ("ON. Double jump and hold to take flight. Hold A/Space to boost and release to glide." if game.player.light_flight.enabled else "OFF."))
 		"travel":
 			if not payload is String: return false
 			for site in destinations():

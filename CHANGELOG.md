@@ -1,5 +1,331 @@
 # Changelog
 
+## 0.90.0
+
+Health overhaul: a traditional HP bar replaces the lantern pips.
+- 100 HP to start. Every former heart is 20 HP: armour, trinkets and keepsakes add 20–40 max HP each, and the bar grows longer as max HP rises.
+- Enemy hits deal about 20 HP per hit with a little variation (bosses and heavy blows more), so damage reads as numbers.
+- Animated bar: the fill drops at once, a pale chip of lost health lingers and then drains, heals fill in smoothly with a green preview, and "-18" or "+60" numbers pop beside the bar. Faint notches mark every 20 HP.
+- At 25% HP or less the bar pulses and the screen edges glow red (was: only on the last heart).
+- Food, tonics, coffee, waystop rests, Mend and other heal spells, Campfire Warmth (now steady regeneration) and Ward all work in HP, and every description and toast says HP instead of hearts.
+- Existing saves convert automatically (hearts × 20).
+
+## 0.89.5
+
+- All weapons and tools (swords, axes, pickaxes, lances, daggers, hammers, mace, spear, halberd) are drawn 20% bigger; grips are re-seated so the fist stays on the handle. The fire staff and orb are unchanged.
+- Lances are gripped a little further back so the larger vamplate/crown clears the fist.
+- Fixed: after the Solar Railgun the hero stayed frozen in place. The cinematic movement lock now always counts down and is cleared when the special ends.
+
+## 0.89.4
+
+- Impact frame on the Solar Railgun holds about twice as long, with the two tones swapping halfway, so it reads clearly.
+- Sun Bomb: no fist pre-charge any more; both hands go straight up and the giant ball charges above his head.
+- Sunsteel Orb sits between both palms while casting, rests palm-up in the left hand (hand no longer backwards), and floats in a circle around him while running.
+- Steel and Sunsteel lances are gripped on the shaft behind the vamplate/crown instead of inside it.
+- Fire staff is held out at the side with its top leaning away, so it no longer clips through his head.
+
+## 0.89.3 — Solar Railgun (2026-12-02)
+
+- Both lances rebuilt at full length with more detail. The steel lance has a flared steel
+  vamplate with a rolled brass rim and rivets, brass bands and spiral flutes up a long
+  storm-grey point. The sunsteel lance's point is now four separate faceted rails, gold
+  seams between them and glowing sunfire inside.
+- New sunsteel lance special, **Solar Railgun** (Special button / Z, 24 s cooldown),
+  staged with anime charge-attack grammar: Mr. Justice thrusts and holds the lance out,
+  the point spins up, splits into four rails, golden accelerator rings stack up in front
+  of it while light and lightning pour into a sun at the tip and speed lines close in;
+  then one impact frame, a white-out and a huge beam with a spiralling helix and
+  shockwave rings. Short camera cuts (a low hero shot, a push-in on the rails, a hard cut
+  to a wide side view of the beam). Hits everything along the line, bosses included.
+  The "Low flash" setting skips the impact frame and white-out.
+
+## 0.89.2 — Staff grip, Erase and Sun Bomb (2026-12-02)
+
+- The fire staff runs through Mr. Justice's closed fist the right way round, like his
+  sword grip. While aiming or charging he points the crystal at the target, and the
+  charge and every staff spell come out of the crystal itself.
+- Swords, the katana, the rapier and the daggers are held lower in the hand: the fist
+  closes round the middle of the grip instead of up against the guard.
+- Lances are back to their full length.
+- Erase reworked after the Void: no light show. He slowly raises one open hand toward
+  the target and it is simply gone, leaving only its shadow burned flat on the ground,
+  which fades after a few seconds. Bosses lose a third of their health instead.
+- Sun Bomb: he raises both hands high above his head while the sun gathers between them,
+  then throws it forward.
+- The seraph's wheels show their eyes clearly: set just outside each gold rim.
+
+## 0.89.1 — Arsenal tweaks (2026-12-02)
+
+- The fire staff is held in the weapon hand, upright, crystal up. It stays upright on
+  the run instead of swinging flat, and casting now draws the staff back and thrusts the
+  crystal at the target while the free hand opens toward the spell.
+- The phoenix dives in much faster, stooping and accelerating into the strike.
+- Final Judgement: hovering on the wings, Mr. Justice cuts down with the sunsteel sword
+  and a wave of golden light flies from the blade to where the pillar then falls.
+- Both lances redesigned, a little longer than a sword:
+  - Steel lance: a dark, faintly fluted cone with a brass collar and a small flared
+    guard on a short wrapped grip.
+  - Sunsteel lance: a faceted white crown of a vamplate with swept-back points and sun
+    emblems, a long faceted white point inlaid with gold, and a slender shaft ending in
+    a gilded finial.
+
+## 0.89.0 — The arsenal: six tiers of tools and weapons (2026-12-02)
+
+Every tool and weapon was remodelled from research into how real blades, axes, pickaxes
+and polearms are made, plus fantasy and sci-fi weapon design (clear silhouettes, one
+focal point, materials that tell their story).
+
+### The progression
+- **Stone** – sword, axe and pickaxe from sticks and stones at a crafting table.
+- **Iron** – mine iron ore (any pickaxe) and smelt it into iron ingots.
+- **Steel** – iron ore and coal make steel ingots. Steel sword, axe and pickaxe, plus a
+  one-handed lance, a halberd and a mace.
+- **Mythril** – mythril ore needs a steel pickaxe. Sword, axe and pickaxe, plus a spear,
+  dual daggers and a rapier.
+- **Ember** – ember ore (Ashfall Caldera) needs a mythril pickaxe. Sword, axe and
+  pickaxe, plus a flaming katana, a two-handed warhammer and a fire staff. Ember weapons
+  set enemies on fire, and the sword and katana blades burn with animated flame.
+- **Sunsteel** – strike iron ore with Judgement Pillar or Lantern Beam and it drinks in
+  the light and glows sun-gold. Mine it with an ember pickaxe for sunsteel ore, then
+  refine it with crystal. Sword, axe and pickaxe, a radiant one-handed lance, and the
+  sunsteel orb.
+- Everything above stone is smelted and smithed at a **forge**. Towns have one beside
+  their crafting table, smithies count too, and you can craft your own (8 stone and 1
+  coal at a table) and place it anywhere.
+- Coal and iron seams appear in rocks everywhere; mythril in the crystal and grave lands.
+  A pickaxe that is too weak bounces off and tells you which tier you need. Better axes
+  fell trees and better picks break rock in fewer blows.
+- Every axe and pickaxe tier has its own shape: a ground stone axe, a Hudson Bay trade
+  axe, a double-bit felling axe, an elven crescent, a bearded ember axe with flame teeth,
+  a sunsteel labrys; an antler pick, a pick-mattock, a railroad pick and more. Pickaxe
+  heads curve down toward the handle like a real pick.
+
+### Special button
+Mythril, ember and sunsteel swords have a special ability on its own cooldown (the new
+Special button, or Z on a keyboard):
+- **Mythril Arc** – a sweeping crescent of blue magic flies out as a horizontal slash.
+- **Phoenix Cross** – an X of flame, then a phoenix crashes down from the sky.
+- **Final Judgement** – wings and a halo lift Mr. Justice into the air and a colossal
+  Judgement Pillar, ringed with wheeling beams and climbing sigils, falls on the enemy.
+
+### Caster weapons
+Holding the fire staff or the sunsteel orb swaps the grimoire's slots for the weapon's own:
+- Fire staff: Fireball, Flamethrower, Plasma Beam (a thin charged beam) and Meteor Shower.
+- Sunsteel orb: Black Hole, Erase (turns a living thing into a shadow; bosses lose a third
+  of their health instead), Sun Bomb (gathers light from all around into a sun and
+  throws it), and **Seraph Rift**: the clouds turn grey and rain falls, a crack opens in
+  the sky and slowly splits open, a beam of holy light comes down and a biblically
+  accurate angel – wheels within wheels full of eyes, six wings, fire – descends, stops
+  in mid-air, calls out, and brings down light and lightning on every enemy, bosses
+  included. It plays as a short cinematic.
+- New synthesised sounds for every special and spell.
+
+## 0.88.1 — Elbows bend the right way (2026-12-01)
+
+- Fixed enemy elbows bending backwards. The enemy rigs fold the elbow forward on the
+  opposite rotation from the one the animation code used, so every enemy that bent its
+  arm (raised wind-ups, thrusts, the walk and idle arm swing, the hurt flinch, the
+  dungeon bosses) was hyperextending. That is why raised arms seemed to wind backwards.
+  All of it now bends the natural way.
+- The weapon swings were re-solved with real joint limits, checked at every key pose and
+  halfway between: the elbow only flexes forward and points down and out, the upper arm
+  does not swing far behind the body, and the weapon stays within a wrist's reach of the
+  forearm line.
+- Two-handed grips can no longer straighten the off arm past straight.
+- The regent's lantern arm stays at his side instead of swinging behind him.
+- The shard sentinel's spell is now a two-handed maul slam that keeps both hands on the
+  haft, instead of the generic arms-up cast.
+
+## 0.88.0 — Enemies hold and use their weapons properly (2026-12-01)
+
+Reworked from research into historical sword, sledgehammer and staff technique and how
+game animators stage weapon attacks.
+
+### How weapons are held
+- Every weapon now turns at the wrist, from a grip at the palm, so the blade points where
+  it should without the arm twisting into odd poses.
+- Two-handed weapons are held in two hands: the mourning knight's longsword has the off
+  hand on the pommel, and the shard sentinel holds its maul with the off hand at the end
+  of the haft. Both hands stay on the grip while walking, standing and fighting.
+- Lanterns (the cinder wisp's, the blackthorn regent's) hang from their handles and swing
+  as the hand moves.
+- The cocoa knight's shield stays up in front of its body and only moves aside to let its
+  own sword through.
+
+### How weapons are swung
+- Cuts start from real guards (over the shoulder, high above the head, low behind the
+  hip). The hips turn first and the blade trails, then whips through. The weapon finishes
+  with the arms extended along the blade, follows through across the body, and returns
+  toward the rest pose.
+- The longsword uses an overhead cut that finishes low, and a rising cut from the low
+  guard that finishes high.
+- The greatsword thrust keeps its point aimed at Mr. Justice the whole way: the arm
+  extends first, then the lunge.
+- The shield bash drives the shield out with a step while the sword stays cocked back,
+  ready to follow.
+- The regent's flat sweep is driven by the hips and carried well past the centre line,
+  with the lantern swung back for balance.
+- The maul is swung like a sledgehammer: the lead hand starts up near the head and slides
+  down to meet the other hand as the head drops into the ground.
+- The frost brute's club is chambered behind the shoulder; the elbow leads and the wrist
+  snaps last.
+- The glass anubid has a new attack: it chops its sceptre down head first instead of
+  backhanding.
+- Swings no longer carry blades into the ground, except hammers and clubs meant to strike
+  it.
+
+## 0.87.0 — Two to three attacks per enemy, elemental magic, sword fixes (2026-12-01)
+
+### More attacks
+- Every enemy now has two or three attacks (199 in all) and picks one each time, by
+  distance: its signature move, alternates such as bite lunges, paw swipes, backhands,
+  ground pounds, tail whips, pincer snaps, leg jabs, body slams, shoulder and shield
+  bashes, swoops, wing buffets and pecks, and a spell if it is elemental.
+- Chargers and shooters answer being crowded with a close-range move.
+
+### Elemental magic
+- 57 themed enemies cast spells in their element (fire, ice, lightning, nature, shadow,
+  crystal, light, sand, wind, earth, sound, fizz, sugar), drawn with Mr. Justice's own
+  spell effects (enemy_spell_host.gd): his projectiles and trails, sigils, impact bursts
+  and sky strikes.
+- Four kinds, all telegraphed and avoidable: a bolt or a three-shot volley fired along
+  the wind-up's aim; a strike whose sigil follows Mr. Justice and then locks before the
+  blow lands (lightning, meteors and light fall from the sky); and a nova around the
+  caster whose ring swells to its reach. Spells have a longer wind-up and their own
+  cooldown.
+- New casting animations: roar, rearing stomp, ground quake, gathering hands, a hand
+  (or blade) raised to the sky, a floating spin, a wing flare and an arthropod rear.
+
+### Weapon swings
+- Sword, maul and club swings are solved against the weapon tip (tools/solve_swings.gd),
+  so blades arc over the shoulder, pass through Mr. Justice's chest at impact and follow
+  through across the body. Fixes the cocoa knight's cut ending beside him, the mourning
+  knight's slash finishing straight up and the regent's cleave pointing at the sky.
+- New: the cocoa knight's thrust and shield bash, the mourning knight's overhead cut,
+  the regent's sweep, the shard sentinel's maul sweep and the frost brute's club smash.
+
+### Polish
+- Arm moves follow each rig's actual left and right arm; sweeps are carried by the body's
+  twist so they read the same on every rig. Quick bites, swipes and jabs have more reach.
+
+## 0.86.0 — Grass overhaul and new enemy attacks (2026-12-01)
+
+### Grass
+- Meadow clumps are now eleven thin, tapered, curved blades (the tallest in the middle,
+  outer blades leaning out) instead of four wide spikes, with two more clumps per patch
+  of ground, at about the same triangle cost.
+- Roots are shaded dark like the soil and tips sunlit; lush and dry patches follow the
+  terrain's own colour noise so grass and ground change together.
+- Wind arrives as gusts that roll across the field, each blade flutters on its own, the
+  hero parts the grass as he walks through, and the far edge thins out blade by blade
+  instead of cutting off along a line.
+- Ferns are rebuilt as arching fronds with upturned leaflets (they lay flat as star
+  shapes before).
+
+### Enemy attacks
+- Every one of the 70 enemy types has its own keyframed attack (scripts/
+  enemy_attack_choreo.gd, generated by tools/gen_attack_choreo.py), built on classic
+  animation principles: a readable wind-up with a tension tremble, a fast strike that
+  lands exactly when the hit does, a short impact hold with squash, then follow-through
+  and a settle. Examples: the thorn wolf crouches and leaps, the boar paws the ground
+  and tosses its tusks, the storm bison gores, the muskox rears and headbutts, the
+  thunderclub swings its tail, the matriarch rears and quakes the ground, scorpions cock
+  their tails and whip the sting over their heads, spiders rear and leap, the croc
+  death-rolls, the chest mimic hops and chomps, knights cut, rise-slash and cleave, the
+  golem slams with a jelly wobble, wraiths condense and burst, the dust devil whirls.
+- The Scrappers' slash, haymaker and sling shot keep their moves but get the same
+  timing: a longer wind-up with a tremble, a fast strike, a step into the blow and an
+  impact hold.
+
+### Creature movement
+- Enemies and wildlife bank into turns (fliers much more than walkers) with the head
+  leading, pitch with changes of pace, and rock twice per stride with the head
+  countering it so the eyes stay level.
+
+## 0.85.0 — The 0.84.7 world with every redesign (2026-12-01)
+
+Builds on 0.84.7. Its scripts were decompiled from the APK and merged onto this
+project, so every change in 0.84.7 is kept, along with all the redesign work below.
+Where both versions changed a script, the merged result is exactly 0.84.7 plus this
+project's own changes. Version code 142.
+
+- **From 0.84.7:**
+  - Blueprint revamps for the towns of Bellcrown, Frostharbor, Fizzbridge, Grahamglen,
+    Ironbell, Reedford, Millbrook, Sunspire, Oasis Rest, Saffroncross and Prismarion.
+  - Alderhaven's citadel and riverfront.
+  - Lived-in rooms with daily routines.
+  - Town life and town density.
+  - Rebaked atlas terrain, water, roads and bridges.
+  - Atlas grass and forest streaming.
+  - Reworked flight boost and player locomotion.
+- **Creatures:** every enemy, boss and animal is redesigned and sculpted (see
+  docs/creature-research.md), with clean, lighter topology throughout.
+- **NPCs:**
+  - Every townsperson is built from one kit across five races, with real faces.
+  - Clothes are real layers: coats, tabards, bodices and aprons.
+  - The Scrappers and the Dissonance are rebuilt after their original designs.
+
+## 0.81.0 — Redesigned creatures, Barrowback and the Treeline Lurker (2026-11-16)
+
+Builds on 0.80.0 (the Brindlewick revamp, below). Creature redesigns are still in
+progress: the regions not listed here keep their current models for now.
+
+- **Hand-sculpted creatures** (made with tools/creature_sculpt.gd and creature_kit.gd,
+  baked by tools/bake_creature.gd):
+  - **Mosswake and the starting regions:** rootling sentinel, moss guardian, glass
+    skitter, thorn wolf, cinder wisp, frost brute, wild boar, cliffwarden and stonejaw wyrm.
+  - **S'morewood:**
+    - **Candy-Bar Ogre** (the fudge golem).
+    - **Cocoa Knight**, a new enemy with sword and shield.
+    - **Choco-Bar Croc**, a new enemy modelled on an alligator and bursting out of a
+      tinfoil wrapper. It keeps to cola river banks and shallows.
+    - **Chocorock Mimic** (the wrapper mimic): it poses as a chocolate rock, half
+      buried, and climbs out with creepy teeth and long limbs when you come close.
+    - **Chest Mimic**, a new enemy that poses as a normal treasure chest, in the world
+      and in half of the sites.
+    - **Knotback Scorpion** (the pretzel crawler): its pretzel pincers split down the
+      middle as they open.
+    - **Bottle Frog** (the cola sloshback): it spits cola globs.
+    - **Candy-Corn Wasp** (the sugarspike wasp): it fires sugar shards.
+    - **New wildlife:** the Fizz Toad and the Slosh Axolotl, which never attack.
+  - **Grand Confectioner boss:** now the Stand-Mixer Colossus.
+  - **Windbell Plains:**
+    - **Windwhistle Stalker:** a lion whose mane is grass and seed heads.
+    - **Thistle Jackal:** a shaggy coat full of burrs and foxtails.
+    - **Grassland Colossus:** a giant of stacked turf with a meadow on its shoulders.
+- **S'morewood rocks are chocolate coloured.**
+- **Enemies keep their distance:** they stop in front of Mr. Justice instead of walking
+  into him, back off before a long snout reaches into him, and keep apart from each other.
+- **Barrowback, the walking hill:** one enormous, friendly giant carrying a grassy hill
+  on its back.
+  - **Size:** its back is about 40 m up.
+  - **Its walk:** a slow 14.6 km loop through Mosswake, Windbell, Prismere, the Dunes
+    and S'morewood, clear of every town and site.
+  - **Climbing and riding:** climb the root curtain on its right side, walk among the
+    standing stones and trees on top, and ride along as it walks.
+  - **Finding it:** it's on the travel menu.
+- **The Treeline Lurker:** a very tall shadow figure with tiny white eyes.
+  - **What it does:** it watches you from behind trees, melts away when you look at it,
+    and never attacks.
+  - **Where:** it haunts Hollowmourn, and very rarely follows you for a minute or two
+    anywhere else outdoors.
+- **App:** same app as 0.77.0, so it updates over it and keeps its saves. Version code 129.
+
+## 0.78.0–0.80.0 — Brindlewick and Alderhaven revamps (2026-11-14)
+
+These builds were made outside this repository. Their scripts and data were recovered
+from the 0.80.0 APK: the scripts were decompiled, and the 0.77.0 source was kept
+(comments included) wherever the code was unchanged.
+
+- **Approved Brindlewick blueprint:** 12 buildings around a village green, connected
+  roads, a forge yard, the original quest givers, and foundations for both close and
+  distant views. New journeys start at Brindlewick's south arrival lane.
+- **Alderhaven masterplan:** 36 plots with entrances facing north, south, east and west,
+  a central plaza, streets that follow the terrain, a west bridge and a cargo pier. It's
+  switched off for now (application/config/alderhaven_preview).
+- **Tests and tools:** tests/brindlewick_*.gd, tests/alderhaven_*.gd and
+  tools/capture_*.gd, tools/validate_update.gd.
+
 ## 0.77.0 — Smoother combat, cheaper water, better boosting (2026-11-11)
 
 - **Fixed the stutter when combat starts.** The HUD keeps a pre-drawn picture of each

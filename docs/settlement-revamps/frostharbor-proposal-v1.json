@@ -1,0 +1,352 @@
+{
+  "status": "proposal awaiting review",
+  "site": "frostharbor",
+  "origin": [
+    -852,
+    -1194
+  ],
+  "region": 9,
+  "plots": [
+    {
+      "number": 1,
+      "title": "Wayhouse hall",
+      "position": [
+        -14,
+        -58
+      ],
+      "footprint": [
+        14,
+        12
+      ],
+      "type": "civic",
+      "door": "S",
+      "approach": [
+        -14,
+        -47
+      ]
+    },
+    {
+      "number": 2,
+      "title": "Watch house",
+      "position": [
+        14,
+        -58
+      ],
+      "footprint": [
+        14,
+        12
+      ],
+      "type": "civic",
+      "door": "S",
+      "approach": [
+        14,
+        -47
+      ]
+    },
+    {
+      "number": 3,
+      "title": "Foresters lodge",
+      "position": [
+        -28,
+        -36
+      ],
+      "footprint": [
+        14,
+        12
+      ],
+      "type": "craft",
+      "door": "E",
+      "approach": [
+        -16,
+        -36
+      ]
+    },
+    {
+      "number": 4,
+      "title": "Chandlers workshop",
+      "position": [
+        28,
+        -36
+      ],
+      "footprint": [
+        14,
+        12
+      ],
+      "type": "craft",
+      "door": "W",
+      "approach": [
+        16,
+        -36
+      ]
+    },
+    {
+      "number": 5,
+      "title": "Wayfarer inn",
+      "position": [
+        -28,
+        -12
+      ],
+      "footprint": [
+        14,
+        12
+      ],
+      "type": "shop",
+      "door": "E",
+      "approach": [
+        -16,
+        -12
+      ]
+    },
+    {
+      "number": 6,
+      "title": "Outfitters store",
+      "position": [
+        28,
+        -12
+      ],
+      "footprint": [
+        14,
+        12
+      ],
+      "type": "shop",
+      "door": "W",
+      "approach": [
+        16,
+        -12
+      ]
+    },
+    {
+      "number": 7,
+      "title": "Hearth bakery",
+      "position": [
+        -28,
+        12
+      ],
+      "footprint": [
+        14,
+        12
+      ],
+      "type": "shop",
+      "door": "E",
+      "approach": [
+        -16,
+        12
+      ]
+    },
+    {
+      "number": 8,
+      "title": "Stone & Pine forge",
+      "position": [
+        28,
+        12
+      ],
+      "footprint": [
+        14,
+        12
+      ],
+      "type": "craft",
+      "door": "W",
+      "approach": [
+        16,
+        12
+      ]
+    },
+    {
+      "number": 9,
+      "title": "Hearthside home",
+      "position": [
+        -28,
+        36
+      ],
+      "footprint": [
+        12,
+        10
+      ],
+      "type": "home",
+      "door": "E",
+      "approach": [
+        -16,
+        36
+      ]
+    },
+    {
+      "number": 10,
+      "title": "Weavers home",
+      "position": [
+        28,
+        36
+      ],
+      "footprint": [
+        12,
+        10
+      ],
+      "type": "home",
+      "door": "W",
+      "approach": [
+        16,
+        36
+      ]
+    },
+    {
+      "number": 11,
+      "title": "Caravan store",
+      "position": [
+        -14,
+        58
+      ],
+      "footprint": [
+        14,
+        12
+      ],
+      "type": "craft",
+      "door": "N",
+      "approach": [
+        -14,
+        47
+      ]
+    },
+    {
+      "number": 12,
+      "title": "Gardeners cottage",
+      "position": [
+        14,
+        58
+      ],
+      "footprint": [
+        12,
+        10
+      ],
+      "type": "home",
+      "door": "N",
+      "approach": [
+        14,
+        47
+      ]
+    }
+  ],
+  "roads": [
+    {
+      "points": [
+        [
+          -16,
+          -47
+        ],
+        [
+          -16,
+          47
+        ]
+      ],
+      "width": 4
+    },
+    {
+      "points": [
+        [
+          16,
+          -47
+        ],
+        [
+          16,
+          47
+        ]
+      ],
+      "width": 4
+    },
+    {
+      "points": [
+        [
+          -40,
+          -47
+        ],
+        [
+          40,
+          -47
+        ]
+      ],
+      "width": 4
+    },
+    {
+      "points": [
+        [
+          -40,
+          -24
+        ],
+        [
+          40,
+          -24
+        ]
+      ],
+      "width": 4
+    },
+    {
+      "points": [
+        [
+          -40,
+          0
+        ],
+        [
+          40,
+          0
+        ]
+      ],
+      "width": 4
+    },
+    {
+      "points": [
+        [
+          -40,
+          24
+        ],
+        [
+          40,
+          24
+        ]
+      ],
+      "width": 4
+    },
+    {
+      "points": [
+        [
+          -40,
+          47
+        ],
+        [
+          40,
+          47
+        ]
+      ],
+      "width": 4
+    },
+    {
+      "points": [
+        [
+          0,
+          -72
+        ],
+        [
+          0,
+          -24
+        ]
+      ],
+      "width": 6
+    },
+    {
+      "points": [
+        [
+          0,
+          24
+        ],
+        [
+          0,
+          72
+        ]
+      ],
+      "width": 6
+    }
+  ],
+  "notes": [
+    "Hillside valley town in the current map; no invented waterfront or snow biome.",
+    "Twelve purposeful plots, compact market and planted communal court.",
+    "North/south terrace grades are proposed; terrain fitting is checked in engine after approval.",
+    "Preserve existing road endpoint and original resident quest IDs when implementing."
+  ]
+}

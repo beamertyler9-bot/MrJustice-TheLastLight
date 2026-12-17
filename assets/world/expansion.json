@@ -11283,6 +11283,22 @@
       "hook": "Translucent sugar-veined wings; visits orchard blossoms in small swarms."
     },
     {
+      "id": "fizz_toad",
+      "name": "Fizz Toad",
+      "region": 10,
+      "kind": "wildlife",
+      "boss": false,
+      "hook": "A squat cola toad with a head of foam on its back and bottle-cap warts; its amber throat swells as it croaks."
+    },
+    {
+      "id": "slosh_axolotl",
+      "name": "Slosh Axolotl",
+      "region": 10,
+      "kind": "wildlife",
+      "boss": false,
+      "hook": "A cola axolotl with frothy pink-tipped gills and a glass dome of sloshing cola on its back."
+    },
+    {
       "id": "fudge_golem",
       "name": "Fudge Golem",
       "region": 10,
@@ -11291,12 +11307,28 @@
       "hook": "Chunky cocoa plates and soft caramel joints; slow sticky slam telegraphed by a wobble."
     },
     {
-      "id": "wrapper_mimic",
-      "name": "Wrapper Mimic",
+      "id": "cocoa_knight",
+      "name": "Cocoa Knight",
       "region": 10,
       "kind": "hostile",
       "boss": false,
-      "hook": "Crinkled bright wrapping around a toothy parcel; rustles and twitches before opening."
+      "hook": "Dark-chocolate armour, a chocolate-bar shield and a white-edged greatsword; raises the blade high before a heavy cut."
+    },
+    {
+      "id": "wrapper_mimic",
+      "name": "Chocorock Mimic",
+      "region": 10,
+      "kind": "hostile",
+      "boss": false,
+      "hook": "Passes for one of S'morewood's chocolate rocks until you step close, then bursts out of the ground on long, spindly limbs with a mouth full of teeth."
+    },
+    {
+      "id": "chocobar_croc",
+      "name": "Choco-Bar Croc",
+      "region": 10,
+      "kind": "hostile",
+      "boss": false,
+      "hook": "A chocolate bar half out of its blue wrapper, low and long like a crocodile; scurries in and snaps its square-scored jaws."
     },
     {
       "id": "pretzel_crawler",
@@ -11419,12 +11451,52 @@
       "hook": "Long tail and sail-like feather arms; shadows and a cry precede its dive."
     },
     {
+      "id": "storm_bison",
+      "name": "Storm Bison",
+      "region": 11,
+      "kind": "hostile",
+      "boss": false,
+      "hook": "Shaggy humped bison with slate plates and lightning-tipped horns; paws the ground, then charges."
+    },
+    {
+      "id": "thunder_rhino",
+      "name": "Thunder Rhino",
+      "region": 11,
+      "kind": "hostile",
+      "boss": false,
+      "hook": "Armoured grey rhino with storm light in its hide folds and a bolt-shaped horn; snorts before it charges."
+    },
+    {
+      "id": "stormcloud_muskox",
+      "name": "Stormcloud Musk Ox",
+      "region": 11,
+      "kind": "hostile",
+      "boss": false,
+      "hook": "Musk ox with a stone brow boss and a skirt of rain-cloud wool; lowers its hooked horns and rams."
+    },
+    {
+      "id": "stormfrill",
+      "name": "Stormfrill",
+      "region": 11,
+      "kind": "hostile",
+      "boss": false,
+      "hook": "Horned frill-beast with a lightning-veined slate frill and bolt-shaped brow horns; lowers its frill and charges."
+    },
+    {
+      "id": "thunderclub",
+      "name": "Thunderclub",
+      "region": 11,
+      "kind": "hostile",
+      "boss": false,
+      "hook": "Low armoured beast banded with slate plates and crackling seams; swings its lightning tail club."
+    },
+    {
       "id": "stormhorn_matriarch",
       "name": "Stormhorn Matriarch",
       "region": 11,
       "kind": "hostile",
       "boss": true,
-      "hook": "Huge plated herbivore with storm-shaped horns; stamps a clear charge lane."
+      "hook": "Towering giant elk with slate-armoured shoulders and lightning-crowned antlers; stamps a clear charge lane."
     },
     {
       "id": "mistrunner_fox",
@@ -11491,12 +11563,52 @@
       "hook": "Huge sand-scaled burrower; a traveling sand ridge warns before it emerges."
     },
     {
+      "id": "pit_antlion",
+      "name": "Pitjaw Antlion",
+      "region": 12,
+      "kind": "hostile",
+      "boss": false,
+      "hook": "Giant bristly antlion larva; lies buried in the sand with only its sickle jaws showing, then bursts out to seize."
+    },
+    {
+      "id": "dune_monitor",
+      "name": "Dune Monitor",
+      "region": 12,
+      "kind": "hostile",
+      "boss": false,
+      "hook": "Giant desert monitor lizard with a long neck, heavy claws and a forked tongue; tastes the air, then lunges."
+    },
+    {
+      "id": "thorn_devil",
+      "name": "Thorn Devil",
+      "region": 12,
+      "kind": "wildlife",
+      "boss": false,
+      "hook": "Broad, flat, peaceful lizard armoured in thorns, with a crown of horns and a spiked false head; ambles between thorn shrubs licking up ants."
+    },
+    {
       "id": "sunken_sentinel",
       "name": "Sunken Sentinel",
       "region": 12,
       "kind": "hostile",
       "boss": false,
-      "hook": "Carved sandstone armor and broken gilding; joints light before spear thrusts."
+      "hook": "Ancient sandstone temple guardian, cracked and glowing from within; its joints light as the gem in its brow gathers a beam."
+    },
+    {
+      "id": "pharaoh_guardian",
+      "name": "Pharaoh Guardian",
+      "region": 12,
+      "kind": "hostile",
+      "boss": false,
+      "hook": "Royal sandstone temple statue in a striped headdress; the gem in its cobra crown fires a beam of light."
+    },
+    {
+      "id": "lion_warden",
+      "name": "Lion Warden",
+      "region": 12,
+      "kind": "hostile",
+      "boss": false,
+      "hook": "Lion-headed temple statue crowned with a gilded sun disc; the gem in the disc fires a beam of light."
     },
     {
       "id": "sandwraith",
@@ -11504,7 +11616,23 @@
       "region": 12,
       "kind": "hostile",
       "boss": false,
-      "hook": "Ragged dune-colored shroud and swirling lower body; condenses visibly before striking."
+      "hook": "Tall hooded robe veiled in indigo, burning heart showing through a tear; its hem whirls away into sand as it gathers a blast."
+    },
+    {
+      "id": "dust_devil",
+      "name": "Dust Devil",
+      "region": 12,
+      "kind": "hostile",
+      "boss": false,
+      "hook": "A whirlwind of sand pulled into a hooded shape, fire in its cracks and a lightning-glass heart; debris spins faster before it strikes."
+    },
+    {
+      "id": "linen_revenant",
+      "name": "Linen Revenant",
+      "region": 12,
+      "kind": "hostile",
+      "boss": false,
+      "hook": "Hooded mummy behind a broken gold mask, its heart scarab glowing through torn wrappings; sand pours from it as it gathers a blast."
     },
     {
       "id": "obelisk_scorpion",
@@ -11520,7 +11648,7 @@
       "region": 12,
       "kind": "hostile",
       "boss": true,
-      "hook": "Jackal-shaped ancient glass-and-stone guardian; bright prism seams telegraph its beam sweep."
+      "hook": "The jackal-headed god of the tombs in black volcanic glass, a halo of glass blades behind him; prism seams blaze as he raises his sceptre and sweeps a fan of beams."
     },
     {
       "id": "ember_salamander",
@@ -11584,7 +11712,15 @@
       "region": 13,
       "kind": "hostile",
       "boss": false,
-      "hook": "Heavy layered basalt plates and glowing joints; braces before breaking a narrow rock lane."
+      "hook": "A giant pangolin armoured in overlapping basalt scales with lava glowing beneath; braces on its great claws before breaking a narrow rock lane."
+    },
+    {
+      "id": "volcano_tortoise",
+      "name": "Volcano Tortoise",
+      "region": 13,
+      "kind": "hostile",
+      "boss": false,
+      "hook": "A giant tortoise carrying a smoking volcano on its basalt shell, lava pouring down between the scutes; plants its spurred forelegs before it charges."
     },
     {
       "id": "furnace_hound",
@@ -11592,7 +11728,23 @@
       "region": 13,
       "kind": "hostile",
       "boss": false,
-      "hook": "Charred armorlike hide and smoky breath; paws glow before its rush."
+      "hook": "A horned hellhound with a mane and tail of fire, lava drooling from its snarl; its paws blaze white-hot before its rush."
+    },
+    {
+      "id": "cerberus",
+      "name": "Cerberus",
+      "region": 13,
+      "kind": "hostile",
+      "boss": false,
+      "hook": "Three snarling heads in spiked iron collars on one burning body; all three throats glow before it charges."
+    },
+    {
+      "id": "bone_hound",
+      "name": "Bone Hound",
+      "region": 13,
+      "kind": "hostile",
+      "boss": false,
+      "hook": "A hellhound burnt to the bone, a bare skull with fire in its eye sockets and a ribcage over a furnace; its paws blaze before its rush."
     },
     {
       "id": "slag_crawler",
@@ -11600,7 +11752,7 @@
       "region": 13,
       "kind": "hostile",
       "boss": false,
-      "hook": "Low jagged shell and many jointed legs; vents steam before a hot splash."
+      "hook": "A giant hermit crab in a spiralled shell of slag, one great crushing claw raised; its shell vents steam and glows before a hot splash."
     },
     {
       "id": "ash_harpy",
@@ -11608,7 +11760,15 @@
       "region": 13,
       "kind": "hostile",
       "boss": false,
-      "hook": "Sooty layered feathers and ember eyes; spreads its wings before gust attacks."
+      "hook": "A vulture-winged hag of the ash clouds, burning eyes in a gaunt bony face and smouldering hair; spreads its fingered wings before gust attacks."
+    },
+    {
+      "id": "cinder_vulture",
+      "name": "Cinder Vulture",
+      "region": 13,
+      "kind": "hostile",
+      "boss": false,
+      "hook": "A huge lappet-faced vulture whose bare head is charred and cracked with glowing coals; spreads its burnt, ember-tipped wings before beating up a gust of ash."
     },
     {
       "id": "embermaw",
@@ -11648,7 +11808,23 @@
       "region": 14,
       "kind": "hostile",
       "boss": false,
-      "hook": "Lanky faceless root body and long wooden fingers; creaks and uncurls before stalking forward."
+      "hook": "A lanky faceless thing of fused strangler-fig roots, grave-light glowing in its hollow chest; creaks and uncurls its long wooden fingers before stalking forward."
+    },
+    {
+      "id": "grave_mandrake",
+      "name": "Grave Mandrake",
+      "region": 14,
+      "kind": "hostile",
+      "boss": false,
+      "hook": "A man-shaped mandrake root torn from a grave, wilted leaves and orange fruit on its head and shoulders, its mouth stretched in a silent scream; creaks and uncurls before stalking forward."
+    },
+    {
+      "id": "bog_wight",
+      "name": "Bog Wight",
+      "region": 14,
+      "kind": "hostile",
+      "boss": false,
+      "hook": "A gaunt figure of black bog oak hung with grey moss, foxfire glowing through the split in its face; creaks and uncurls before stalking forward."
     },
     {
       "id": "wraithhart",
@@ -11656,7 +11832,7 @@
       "region": 14,
       "kind": "hostile",
       "boss": false,
-      "hook": "Lean spectral stag, bark antlers and pale eyes; antlers catch moonlight before a sudden rush."
+      "hook": "A dead stag still walking: a bare skull with ghost-fire burning in its eye sockets and its open rib cage, bloody velvet hanging from charred antlers; the antler flames flare before a sudden rush."
     },
     {
       "id": "hollow_hound",
@@ -11664,7 +11840,15 @@
       "region": 14,
       "kind": "hostile",
       "boss": false,
-      "hook": "Ribbed shadow silhouette and smoky paws; breath fog and a low growl reveal its approach."
+      "hook": "Black Shuck, a huge shaggy black hound with glowing saucer eyes and a broken chain hanging from its iron collar; smoky paws, breath fog and a low growl reveal its approach."
+    },
+    {
+      "id": "shadow_wolf",
+      "name": "Shadow Wolf",
+      "region": 14,
+      "kind": "hostile",
+      "boss": false,
+      "hook": "A wolf made of shadow and smoke, its skull, ribs and spine showing dimly inside it; smoky paws, breath fog and a low growl reveal its approach."
     },
     {
       "id": "grave_creeper",
@@ -11672,15 +11856,31 @@
       "region": 14,
       "kind": "hostile",
       "boss": false,
-      "hook": "Long folded limbs and stone-crusted back; gravestones scrape before it unfolds."
+      "hook": "A giant assassin bug that carries a heap of broken headstones, bones and grave moss on its back, a lantern of ghost-light swinging from an iron cross; gravestones scrape before it unfolds its banded legs."
     },
     {
-      "id": "veil_moth",
-      "name": "Veil Moth",
+      "id": "grave_mantis",
+      "name": "Grave Mantis",
       "region": 14,
       "kind": "hostile",
       "boss": false,
-      "hook": "Large ragged shroud wings with unsettling eye marks; folds wings before a disorienting gust."
+      "hook": "A praying mantis whose folded wings are slabs of lichened grave stone, a carved cross on its shoulders and a stone crest on its head; gravestones scrape before it unfolds its spiked forelegs."
+    },
+    {
+      "id": "deathshead_moth",
+      "name": "Death's-head Moth",
+      "region": 14,
+      "kind": "hostile",
+      "boss": false,
+      "hook": "A giant death's-head hawkmoth, a pale skull on its furry back, dark torn forewings and yellow hindwings banded black; folds its wings before a disorienting gust."
+    },
+    {
+      "id": "ghost_moon_moth",
+      "name": "Ghost Moon Moth",
+      "region": 14,
+      "kind": "hostile",
+      "boss": false,
+      "hook": "The pale, see-through ghost of a moon moth, glowing spots on its wings and long twisting tails trailing behind; folds its wings before a disorienting gust."
     },
     {
       "id": "thorn_widow",
@@ -11688,7 +11888,15 @@
       "region": 14,
       "kind": "hostile",
       "boss": false,
-      "hook": "Many spindly thorn legs and dark bark abdomen; web strands tremble before a pounce."
+      "hook": "A great spider like Darwin's bark spider, its knobbed, lichened abdomen dark as bark and its banded legs studded with thorns; web strands tremble before a pounce."
+    },
+    {
+      "id": "spiny_orbweaver",
+      "name": "Spiny Orb-weaver",
+      "region": 14,
+      "kind": "hostile",
+      "boss": false,
+      "hook": "A huge spiny orb-weaver, its hard, wide abdomen ringed with long red-tipped thorns and dotted with pale spots; web strands tremble before a pounce."
     },
     {
       "id": "mourning_knight",
@@ -11696,7 +11904,7 @@
       "region": 14,
       "kind": "hostile",
       "boss": false,
-      "hook": "Empty Gothic armor, torn violet cloth and a long blade; pauses in a readable guard stance."
+      "hook": "Empty black armour with a horned, fanged mask for a face, violet ghost-light glowing through a ribcage breastplate, a mourning tabard and a flame-bladed sword; pauses in a readable guard stance."
     },
     {
       "id": "pale_watcher",
@@ -11704,7 +11912,7 @@
       "region": 14,
       "kind": "hostile",
       "boss": true,
-      "hook": "Tall floating masked presence at the ruined abbey; bells and a light falloff signal its gaze attack."
+      "hook": "A cemetery angel come alive at the ruined abbey: a towering marble saint under a thin stone veil, folded wings behind it and a halo hung with little bells; bells and a light falloff signal its gaze attack."
     },
     {
       "id": "blackthorn_regent",
@@ -11712,7 +11920,7 @@
       "region": 14,
       "kind": "hostile",
       "boss": true,
-      "hook": "Haunted antler-crowned suit of royal armor; cape, lantern and sword motions warn each phase."
+      "hook": "The dead king of Blackthorn Keep: his rusted royal armour split open by the blackthorn grown up through it, thorny branches bursting from his chest and joints, antlers of blackthorn under a tarnished crown, a will-o'-the-wisp in his lantern; cape, lantern and sword motions warn each phase."
     },
     {
       "id": "prismhart",
@@ -11768,7 +11976,7 @@
       "region": 15,
       "kind": "hostile",
       "boss": false,
-      "hook": "Tall articulated crystal plates on a stone core; joints brighten before a hammerlike strike."
+      "hook": "A hunched colossus of dark cave rock grown with great selenite beams, its head a split geode with one cold light in a crystal-lined hollow; the cracks at its joints brighten before its selenite maul falls."
     },
     {
       "id": "prismstalker",
@@ -11776,7 +11984,7 @@
       "region": 15,
       "kind": "hostile",
       "boss": false,
-      "hook": "Low refractive feline silhouette; a stable edge glint reveals it before a pounce."
+      "hook": "A smoky snow leopard whose rosettes are rings of split rainbow light, frost crystals down its spine; a steady glint along its back gives it away before a pounce."
     },
     {
       "id": "geode_mimic",
@@ -11784,7 +11992,23 @@
       "region": 15,
       "kind": "hostile",
       "boss": false,
-      "hook": "Closed rough geode shell hiding jointed claws; emits a chime before splitting open."
+      "hook": "A crab living in an amethyst geode: shut, a rough round stone with a thin glow watching through the seam; it chimes, the top half lifts on a mouth of purple crystal teeth, too many stalked eyes and the bones of its last meal."
+    },
+    {
+      "id": "celestine_boxcrab",
+      "name": "Celestine Box Crab",
+      "region": 15,
+      "kind": "hostile",
+      "boss": false,
+      "hook": "A box crab in a pale limestone geode lined with sky-blue celestine, its face hidden behind two huge crested claws that lift with the lid; it chimes before splitting open."
+    },
+    {
+      "id": "thunderegg_crab",
+      "name": "Thunder Egg Crab",
+      "region": 15,
+      "kind": "hostile",
+      "boss": false,
+      "hook": "A spider crab carrying a dark basalt thunder egg high on long spiny legs; amber light leaks through the seam, and it chimes before the egg splits on a mouth of glowing citrine."
     },
     {
       "id": "resonance_wyrm",
@@ -11792,7 +12016,7 @@
       "region": 15,
       "kind": "hostile",
       "boss": false,
-      "hook": "Long mineral-ribbed body; visible traveling vibrations precede its ground wave."
+      "hook": "A horned lamprey-wyrm with torn stone wings and clawed forelegs: its round mouth is a funnel of crystal teeth around a glowing throat, its body ringed with mineral ribs, and a shiver runs down the ribs before its ground wave."
     },
     {
       "id": "glasswing_reaver",
@@ -11800,7 +12024,7 @@
       "region": 15,
       "kind": "hostile",
       "boss": false,
-      "hook": "Bladelike translucent wings and dark central body; wing alignment telegraphs its sweep."
+      "hook": "An obsidian wyvern with wings of purple glass stretched between four long finger bones, a horned dragon's head with crystal teeth, glass spines down its back and a barbed glass tail; it lines its glass wings up before it sweeps through you."
     },
     {
       "id": "aurora_custodian",
@@ -11808,7 +12032,7 @@
       "region": 15,
       "kind": "hostile",
       "boss": true,
-      "hook": "Ancient floating crystal-and-stone guardian; ring shapes and sound cue readable prism attacks."
+      "hook": "A colossal stone hoplite cracked through with cyan light, in a bronze Corinthian helmet crested with crystal, a crystal-headed spear in one fist and a round shield on its arm, hanging inside the turning bronze rings of an armillary sphere; a chime sounds and the rings line up before its prisms throw split light."
     }
   ]
 }

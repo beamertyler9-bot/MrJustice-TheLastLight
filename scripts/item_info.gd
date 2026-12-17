@@ -45,7 +45,7 @@ static func from_text(id: String) -> String:
 		var recipe: Dictionary = Catalog.RECIPES[recipe_id]
 		if str(recipe.get("output", "")) == id:
 			var station := str(recipe.get("station", ""))
-			parts.append("Crafted" + (" at a camp" if station == "camp" else " at a workbench" if station == "bench" else " anywhere"))
+			parts.append("Crafted" + (" at a camp" if station == "camp" else " at a workbench" if station == "bench" else " at a forge" if station == "forge" else " anywhere"))
 			break
 	var sellers: Array = []
 	for shop in Merchants.SHOPS:

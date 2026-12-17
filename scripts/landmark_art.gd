@@ -77,7 +77,7 @@ static func tower_shell(parent: Node3D):
 	var shape = CylinderShape3D.new(); shape.radius = 3.25; shape.height = 5; B.solid(parent, Vector3(0, 7.8, 0), shape)
 	module(parent, "u29_castle_tower_hexagon_top", Vector3(0, 10.3, 0), Vector3(6.9, 0.65, 5.98))
 	var roof = module(parent, "qv_roof_tower_roundtiles", Vector3(0, 10.65, 0), Vector3(8.64, 5.2, 8.64))
-	tint(roof, Color("#7778ba"))
+	load("res://scripts/village_architecture.gd").apply_asset_palette(roof, preload("res://scripts/settlement_palettes.gd").roof_for(9))
 	for piece in parent.get_children():
 		if str(piece.get_meta("imported_asset", "")).begins_with("u29_castle_") and "roof" not in str(piece.get_meta("imported_asset", "")): tint(piece, Color("#84969a"))
 	parent.set_meta("replacement_art", 29)

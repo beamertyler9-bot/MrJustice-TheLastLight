@@ -119,6 +119,10 @@ func grid_cells() -> Array:
 func grid_size() -> int:
 	return int(game.crafting_size()) if game.has_method("crafting_size") else 2
 
+func at_forge() -> bool:
+	if game.has_method("sync_stations"): game.sync_stations()
+	return game.state.forge_access
+
 func at_bench() -> bool:
 	return game.has_method("near_workbench") and game.near_workbench()
 
@@ -266,6 +270,8 @@ func draw_details(rect: Rect2) -> void:
 		f.action(button, "Ready camp · place with B", "place_camp", true, count > 0)
 	elif item == "crafting_table":
 		f.action(button, "Ready table · place with B", "place_workbench", true, count > 0)
+	elif item == "forge":
+		f.action(button, "Ready forge · place with B", "ready:forge", true, count > 0)
 	else:
 		f.action(button, "Hold in hand", "ready:" + item, false, available > 0)
 
@@ -291,7 +297,7 @@ func draw_grid(origin: Vector2, side: float, compact := false) -> void:
 	var output_label := "TAKE OUTPUT" if output_enabled else "OUTPUT"
 	if not output.is_empty() and not output_enabled:
 		var station := str(result.get("station", "field"))
-		output_label = "NEEDS CAMPFIRE" if station == "camp" and not game.near_camp() else ("NEEDS TABLE" if station == "bench" and not at_bench() else "UNAVAILABLE")
+		output_label = "NEEDS CAMPFIRE" if station == "camp" and not game.near_camp() else ("NEEDS TABLE" if station == "bench" and not at_bench() else ("NEEDS FORGE" if station == "forge" and not at_forge() else "UNAVAILABLE"))
 	var flash: float = clampf(game.craft_flash, 0, 1)
 	if flash > 0 and output.is_empty():
 		output_label = "ASSEMBLED!"
@@ -348,6 +354,7 @@ func draw_craft() -> void:
 	f.section_tabs(Rect2(80, 614, 1120, 48), "craft")
 
 func can_stage(id: String) -> bool:
+	at_forge()
 	return game.state.can_craft(id, game.near_camp(), at_bench())
 
 func recipe_reason(id: String) -> String:
@@ -356,6 +363,8 @@ func recipe_reason(id: String) -> String:
 		return "Requires a crafting table · 3 × 3"
 	if str(recipe.get("station", "field")) == "camp" and not game.near_camp():
 		return "Requires a lit campfire"
+	if str(recipe.get("station", "field")) == "forge" and not at_forge():
+		return "Requires a forge · smelt & smith"
 	var output := str(recipe.get("output", id))
 	if game.state.unlocked.has(output) or game.state.upgrades.has(output):
 		return "Already assembled"
@@ -369,6 +378,7 @@ func can_quick_craft(id: String, amount: int = 1) -> bool:
 	preview.unlocked = game.state.unlocked.duplicate(true)
 	preview.upgrades = game.state.upgrades.duplicate(true)
 	preview._slots = game.state.inventory_slots()
+	preview.forge_access = at_forge()
 	for index in range(amount):
 		if not preview.craft_recipe(id, game.near_camp(), at_bench()): return false
 	return true

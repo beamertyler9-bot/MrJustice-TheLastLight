@@ -3,6 +3,7 @@ extends RefCounted
 const Book = preload("res://scripts/spellbook.gd")
 const Collection = preload("res://scripts/spell_collection.gd")
 const Art = preload("res://scripts/lantern_ledger_art.gd")
+const Schools = preload("res://scripts/magic_schools.gd")
 const PAPER := Art.PAPER
 const INK := Art.INK
 const SLATE := Color("#233e43")
@@ -19,7 +20,7 @@ var search_entry: LineEdit
 var name_entry: LineEdit
 var selected_id := "fireball"
 var search_query := ""
-var element_filter := "all"
+var element_filter := "all"   # holds a school id (or "all") since the school system
 var role_filter := "all"
 var source_filter := "collection"
 var page := 0
@@ -61,10 +62,7 @@ func filtered_library() -> Array:
 		var note := Collection.metadata(str(spell.id))
 
 
-		if query.is_empty():
-			if source_filter == "collection" and note.is_empty(): continue
-			if source_filter == "archive" and not note.is_empty(): continue
-		if element_filter != "all" and spell.element != element_filter: continue
+		if element_filter != "all" and str(spell.get("school", "")) != element_filter: continue
 		if role_filter != "all" and Collection.role(spell) != role_filter: continue
 		if not query.is_empty():
 			var terms: Array = [spell.name, spell.element, spell.form, Collection.role(spell), note.get("summary", "")]
@@ -163,9 +161,12 @@ func dispatch(tag: String) -> bool:
 				search_entry.text = ""
 				page = 0
 				_choose_first_visible()
-				status = "Your saved archive is read-only and ready to equip." if value == "archive" else "All %d curated spells are ready to equip." % Collection.all_spells().size()
+				status = "Spells unlock as their school levels up."
 		"element":
-			if value == "all" or value in Book.ELEMENTS: element_filter = value; page = 0; _choose_first_visible()
+			if value == "all" or Schools.SCHOOLS.has(value): element_filter = value; page = 0; _choose_first_visible()
+		"learn":
+			var refusal: String = game.learn_school(value)
+			status = ("%s school learned. Its first spells are in your slots." % Schools.SCHOOLS[value].name) if refusal == "" else refusal
 		"role":
 			if value == "all" or value in Collection.ROLES: role_filter = value; page = 0; _choose_first_visible()
 		"page":
@@ -175,7 +176,8 @@ func dispatch(tag: String) -> bool:
 		"equip":
 			var spell := selected_spell()
 			if value.is_valid_int() and int(value) in range(Book.SLOT_COUNT) and not spell.is_empty():
-				if game.equip_custom_spell(str(spell.id), int(value)): status = "%s equipped in slot %d." % [spell.name, int(value) + 1]
+				if not game.state.spell_unlocked(str(spell.id)): status = "That spell is still locked. Level up its school."
+				elif game.equip_custom_spell(str(spell.id), int(value)): status = "%s equipped in slot %d." % [spell.name, int(value) + 1]
 		"track":
 			cancel_draft(); game.track_wizard_tower()
 		"close", "cancel", "back":
@@ -216,15 +218,15 @@ func draw(mode: String) -> void:
 	if previous_context != null: h.set("paper_context", false)
 	Art.draw_frame(h, Rect2(20, 16, 1240, 686))
 	h.centered(Vector2(640, 38), "THE LIVING GRIMOIRE", 27, PAPER, true)
+	if status.begins_with("All ") or status.is_empty(): status = "Learn schools of magic from the Wizard. Use a school to raise its level."
 	h.txt(Vector2(60, 91), _fit(status, 1016, 12), 12, Art.MUTED)
 	action(Rect2(1092, 52, 108, 48), "×  Close", "collection:close")
-	action(Rect2(676, 118, 136, 46), "Collection · %d" % Collection.all_spells().size(), "collection:source:collection", source_filter == "collection", true, 13)
-	action(Rect2(820, 118, 132, 46), "Saved archive", "collection:source:archive", source_filter == "archive", true, 13)
-	action(Rect2(962, 118, 238, 46), "Find tower archive", "collection:track")
-	var elements: Array = ["all"] + Book.ELEMENTS
+	_draw_school_strip()
+	var elements: Array = ["all"] + Schools.ORDER
 	for index in range(elements.size()):
 		var family := str(elements[index])
-		action(Rect2(60 + index * 88, 182, 84, 44), "All" if family == "all" else family.capitalize(), "collection:element:" + family, element_filter == family, true, 13)
+		var label := "All" if family == "all" else "%s %s" % [Schools.SCHOOLS[family].name, ("L%d" % game.state.school_level(family)) if game.state.school_learned(family) else "·"]
+		action(Rect2(60 + index * 128, 182, 124, 44), label, "collection:element:" + family, element_filter == family, true, 13)
 	var roles: Array = ["all"] + Collection.ROLES
 	for index in range(roles.size()):
 		var purpose := str(roles[index])
@@ -242,6 +244,10 @@ func draw(mode: String) -> void:
 		_glyph(Rect2(rect.position + Vector2(8, 5), Vector2(42, 42)), spell)
 		h.txt(rect.position + Vector2(62, 4), _fit(str(spell.name), 500, 18, true), 18, PAPER, true)
 		h.txt(rect.position + Vector2(62, 30), _fit("%s · %s · %d mana · %s" % [str(spell.element).capitalize(), str(spell.form).capitalize(), int(Book.cost(spell)), Collection.role(spell).capitalize()], 500, 12), 12, GOLD if chosen else FAINT)
+		if spell.get("locked", false):
+			h.draw_rect(rect.grow(-2), Color(0.02, 0.04, 0.05, 0.55))
+			h.txt(rect.position + Vector2(430, 4), "LOCKED", 12, Art.RED)
+			h.txt(rect.position + Vector2(380, 30), "%s level %d" % [Schools.SCHOOLS[spell.school].name, int(spell.unlock_level)], 12, Art.MUTED)
 		h.buttons.append({"rect": Rect2(rect.position + h.drawing_offset, rect.size), "tag": "collection:select:" + str(spell.id), "mode": game.mode})
 	if filtered.is_empty(): _paragraph(Vector2(80, 350), "No spells match. Change the family or role, or clear the search.", 540, 18, 3, Art.MUTED)
 	action(Rect2(60, 616, 108, 44), "‹  Previous", "collection:page:-1", false, page > 0, 14)
@@ -249,6 +255,39 @@ func draw(mode: String) -> void:
 	action(Rect2(542, 616, 108, 44), "Next  ›", "collection:page:1", false, page < pages - 1, 14)
 	_draw_details(selected_spell())
 	if previous_context != null: h.set("paper_context", previous_context)
+
+## The strip above the spell list: the filtered school's level and progress, plus the
+## Wizard's lesson button when standing at his archive.
+func _draw_school_strip() -> void:
+	var school := element_filter
+	if school == "all":
+		var best := ""
+		for id in Schools.ORDER:
+			if game.state.school_learned(id) and (best == "" or game.state.school_level(id) > game.state.school_level(best)): best = id
+		school = best
+	var at_altar: bool = game.has_method("near_spell_altar") and game.near_spell_altar()
+	if school == "":
+		h.txt(Vector2(676, 126), "No school learned yet", 17, PAPER, true)
+		h.txt(Vector2(676, 148), "Visit the Wizard's tower to learn your first school for free.", 12, Art.MUTED)
+	else:
+		var info: Dictionary = Schools.SCHOOLS[school]
+		var learned: bool = game.state.school_learned(school)
+		var level: int = game.state.school_level(school)
+		h.txt(Vector2(676, 122), "%s%s" % [info.name.to_upper(), (" · LEVEL %d" % level) if learned else " · NOT LEARNED"], 16, Color(info.color), true)
+		if learned:
+			var xp: int = game.state.school_xp(school)
+			var bar := Rect2(676, 148, 270, 12)
+			h.draw_rect(bar, Color(0.02, 0.04, 0.05, 0.9))
+			h.draw_rect(Rect2(bar.position, Vector2(bar.size.x * Schools.level_progress(xp), bar.size.y)), Color(info.color))
+			h.draw_rect(bar, Color(Art.SILVER, 0.6), false, 1.0)
+			h.txt(Vector2(954, 146), "MAX" if level >= Schools.MAX_LEVEL else "%d / %d XP" % [xp, Schools.xp_for_level(level + 1)], 11, Art.MUTED)
+		else:
+			h.txt(Vector2(676, 148), _fit(str(info.blurb), 280, 11), 11, Art.MUTED)
+	if school != "" and not game.state.school_learned(school) and at_altar:
+		var cost: int = game.state.lesson_cost()
+		action(Rect2(962, 118, 238, 46), ("Learn %s · FREE" % Schools.SCHOOLS[school].name) if cost == 0 else "Learn %s · %d LE" % [Schools.SCHOOLS[school].name, cost], "collection:learn:" + school, true, game.state.has_grimoire(), 13)
+	else:
+		action(Rect2(962, 118, 238, 46), "Find the Wizard", "collection:track")
 
 func _draw_details(spell: Dictionary) -> void:
 	Art.draw_frame(h, Rect2(676, 302, 524, 306), true)
@@ -260,7 +299,7 @@ func _draw_details(spell: Dictionary) -> void:
 	_glyph(Rect2(692, 310, 112, 112), spell)
 	h.txt(Vector2(816, 318), _fit(str(spell.name), 364, 24, true), 24, PAPER, true)
 	h.txt(Vector2(816, 352), _fit("%s / %s / %s" % [str(spell.element).capitalize(), Collection.role(spell).capitalize(), str(spell.form).capitalize()], 364, 13), 13, CYAN)
-	h.txt(Vector2(816, 377), (("BASIC" if Collection.tier(str(spell.id)) == "basic" else "ADVANCED") + " " + str(spell.element).to_upper() + " SPELL" + (" · HOLD TO CHARGE" if float(spell.get("charge", 0.0)) > 0.0 else "")) if curated else "SAVED LEGACY SPELL · READ-ONLY", 11, GOLD)
+	h.txt(Vector2(816, 377), ("%s LEVEL %d%s" % [str(Schools.SCHOOLS.get(str(spell.get("school", "")), {}).get("name", spell.element)).to_upper(), int(spell.get("unlock_level", 1)), " · HOLD TO CHARGE" if float(spell.get("charge", 0.0)) > 0.0 else ""]) if curated else "SPELL", 11, GOLD)
 	_paragraph(Vector2(696, 427), str(note.get("summary", "Your saved spell remains intact and ready to equip.")), 484, 16, 2, PAPER)
 	h.txt(Vector2(696, 477), "%d MANA    /    %.1f s RECOVERY    /    %d STAGE%s" % [int(Book.cost(spell)), Book.cooldown(spell), Book.stage_count(spell), "S" if Book.stage_count(spell) != 1 else ""], 13, GOLD)
 	h.txt(Vector2(696, 501), _fit(Collection.damage_summary(spell), 484, 14), 14, CYAN)

@@ -59,7 +59,7 @@ static func rooms(id: String) -> Array:
 		{"name": "Postern", "p": Vector2(14, -20)}]
 
 static func gate_point(atlas, id: String) -> Vector3:
-	var p: Vector2 = atlas.nodes.bellcrown + GATES[id] + Vector2(0, 4)
+	var p: Vector2 = atlas.nodes.bellcrown - Vector2(30, 0) + GATES[id] + Vector2(0, 4)
 	return Vector3(p.x, atlas.height_at(p) + 0.25, p.y)
 
 static func destinations(atlas) -> Array:

@@ -22,6 +22,8 @@ const Wildlife = preload("res://scripts/wildlife.gd")
 const Crafting = preload("res://scripts/crafting.gd")
 const Camp = preload("res://scripts/camp.gd")
 const Workbench = preload("res://scripts/workbench.gd")
+const Forge = preload("res://scripts/forge.gd")
+const Arsenal = preload("res://scripts/arsenal.gd")
 const Locations = preload("res://scripts/locations.gd")
 const Placement = preload("res://scripts/placement_preview.gd")
 const Expeditions = preload("res://scripts/expeditions.gd")
@@ -61,6 +63,8 @@ var clock: float = 0.0
 var save_clock: float = 0.0
 var rain: MultiMeshInstance3D
 var rain_amount: float = 0.0
+## 0..1: a summoned storm (the Seraph Rift) greying the sky and bringing rain.
+var weather_override := 0.0
 var motes: MultiMeshInstance3D
 var _sandstorm_warned := false
 var clouds: MultiMeshInstance3D
@@ -95,6 +99,7 @@ var context_held: bool = false
 var pickup_committed: bool = false
 var craft_grid: Array = []
 var placed_workbench: Node3D
+var placed_forge: Node3D
 var journey_save
 var harvest_target: Node3D
 var placement_preview: Node3D
@@ -105,7 +110,10 @@ var food
 var story
 var gathering
 var ecology
+var barrowback
 var magic
+var specials
+var weapon_spells
 var wizard_tower
 var dev_tools
 var defer_world_until_journey: bool = OS.has_feature("mobile")
@@ -126,7 +134,6 @@ var _pending_loot_state
 func _loading_stage(stage: String) -> void:
 	loading_text = stage
 	loading_report.mark(stage, get_tree().get_node_count())
-	if is_instance_valid(render_loading): render_loading.request_frame()
 	if hud != null: hud.queue_redraw()
 
 func _stop_render_loading() -> void:
@@ -309,6 +316,12 @@ func _create_magic() -> void:
 		magic = load("res://scripts/magic.gd").new()
 		magic.setup(self)
 		add_child(magic)
+	specials = load("res://scripts/weapon_specials.gd").new()
+	specials.setup(self)
+	add_child(specials)
+	weapon_spells = load("res://scripts/weapon_spells.gd").new()
+	weapon_spells.setup(self)
+	add_child(weapon_spells)
 	if not state.expanded_world:
 		spawn_enemies()
 		deep_adventure = DeepAdventure.new()
@@ -339,10 +352,15 @@ func _create_ecology() -> void:
 		ecology = load("res://scripts/ecology.gd").new()
 		ecology.setup(self)
 		world.add_child(ecology)
+	# Barrowback, the one great walking hill, roams the large world.
+	if state.expanded_world and ResourceLoader.exists("res://scripts/barrowback.gd"):
+		barrowback = load("res://scripts/barrowback.gd").new()
+		world.add_child(barrowback)
+		barrowback.setup(self)
 
 func _bind_world_services() -> void:
 	if state.expanded_world:
-		roadlife = preload("res://scripts/roadlife.gd").new(); world.add_child(roadlife); roadlife.setup(self)
+		roadlife = preload("res://scripts/roadlife.gd").new(); world.add_child(roadlife); roadlife.setup(self, is_instance_valid(render_loading))
 	placement_preview = Placement.new()
 	add_child(placement_preview)
 	if journey_save != null: journey_save.restore_echo()
@@ -377,8 +395,9 @@ func _world_drop(record: Dictionary) -> Node3D:
 	return node
 
 func _loot_landing(at: Vector3, excluded: Array[RID] = []) -> Vector3:
-
-
+	if world.interior_at(at) == "settlement_room":
+		var return_point: Vector3 = world.settlement_room.doorstep
+		at = return_point + Vector3(at.x * 0.15, 0.1, at.z * 0.15).limit_length(0.65)
 	var query = PhysicsRayQueryParameters3D.create(at + Vector3.UP * 0.1, at - Vector3.UP * 2048, 1 | 8)
 	query.exclude = excluded
 	var hit = world.get_world_3d().direct_space_state.intersect_ray(query)
@@ -544,7 +563,7 @@ func _finish_world_loading() -> void:
 		if step[0] == "Gathering wildlife": await _create_wildlife_loading()
 		else: step[1].call()
 		if player != null: player.set_process(false); player.set_physics_process(false)
-		await render_loading.draw_frame()
+		await get_tree().process_frame
 
 func _present_loaded_world() -> void:
 	if not is_instance_valid(render_loading): return
@@ -575,7 +594,7 @@ func _build_world_loading(continuing: bool) -> void:
 	await get_tree().process_frame
 	_create_world()
 	render_loading = preload("res://scripts/render_loading.gd").new(); add_child(render_loading)
-	render_loading.begin(get_viewport(), state.player_position if continuing else world.get_spawn(), 14000 if world.atlas != null else 220)
+	render_loading.begin(get_viewport(), state.player_position if continuing else world.get_spawn(), World.ATLAS_VIEW_DISTANCE if world.atlas != null else 220)
 	await get_tree().process_frame
 	await _prepare_world_loading()
 	await get_tree().process_frame
@@ -585,20 +604,20 @@ func _build_world_loading(continuing: bool) -> void:
 	_loading_stage("Preparing nearby ground and buildings")
 	world.stream_at(arrival, false)
 	var loading_slices = 0
-	while not world.pending.is_empty() or not world.stream_job.is_empty() or not world.settlement_jobs.is_empty() or (world.society != null and (not world.society.jobs.is_empty() or not world.society.proxy_jobs.is_empty())) or (is_instance_valid(scrappers) and not scrappers.jobs.is_empty()):
+
+	while not world.arrival_ground_ready() or not world.settlement_jobs.is_empty() or (world.society != null and not world.society.jobs.is_empty()) or (is_instance_valid(scrappers) and not scrappers.jobs.is_empty()):
 		var deadline = Time.get_ticks_usec() + 4000
 		if not world.settlement_jobs.is_empty(): Locations.step_settlement(world)
 		if world.society != null and not world.society.jobs.is_empty(): world.society.step()
-		if world.society != null and not world.society.proxy_jobs.is_empty(): world.society.step_proxy()
 		if is_instance_valid(scrappers) and not scrappers.jobs.is_empty(): scrappers.step()
-		while Time.get_ticks_usec() < deadline and (not world.pending.is_empty() or not world.stream_job.is_empty()): world.stream_step()
-		if world.pending.is_empty() and world.stream_job.is_empty() and is_instance_valid(scrappers): scrappers.stream_at(arrival, false)
+		while Time.get_ticks_usec() < deadline and not world.arrival_ground_ready(): world.stream_step(true)
+		if world.arrival_ground_ready() and is_instance_valid(scrappers): scrappers.stream_at(arrival, false)
 		loading_slices += 1
 		if loading_slices % 64 == 0: await render_loading.draw_frame()
 		await get_tree().process_frame
 
 
-	world.stream_at(arrival, true)
+	world.stream_at(arrival, true, true)
 	await get_tree().process_frame
 	await _finish_world_loading()
 	await get_tree().process_frame
@@ -659,13 +678,26 @@ func migrate_saved_positions() -> void:
 		world.camp_ground.setup(state); world.camp_ground.completed.clear()
 		world.surface_grids.clear(); world.fine_surface_grids.clear()
 		_migrate_landscape_loot()
+	if state.expanded_world and state.terrain_revision < 36:
+		var relocate := preload("res://scripts/atlas_relocation.gd")
+		for property in ["player_position", "checkpoint", "camp_position", "workbench_position", "death_echo_position"]:
+			state.set(property, relocate.saved_position(state.get(property), world))
+		for collection in [state.camp_clearings, state.world_loot]:
+			for record in collection:
+				var raw: Array = record.position
+				var at: Vector3 = relocate.saved_position(Vector3(raw[0], raw[1], raw[2]), world)
+				record.position = [at.x, at.y, at.z]
+		world.camp_ground.setup(state)
+		world.camp_ground.completed.clear()
+		world.surface_grids.clear()
+		world.fine_surface_grids.clear()
 	_migrate_castle_belongings()
 	state.player_position = _building_entry_point(_castle_entry_point(_saved_ground_point(state.player_position, 0.4)))
 	state.checkpoint = _building_entry_point(_castle_entry_point(_saved_ground_point(state.checkpoint, 0.55, true)))
 	if state.camp_placed: state.camp_position = _saved_ground_point(state.camp_position, 2.6, true)
 	if state.workbench_placed: state.workbench_position = _saved_ground_point(state.workbench_position, 0.95, true)
 	if state.death_echo_active: state.death_echo_position = _building_entry_point(_castle_entry_point(_saved_ground_point(state.death_echo_position, 0.4, true)))
-	state.terrain_revision = 35
+	state.terrain_revision = 36
 	if _prior_atlas_ground is PriorFixedGround or _prior_atlas_ground is PriorLandscapeGround or _prior_atlas_ground is PriorTerrainPatch: _prior_atlas_ground = null
 	CompactGeography.release_source()
 
@@ -732,7 +764,7 @@ func _building_entry_point(point: Vector3, only_house: Node3D = null) -> Vector3
 		if not is_instance_valid(blocker) or not blocker.is_in_group("building_door_blocker"): continue
 		var house = blocker.get_node_or_null(blocker.get_meta("building_frame", NodePath("../.."))) as Node3D
 		if not is_instance_valid(house) or (only_house != null and house != only_house) or not world.is_ancestor_of(house): continue
-		var outside = house.to_local(point).z >= house.to_local(blocker.global_position).z
+		var outside = house.get_meta("separate_interior", false) or house.to_local(point).z >= house.to_local(blocker.global_position).z
 		var marker = house.get_node_or_null("BuildingEntry" if outside else "BuildingExit") as Node3D
 		if not is_instance_valid(marker): continue
 		query.collision_mask = 1 | 4 | 8
@@ -837,7 +869,7 @@ func start_journey(continuing: bool = false, seed_text: String = "") -> void:
 		state.player_position = state.checkpoint
 	player.global_position = state.player_position + Vector3.UP * 0.15
 	player.reset_motion()
-	world.stream_at(player.position, true)
+	world.stream_at(player.position, true, true)
 	if journey_save != null: journey_save.restore_echo()
 	player.visual.rotation.y = 0
 	player.yaw = -0.12
@@ -994,7 +1026,31 @@ func _build_environment() -> void:
 	motes.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(motes)
 
+## A foe that falls soon after a school's spell hit it earns that school experience.
+func award_school_kill(enemy: Node3D) -> void:
+	var school := str(enemy.get_meta("school_hit", ""))
+	if school == "" or Time.get_ticks_msec() - int(enemy.get_meta("school_hit_at", 0)) > 6000: return
+	var max_hp := int(enemy.get_meta("max_health", 4))
+	state.add_school_xp(school, 8 + max_hp / 3)
+
+## Level-ups queued by the state become a toast, a flourish and a sound.
+func process_school_events() -> void:
+	if state == null or state.school_events.is_empty() or player == null: return
+	var event: Dictionary = state.school_events.pop_front()
+	var Schools = preload("res://scripts/magic_schools.gd")
+	var name := str(Schools.SCHOOLS[event.school].name)
+	var line := "%s reached level %d" % [name, int(event.level)]
+	if not event.spells.is_empty():
+		var names: PackedStringArray = []
+		for id in event.spells: names.append(str(state.spell_by_id(str(id)).get("name", id)))
+		line += " · learned " + ", ".join(names)
+	toast(line)
+	burst(player.global_position + Vector3.UP * 1.1, Schools.color(str(event.school)), 18)
+	if audio != null: audio.cue("collect", 1.3)
+	state.save_game()
+
 func _process(dt: float) -> void:
+	process_school_events()
 	if mode in ["play", "rest", "sleep", "loading"] or is_title_context():
 		clock += dt
 	craft_flash = maxf(0, craft_flash - dt * 1.4)
@@ -1028,14 +1084,15 @@ func _process(dt: float) -> void:
 			save_clock = 0
 			state.save_game()
 		var interior = world.interior_at(player.position)
-		var r = 102 if interior == "rootglow" else 103 if interior == "cedarwatch" else 100 if interior == "mine" else 101 if interior == "dungeon" else world.biome_at(player.position.x, player.position.z)
+		var r = 104 if interior == "settlement_room" else 102 if interior == "rootglow" else 103 if interior == "cedarwatch" else 100 if interior == "mine" else 101 if interior == "dungeon" else world.biome_at(player.position.x, player.position.z)
 		if r != region:
 			region = r
 			region_text = world.region_names[r] if r < world.region_names.size() else "EMBERVEIN CAVE & MINE" if r == 100 else "THE BELLKEEPER'S CRYPT"
 			if interior in ["rootglow", "cedarwatch"]: region_text = str(world.MosswakeLayouts.NAMES[interior]).to_upper()
 			if not world.RegionSites.site(interior).is_empty(): region_text = str(world.RegionSites.site(interior).name).to_upper()
 			region_time = 4.5
-			if r > 0 and not state.taken.has("region_%s" % r):
+			if interior == "settlement_room": region_text = str(world.settlement_room.house.get_meta("building_title", "Interior")).to_upper()
+			if r > 0 and interior != "settlement_room" and not state.taken.has("region_%s" % r):
 				state.taken["region_%s" % r] = true
 				var earned: int = state.award_reward("shard", 3)
 				toast("A new place discovered  +%d Light Essence" % earned)
@@ -1071,7 +1128,7 @@ func _weather() -> void:
 	var height = sin(cycle)
 	var daylight = smoothstep(-0.18, 0.22, height)
 	var dusk = (1.0 - smoothstep(0.08, 0.42, absf(height))) * daylight
-	var direction = Vector3(-0.6 * cos(cycle), height * 0.85, -0.75).normalized()
+	var direction = Vector3(-0.6 * cos(cycle), height * 0.85, 0.72 * sin(cycle - 0.36)).normalized()
 	sky_material.set_shader_parameter("world_time", clock)
 	sky_material.set_shader_parameter("daylight", daylight)
 	sky_material.set_shader_parameter("cloud_cover", lerpf(0.35, 0.85, rain_amount))
@@ -1090,7 +1147,8 @@ func _weather() -> void:
 	var fog_day = Color(fog_colors[clampi(biome, 0, fog_colors.size() - 1)])
 	if state.expanded_world:
 		fog_day = Color(["#a0b8aa", "#b3bc9b", "#b4c4b0", "#dac29b", "#8d7b7e", "#857c98", "#b1c8d5"][clampi(biome - 9, 0, 6)])
-		environment.environment.fog_density = 0.0016 if biome == 14 else 0.00028 if biome == 13 else 0.00012
+		var clear_haze := 3.2e-05
+		environment.environment.fog_density = 0.0016 if biome == 14 else 0.00028 if biome == 13 else lerpf(clear_haze, 0.00026, rain_amount)
 		environment.environment.fog_height_density = 0
 		if biome in [12, 13]: rain.visible = false; rain_amount = 0
 		if not indoors:
@@ -1109,7 +1167,7 @@ func _weather() -> void:
 				sunlight.light_energy *= 0.65
 			elif biome == 12:
 				var sand = smoothstep(0.45, 0.85, sin(clock / 55 - 0.8))
-				environment.environment.fog_density = lerpf(0.00012, 0.0075, sand); sky_material.set_shader_parameter("cloud_cover", lerpf(0.3, 0.92, sand))
+				environment.environment.fog_density = lerpf(clear_haze, 0.0075, sand); sky_material.set_shader_parameter("cloud_cover", lerpf(0.3, 0.92, sand))
 				if sand > 0.15 and not _sandstorm_warned: toast("A sandstorm is approaching. Follow the road markers and seek shelter.", 6); _sandstorm_warned = true
 				if sand < 0.03: _sandstorm_warned = false
 			motes.material_override = B.mat("#bca174", 0, 0.03) if biome == 12 else B.mat("#a79f9c", 0, 0.02) if biome == 13 else B.mat("#b2b4cf", 0, 0.08) if biome in [14, 15] else B.mat("#e5d79a", 0, 0.5)
@@ -1119,6 +1177,18 @@ func _weather() -> void:
 		environment.environment.fog_density *= 0.65
 	elif not indoors and biome == 6:
 		environment.environment.fog_density *= 1.6
+	if weather_override > 0.0 and not indoors:
+		var w := clampf(weather_override, 0.0, 1.0)
+		rain_amount = maxf(rain_amount, w)
+		rain.visible = w > 0.03 and not protected
+		sky_material.set_shader_parameter("cloud_cover", lerpf(float(sky_material.get_shader_parameter("cloud_cover")), 1.0, w))
+		sky_material.set_shader_parameter("daylight", lerpf(float(sky_material.get_shader_parameter("daylight")), minf(daylight, 0.35), w))
+		sunlight.light_energy *= lerpf(1.0, 0.3, w)
+		environment.environment.ambient_light_energy *= lerpf(1.0, 0.7, w)
+		environment.environment.ambient_light_color = environment.environment.ambient_light_color.lerp(Color("#7c838c"), w)
+		environment.environment.fog_density = lerpf(environment.environment.fog_density, 0.0022, w)
+		fog_day = fog_day.lerp(Color("#6f767e"), w)
+		if audio != null: audio.set_context(biome, rain_amount, protected)
 	fog_day = fog_day.lerp(Color("#c59b94"), dusk * 0.45)
 	environment.environment.fog_light_color = Color("#485a80").lerp(fog_day, daylight)
 	if indoors:
@@ -1196,6 +1266,8 @@ func _grade_lighting(daylight: float, sun_height: float, indoors: bool) -> void:
 
 func apply_settings() -> void:
 	var quality = int(state.settings.quality)
+	if is_instance_valid(world) and is_instance_valid(world.atlas_scenery):
+		world.atlas_scenery.update_view_quality(quality)
 	load("res://scripts/imported_assets.gd").set_quality(quality)
 	if effects != null: effects.configure(state.settings)
 	var cloth = load("res://scripts/cape_cloth.gd")
@@ -1217,6 +1289,8 @@ func apply_settings() -> void:
 	# Low quality holds a steady 30 fps, which reads smoother on weak phones than a frame
 	# rate bouncing between 30 and 50.
 	Engine.max_fps = 30 if quality == 0 else 60
+	governor.set_target_fps(Engine.max_fps)
+
 	# High quality: a soft glow so spell cores, lanterns and flames bloom slightly.
 	var env: Environment = environment.environment
 	env.glow_enabled = quality == 2
@@ -1260,6 +1334,15 @@ func interact_with(node: Node3D) -> void:
 		shop_id = str(node.get_meta("shop", ""))
 		set_mode("dialogue")
 	elif kind == "entrance":
+		if node.get_meta("settlement_room_entry", false):
+			var entry: Vector3 = world.open_settlement_room(node.get_parent(), node.global_position)
+			if not teleport_player(entry, str(node.get_meta("location_name", "Building")), true, true):
+				if is_instance_valid(world.settlement_room): world.settlement_room.close()
+			return
+		if node.get_meta("settlement_room_exit", false):
+			if is_instance_valid(world.settlement_room):
+				teleport_player(world.settlement_room.doorstep, "The open road", true, true)
+			return
 		var destination: Vector3 = node.get_meta("destination", Vector3.INF)
 		if node.has_meta("destination_local"):
 			var frame = node.get_node_or_null(NodePath(node.get_meta("destination_frame", NodePath("..")))) as Node3D
@@ -1316,7 +1399,7 @@ func interact_with(node: Node3D) -> void:
 
 
 func usable_node(node: Node3D, reach: float = 2.9) -> bool:
-	if not is_instance_valid(node) or node.is_queued_for_deletion() or player.global_position.distance_to(preload("res://scripts/target_bounds.gd").closest(node, player.global_position)) > reach:
+	if not is_instance_valid(node) or node.is_queued_for_deletion() or node.process_mode == Node.PROCESS_MODE_DISABLED or player.global_position.distance_to(preload("res://scripts/target_bounds.gd").closest(node, player.global_position)) > reach:
 		return false
 	if node.get_meta("ring_only", false):
 		var offset = player.global_position - node.global_position
@@ -1500,7 +1583,31 @@ func context_label() -> String:
 	var n = player.closest
 	if not is_instance_valid(n): return "CAST" if player.grimoire_equipped() else "STRIKE"
 	if n.get_meta("breakable_barrel", false): return "BREAK · HOLD TO LIFT"
-	return str({"npc": "TALK", "tree": "CHOP" if has_harvest_tool(n) else "AXE NEEDED", "rock": "MINE" if has_harvest_tool(n) else "PICKAXE NEEDED", "carry": "COLLECT", "material": "COLLECT", "workbench": "CRAFT", "spell_altar": "SPELL COLLECTION", "death_echo": "RECOVER", "camp": "REST", "entrance": "EXPLORE"}.get(str(n.get_meta("kind", "")), "INTERACT"))
+	return str({"npc": "TALK", "tree": "CHOP" if has_harvest_tool(n) else "AXE NEEDED", "rock": ("MINE" if not n.has_method("can_mine") or n.can_mine() else "BETTER PICK") if has_harvest_tool(n) else "PICKAXE NEEDED", "carry": "COLLECT", "material": "COLLECT", "workbench": "CRAFT", "spell_altar": "SPELL COLLECTION", "death_echo": "RECOVER", "camp": "REST", "entrance": "EXPLORE"}.get(str(n.get_meta("kind", "")), "INTERACT"))
+
+## Better axes fell trees in fewer strokes; better picks crack rock in fewer blows.
+func axe_strength() -> int:
+	if state.equipment == "makeshift_axe": return 1
+	return 1 + ceili(float(maxi(1, Arsenal.rank(state.equipment))) * 0.5)
+
+func pick_strength() -> int:
+	return 1 + int((maxi(1, Arsenal.rank(state.equipment)) - 1) / 2)
+
+## Judgement Pillar and Lantern Beam soak iron ore in sunlight: it starts to glow and mines
+## out as sunsteel ore.
+func sun_touch(center: Vector3, radius: float, end: Variant = null) -> void:
+	var changed := 0
+	for rock in get_tree().get_nodes_in_group("mineable"):
+		if not rock.has_method("sun_touch") or str(rock.get_meta("item", "")) != "iron": continue
+		var p: Vector3 = rock.global_position + Vector3.UP * 0.4
+		var near: Vector3 = Geometry3D.get_closest_point_to_segment(p, center, end) if end is Vector3 else center
+		if near.distance_to(p) <= radius + 0.8 and rock.sun_touch():
+			changed += 1
+			burst(p, Color("#ffe27a"), 14)
+	if changed > 0:
+		toast("The iron ore drinks in the light and glows like the sun." if changed == 1 else "%d iron seams drink in the light and glow like the sun." % changed, 3.5)
+		if audio != null: audio.cue("shrine")
+		state.save_game()
 
 func has_harvest_tool(node: Node3D) -> bool:
 	if not is_instance_valid(node): return false
@@ -1531,7 +1638,7 @@ func harvest_strike(origin: Vector3, facing: Vector3) -> void:
 		if not has_harvest_tool(tree): continue
 		var delta = preload("res://scripts/target_bounds.gd").closest(tree, origin + Vector3.UP * 0.65) - (origin + Vector3.UP * 0.65)
 		if delta.length() < 2.6 and absf(delta.y) < 1.3 and facing.dot(delta.normalized()) > 0.2 and usable_node(tree):
-			var left = int(tree.get_meta("chop_left", 3)) - (2 if state.equipment == "stone_axe" else 1)
+			var left = int(tree.get_meta("chop_left", 3)) - axe_strength()
 			tree.set_meta("chop_left", maxi(1, left))
 			burst(tree.global_position + Vector3.UP * 0.8, Color("#d0ab76"), 6)
 			audio.cue("land", 1.2)
@@ -1545,7 +1652,12 @@ func harvest_strike(origin: Vector3, facing: Vector3) -> void:
 		var delta = preload("res://scripts/target_bounds.gd").closest(rock, origin + Vector3.UP * 0.65) - (origin + Vector3.UP * 0.65)
 		if delta.length() < 2.6 and absf(delta.y) < 1.4 and facing.dot(delta.normalized()) > 0.2 and usable_node(rock):
 			var point = rock.global_position + Vector3.UP * 0.45
-			if rock.hit(1):
+			if rock.has_method("can_mine") and not rock.can_mine():
+				burst(point, Color("#9aa3a6"), 4)
+				audio.cue("land", 0.7)
+				toast("Too hard for this pick. %s needs a %s pickaxe or better." % [Crafting.item_name(str(rock.get_meta("item", "stone"))), Arsenal.tier_name_for_rank(rock.tier_needed())], 2.5)
+				return
+			if rock.hit(pick_strength()):
 				burst(point, Color("#c3d1cb"), 8)
 				audio.cue("impact", 1.25)
 				comic_impact("CRACK!", point)
@@ -1585,8 +1697,17 @@ func near_workbench() -> bool:
 		if world.is_ancestor_of(table) and usable_node(table, 3.4): return true
 	return false
 
+func near_forge() -> bool:
+	if player == null or world == null: return false
+	for hearth in get_tree().get_nodes_in_group("forge"):
+		if world.is_ancestor_of(hearth) and usable_node(hearth, 3.6): return true
+	return false
+
+func sync_stations() -> void:
+	if state != null: state.forge_access = near_forge()
+
 func crafting_size() -> int:
-	return 3 if near_workbench() else 2
+	return 3 if near_workbench() or near_forge() else 2
 
 func _ensure_craft_grid() -> void:
 	var cells = crafting_size() * crafting_size()
@@ -1608,6 +1729,7 @@ func available_count(item: String) -> int:
 func stage_recipe(id: String) -> bool:
 	if mode not in ["bag", "craft"] or not Crafting.RECIPES.has(id): return false
 	_ensure_craft_grid()
+	sync_stations()
 	var pattern = Crafting.recipe_grid(id, crafting_size())
 	if pattern.is_empty():
 		toast("This pattern needs a 3 × 3 crafting table.")
@@ -1658,6 +1780,7 @@ func craft_current() -> bool:
 	_ensure_craft_grid()
 	var checkpoint := _craft_checkpoint()
 	var reserved: Array = craft_grid.duplicate(true)
+	sync_stations()
 	var id = state.craft_from_grid(craft_grid, crafting_size(), near_camp(), near_workbench())
 	if id == "":
 		toast("Check the pattern, materials and crafting station.")
@@ -1683,6 +1806,10 @@ func quick_craft(id: String, amount: int = 1) -> bool:
 	if str(recipe.station) == "camp" and not at_fire:
 		toast("Make this beside a lit campfire.")
 		return false
+	sync_stations()
+	if str(recipe.station) == "forge" and not state.forge_access:
+		toast("Metalwork needs a forge. Craft one at a table, or use a town smithy.")
+		return false
 	for item in recipe.needs:
 		var missing := int(recipe.needs[item]) * amount - int(state.items.get(item, 0))
 		if missing > 0:
@@ -1697,6 +1824,7 @@ func quick_craft(id: String, amount: int = 1) -> bool:
 	trial.upgrades = state.upgrades.duplicate(true)
 	trial._slots = state.inventory_slots().duplicate(true)
 	trial.health = state.health
+	trial.forge_access = state.forge_access
 	for index in range(amount):
 		if not trial.craft_recipe(id, at_fire, at_table):
 			toast("Already made, or no room for the full batch. Your materials are safe.")
@@ -1753,7 +1881,21 @@ func setup_workbenches() -> void:
 		table.position = Vector3(p.x, world.height_at(p.x, p.y), p.y)
 		table.set_meta("id", str(site.id) + "_workbench")
 		world.add_child(table)
+		var hearth = Forge.new()
+		var q: Vector2 = site.pos + Vector2(-8.2, 5.2)
+		hearth.position = Vector3(q.x, world.height_at(q.x, q.y), q.y)
+		hearth.rotation.y = PI * 0.5
+		hearth.set_meta("id", str(site.id) + "_forge")
+		world.add_child(hearth)
 	if state.workbench_placed: restore_workbench()
+	if state.forge_placed: restore_forge()
+
+func restore_forge() -> void:
+	if is_instance_valid(placed_forge): placed_forge.queue_free()
+	placed_forge = Forge.new()
+	placed_forge.position = state.forge_position
+	placed_forge.set_meta("id", "travelers_forge")
+	world.add_child(placed_forge)
 
 func restore_workbench() -> void:
 	if is_instance_valid(placed_workbench): placed_workbench.queue_free()
@@ -1777,14 +1919,14 @@ func ready_item(id: String) -> bool:
 	player.end_ability_aim(false)
 	set_mode("play")
 	state.save_game()
-	if id in ["camp_kit", "crafting_table"]:
+	if id in ["camp_kit", "crafting_table", "forge"]:
 		toast("Find a green outline, then press B to place. Select another quick slot to put it away.", 5)
 	update_placement_preview()
 	return true
 
 func placement_item() -> String:
 	var id: String = state.selected_item()
-	return id if state.equipment == "fists" and id in ["camp_kit", "crafting_table"] and not is_instance_valid(player.held_body) else ""
+	return id if state.equipment == "fists" and id in ["camp_kit", "crafting_table", "forge"] and not is_instance_valid(player.held_body) else ""
 
 func placement_solution(id: String) -> Dictionary:
 	return Placement.solve(self, id)
@@ -1819,6 +1961,13 @@ func commit_placement() -> bool:
 		return false
 	if id == "camp_kit":
 		if not _place_camp_transaction(solution.point, bool(solution.get("terrain", false))): return false
+	elif id == "forge":
+		var before = state.forge_position; var had_forge = state.forge_placed
+		state.items[id] -= 1; state.forge_position = solution.point; state.forge_placed = true
+		state.inventory_slots()
+		if not state.save_game():
+			state.items[id] += 1; state.forge_position = before; state.forge_placed = had_forge; state.inventory_slots(); toast("Placement could not be saved. Your forge was kept."); return false
+		restore_forge()
 	else:
 		var previous = state.workbench_position; var was_placed = state.workbench_placed
 		state.items[id] -= 1; state.workbench_position = solution.point; state.workbench_placed = true
@@ -1828,7 +1977,7 @@ func commit_placement() -> bool:
 		restore_workbench()
 	audio.cue("collect")
 	burst(solution.point + Vector3.UP * 0.5, Color("#8cf1b7"), 12)
-	toast("Crafting table placed. B nearby opens the 3 × 3 grid." if id == "crafting_table" else "Camp ready. B at the fire to rest, brew, roast or sleep.")
+	toast("Forge lit. B nearby to smelt ingots and smith metal gear." if id == "forge" else "Crafting table placed. B nearby opens the 3 × 3 grid." if id == "crafting_table" else "Camp ready. B at the fire to rest, brew, roast or sleep.")
 	update_placement_preview()
 	return true
 
@@ -1923,14 +2072,17 @@ func _place_teleport(point: Vector3, title: String, persist: bool, authored_land
 		if not prepared: world.stream_at(original, true)
 		return false
 	player.global_position = arrival
-	state.player_position = arrival
+	state.player_position = world.settlement_room.doorstep if interior == "settlement_room" else arrival
 	if state.health > 0 and persist and not state.save_game():
 		player.global_position = original
 		state.player_position = saved_position
 		if not prepared: world.stream_at(original, true)
 		toast("Could not save this arrival. Returned to your previous location.")
 		return false
-	player.yaw = 0.0; player.pitch = 0.1
+	if interior != "settlement_room" and is_instance_valid(world.settlement_room):
+		world.settlement_room.close()
+	player.yaw = PI if interior == "settlement_room" and arrival.z < 0 else 0.0
+	player.pitch = 0.1
 	player.camera.global_position = arrival + Vector3(0, 2, player.camera_distance)
 	player.update_camera(1.0)
 	region = -1; region_text = title.to_upper(); region_time = 4.0
@@ -1957,7 +2109,7 @@ func atlas_travel_reason(id: String) -> String:
 	if player.climbing or player.mantle_time > 0 or absf(player.velocity.y) > 0.8: return "Land safely first"
 	var departure = false
 	for site in world.atlas.sites():
-		if site.kind == "city" and state.taken.get("atlas_visited_" + site.id, false) and Vector2(player.position.x, player.position.z).distance_to(site.pos + Vector2(0, 67)) < 18: departure = true; break
+		if site.kind == "city" and state.taken.get("atlas_visited_" + site.id, false) and Vector2(player.position.x, player.position.z).distance_to(site.pos + (Vector2.ZERO if site.id in ["alderhaven", "bellcrown"] else Vector2(0, 67))) < 18: departure = true; break
 	if not departure: return "Use a travel plaza"
 	for enemy in get_tree().get_nodes_in_group("enemy"):
 		if is_instance_valid(enemy) and enemy.get("health") != null and enemy.health > 0 and enemy.global_position.distance_to(player.global_position) < 22: return "Finish the encounter"
@@ -2024,9 +2176,10 @@ func _commit_supply(id: String) -> bool:
 	if audio != null: audio.cue("collect", 1.08)
 	if mode == "play":
 		burst(player.global_position + Vector3.UP * 0.65, Color("#65b8ff") if id == "mana_potion" else Color("#a6e2a4"), 10)
+		if state.health > previous_health and hud != null and hud.has_method("notify_hit_points"): hud.notify_hit_points(state.health - previous_health)
 		if id == "mana_potion": toast("%s · restored %s mana" % [Crafting.item_name(id), String.num(state.mana - previous_mana, 1)])
 		elif food != null and food.is_food(id): food.eaten(id, state.health - previous_health)
-		else: toast("%s · restored %d health" % [Crafting.item_name(id), state.health - previous_health])
+		else: toast("%s · restored %d HP" % [Crafting.item_name(id), state.health - previous_health])
 	return true
 
 func track_location(id: String) -> void:
@@ -2075,6 +2228,18 @@ func near_spell_altar() -> bool:
 	var altar = wizard_tower.get_altar()
 	if not is_instance_valid(altar) or not world.is_ancestor_of(altar) or not altar.is_in_group("magic_altar"): return false
 	return player.global_position.distance_to(altar.global_position) <= 2.9 and not player.climbing and player.mantle_time <= 0.0 and not is_instance_valid(player.held_body)
+
+## The Wizard teaches a school of magic at his archive. Returns "" or the reason it failed.
+func learn_school(school: String) -> String:
+	if not near_spell_altar(): return "Visit the Wizard's archive to learn a school."
+	var refusal: String = state.learn_school(school)
+	if refusal != "": return refusal
+	var Schools = preload("res://scripts/magic_schools.gd")
+	toast("The Wizard teaches you the school of %s." % Schools.SCHOOLS[school].name)
+	if is_instance_valid(player): burst(player.global_position + Vector3.UP * 1.1, Schools.color(school), 24)
+	if audio != null: audio.cue("collect", 0.8)
+	state.save_game()
+	return ""
 
 func open_grimoire() -> void:
 	if mode not in ["play", "grimoire", "spellforge", "pause"]: return
@@ -2270,7 +2435,7 @@ func _make_camp_smore() -> bool:
 	var items: Dictionary = state.items.duplicate(true); var slots: Array = state.inventory_slots().duplicate(true)
 	if not state.craft_recipe("smore", true): toast("Bring one marshmallow, one chocolate bar and one graham cracker."); return false
 	if not state.save_game(): state.items = items; state._slots = slots; toast("Could not save the s'more. All ingredients were kept."); return false
-	toast("Camp s'more made. Use it from your satchel or hotbar to restore three health."); return true
+	toast("Camp s'more made. Use it from your satchel or hotbar to restores 60 HP."); return true
 
 func toast(message: String, seconds: float = 4.0) -> void:
 	toast_text = message
@@ -2386,6 +2551,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		if event.keycode == KEY_R:
 			player.dodge()
 			return
+		if event.keycode == KEY_Z:
+			use_special()
+			return
 		if event.keycode == KEY_TAB:
 			player.toggle_lock_on()
 			return
@@ -2401,6 +2569,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			KEY_C: player.toggle_climb()
 			KEY_Q: cycle_ability()
 			KEY_J: set_mode("journal")
+
+func use_special() -> void:
+	if specials != null: specials.trigger()
 
 func cycle_ability() -> void:
 	player.end_ability_aim(false)

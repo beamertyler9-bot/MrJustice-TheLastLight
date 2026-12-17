@@ -12,7 +12,7 @@ const SHOPS := {
 		"sells": ["wood", "planks", "stone", "stick", "string", "crafting_table", "camp_kit", "coffee_bean", "herb", "wheat_sheaf", "oak_resin"],
 		"buys": ["wood", "planks", "stone", "stick", "string", "herb", "coffee_bean", "wheat_sheaf", "oak_resin"]},
 	"blacksmith": {"title": "Blacksmith", "blurb": "Weapons, armor and tools, and the iron to make them.",
-		"sells": ["makeshift_axe", "stone_axe", "stone_pickaxe", "iron_axe", "iron_pickaxe", "iron_blade", "obsidian_blade", "sunsteel_sword", "prism_saber", "iron_shield", "ember_mail", "plated_chest", "stamina_coil", "spring_boots", "grapple_spool", "iron", "stone", "obsidian", "ember_ore"],
+		"sells": ["makeshift_axe", "stone_axe", "stone_pickaxe", "iron_axe", "iron_pickaxe", "iron_blade", "obsidian_blade", "iron_shield", "ember_mail", "plated_chest", "stamina_coil", "spring_boots", "grapple_spool", "iron", "stone", "obsidian", "ember_ore"],
 		"buys": ["iron", "stone", "crystal", "ancient_core", "obsidian", "ember_ore", "sunstone", "grave_silver"]},
 	"alchemist": {"title": "Alchemist", "blurb": "Tonics, mana potions and what goes into them.",
 		"sells": ["tonic", "mana_potion", "mossbloom_tonic", "cactus_water", "herb", "crystal", "coffee", "mossbloom", "glow_moss", "ghost_lily", "cactus_fruit"],
@@ -24,7 +24,7 @@ const SHOPS := {
 		"sells": ["fishing_rod", "string", "fish_stew", "coffee", "roasted_marshmallow"],
 		"buys": ["lake_fish", "silver_trout", "reed_perch", "golden_carp", "moon_eel", "crystal_koi", "cola_carp", "fizzfin", "frost_char", "sunscale_bream", "string"]},
 	"curio": {"title": "Curio Dealer", "blurb": "Rare and strange things from every corner of the land.",
-		"sells": ["wind_charm", "sunstone_amulet", "prism_ring", "lantern_charm", "grave_cloak", "crystal", "relic", "ancient_core", "prism_shard", "sunstone", "wind_feather", "grave_silver"],
+		"sells": ["grimoire", "wind_charm", "sunstone_amulet", "prism_ring", "lantern_charm", "grave_cloak", "crystal", "relic", "ancient_core", "prism_shard", "sunstone", "wind_feather", "grave_silver"],
 		"buys": ["relic", "ancient_core", "crystal", "prism_shard", "sunstone", "wind_feather", "grave_silver", "oak_resin", "golden_carp", "moon_eel", "crystal_koi"]},
 	"trader": {"title": "Caravan Trader", "blurb": "A bit of everything for the road. Buys fish.",
 		"sells": ["tonic", "coffee", "marshmallow", "camp_kit", "string", "wood"],
@@ -36,7 +36,7 @@ const PRICES := {
 	"makeshift_axe": 14, "stone_axe": 28, "stone_pickaxe": 28, "iron_blade": 65, "fishing_rod": 22,
 	"plated_chest": 140, "stamina_coil": 90, "spring_boots": 100, "grapple_spool": 100,
 	"crafting_table": 16, "planks": 2, "relic": 45, "ancient_core": 90,
-	"iron_axe": 55, "iron_pickaxe": 55, "obsidian_blade": 120, "sunsteel_sword": 130, "prism_saber": 220,
+	"grimoire": 150, "iron_axe": 55, "iron_pickaxe": 55, "obsidian_blade": 120, "sunsteel_sword": 130, "prism_saber": 220,
 	"iron_shield": 70, "ember_mail": 180, "grave_cloak": 160, "wind_charm": 120, "sunstone_amulet": 110, "prism_ring": 150, "lantern_charm": 120,
 }
 

@@ -1,0 +1,411 @@
+{
+  "status": "proposal awaiting review",
+  "site": "fizzbridge",
+  "origin": [
+    408,
+    1572
+  ],
+  "region": 10,
+  "units": "metres",
+  "plots": [
+    {
+      "number": 1,
+      "title": "Orchard keeper",
+      "position": [
+        -34,
+        -40
+      ],
+      "footprint": [
+        12,
+        11
+      ],
+      "type": "home",
+      "door": "E",
+      "approach": [
+        -19,
+        -40
+      ]
+    },
+    {
+      "number": 2,
+      "title": "Preserves kitchen",
+      "position": [
+        34,
+        -40
+      ],
+      "footprint": [
+        14,
+        12
+      ],
+      "type": "trade",
+      "door": "W",
+      "approach": [
+        19,
+        -40
+      ]
+    },
+    {
+      "number": 3,
+      "title": "Ciderleaf inn",
+      "position": [
+        -34,
+        -20
+      ],
+      "footprint": [
+        14,
+        12
+      ],
+      "type": "trade",
+      "door": "E",
+      "approach": [
+        -19,
+        -20
+      ]
+    },
+    {
+      "number": 4,
+      "title": "Fizz & Fennel apothecary",
+      "position": [
+        34,
+        -20
+      ],
+      "footprint": [
+        14,
+        12
+      ],
+      "type": "trade",
+      "door": "W",
+      "approach": [
+        19,
+        -20
+      ]
+    },
+    {
+      "number": 5,
+      "title": "Bridgebread bakery",
+      "position": [
+        -34,
+        0
+      ],
+      "footprint": [
+        14,
+        12
+      ],
+      "type": "trade",
+      "door": "E",
+      "approach": [
+        -19,
+        0
+      ]
+    },
+    {
+      "number": 6,
+      "title": "Copper Kettle workshop",
+      "position": [
+        34,
+        0
+      ],
+      "footprint": [
+        14,
+        12
+      ],
+      "type": "work",
+      "door": "W",
+      "approach": [
+        19,
+        0
+      ]
+    },
+    {
+      "number": 7,
+      "title": "Basketmaker cottage",
+      "position": [
+        -34,
+        34
+      ],
+      "footprint": [
+        12,
+        11
+      ],
+      "type": "home",
+      "door": "E",
+      "approach": [
+        -19,
+        34
+      ]
+    },
+    {
+      "number": 8,
+      "title": "Orchard supply store",
+      "position": [
+        34,
+        34
+      ],
+      "footprint": [
+        14,
+        12
+      ],
+      "type": "trade",
+      "door": "W",
+      "approach": [
+        19,
+        34
+      ]
+    },
+    {
+      "number": 9,
+      "title": "Graham freight shed",
+      "position": [
+        -34,
+        52
+      ],
+      "footprint": [
+        14,
+        12
+      ],
+      "type": "work",
+      "door": "E",
+      "approach": [
+        -19,
+        52
+      ]
+    },
+    {
+      "number": 10,
+      "title": "Haycart repair shop",
+      "position": [
+        34,
+        52
+      ],
+      "footprint": [
+        14,
+        12
+      ],
+      "type": "work",
+      "door": "W",
+      "approach": [
+        19,
+        52
+      ]
+    },
+    {
+      "number": 11,
+      "title": "Waypost hall",
+      "position": [
+        -9,
+        -49
+      ],
+      "footprint": [
+        12,
+        11
+      ],
+      "type": "civic",
+      "door": "S",
+      "approach": [
+        -9,
+        -36
+      ]
+    },
+    {
+      "number": 12,
+      "title": "Orchard watch",
+      "position": [
+        9,
+        -49
+      ],
+      "footprint": [
+        12,
+        11
+      ],
+      "type": "civic",
+      "door": "S",
+      "approach": [
+        9,
+        -36
+      ]
+    }
+  ],
+  "roads": [
+    {
+      "points": [
+        [
+          -64,
+          49.54831
+        ],
+        [
+          -54,
+          37
+        ],
+        [
+          -50,
+          16
+        ],
+        [
+          50,
+          16
+        ],
+        [
+          64,
+          31.28882
+        ]
+      ],
+      "width": 6
+    },
+    {
+      "points": [
+        [
+          -19,
+          -40
+        ],
+        [
+          -19,
+          57
+        ]
+      ],
+      "width": 4
+    },
+    {
+      "points": [
+        [
+          19,
+          -40
+        ],
+        [
+          19,
+          57
+        ]
+      ],
+      "width": 4
+    },
+    {
+      "points": [
+        [
+          -19,
+          -36
+        ],
+        [
+          19,
+          -36
+        ]
+      ],
+      "width": 4
+    },
+    {
+      "points": [
+        [
+          -19,
+          46
+        ],
+        [
+          19,
+          46
+        ]
+      ],
+      "width": 4
+    }
+  ],
+  "courts": [
+    {
+      "title": "Tasting court",
+      "position": [
+        0,
+        -9
+      ],
+      "footprint": [
+        28,
+        36
+      ],
+      "kiosks": [
+        [
+          -8,
+          -15
+        ],
+        [
+          8,
+          -15
+        ],
+        [
+          -8,
+          -4
+        ],
+        [
+          8,
+          -4
+        ]
+      ],
+      "commons": [
+        0,
+        2
+      ],
+      "entry": [
+        [
+          0,
+          9
+        ],
+        [
+          0,
+          16
+        ]
+      ]
+    },
+    {
+      "title": "Pink Orchard",
+      "position": [
+        0,
+        32
+      ],
+      "footprint": [
+        28,
+        22
+      ],
+      "beds": [
+        [
+          -8,
+          27
+        ],
+        [
+          8,
+          27
+        ],
+        [
+          -8,
+          37
+        ],
+        [
+          8,
+          37
+        ]
+      ],
+      "tree": [
+        0,
+        33
+      ],
+      "entry": [
+        [
+          0,
+          16
+        ],
+        [
+          0,
+          23
+        ]
+      ]
+    }
+  ],
+  "road_ties": {
+    "Graham Road": [
+      -64,
+      49.54831
+    ],
+    "Alderhaven Road": [
+      64,
+      31.28882
+    ]
+  },
+  "notes": [
+    "Keep the existing town center and west hillside.",
+    "The surveyed core is dry. The two road ties lead to Graham Glen and Alderhaven.",
+    "Use grounded foundations, connected door approaches, S’morewood pink ground cover and candy-striped tree trunks.",
+    "Preserve any existing quest IDs and entrance rings during implementation."
+  ]
+}

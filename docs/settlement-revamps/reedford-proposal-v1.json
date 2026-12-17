@@ -1,0 +1,463 @@
+{
+  "status": "proposal awaiting review",
+  "revision": 1,
+  "site": "reedford",
+  "origin": [
+    1908,
+    324
+  ],
+  "region": 11,
+  "units": "metres",
+  "plots": [
+    {
+      "number": 1,
+      "title": "Meadow Gate Inn",
+      "type": "trade",
+      "street": "Meadow and Ironbell road",
+      "position": [
+        -42.498233186789946,
+        -21.24572423064722
+      ],
+      "footprint": [
+        11,
+        10
+      ],
+      "inward": [
+        0.1871121078899952,
+        0.9823385664224747
+      ],
+      "approach": [
+        -40.44,
+        -10.44
+      ],
+      "heading": 0.18822150530477075
+    },
+    {
+      "number": 2,
+      "title": "Tack and Wheel",
+      "type": "work",
+      "street": "Meadow and Ironbell road",
+      "position": [
+        -52.07951994147413,
+        3.678107534530426
+      ],
+      "footprint": [
+        11,
+        10
+      ],
+      "inward": [
+        -0.2836800053205335,
+        -0.9589190031391297
+      ],
+      "approach": [
+        -55.2,
+        -6.870001500000001
+      ],
+      "heading": -2.853963050748718
+    },
+    {
+      "number": 3,
+      "title": "Reed Market",
+      "type": "trade",
+      "street": "Meadow and Ironbell road",
+      "position": [
+        -15.253764963994783,
+        -21.65805766202348
+      ],
+      "footprint": [
+        11,
+        10
+      ],
+      "inward": [
+        -0.21693045781865616,
+        0.9761870601839527
+      ],
+      "approach": [
+        -17.64,
+        -10.92
+      ],
+      "heading": -0.21866894587394195
+    },
+    {
+      "number": 4,
+      "title": "Trail Provisions",
+      "type": "trade",
+      "street": "Meadow and Ironbell road",
+      "position": [
+        6.183515173585208,
+        -11.746646495912376
+      ],
+      "footprint": [
+        11,
+        10
+      ],
+      "inward": [
+        -0.5766831975986553,
+        0.8169678632647616
+      ],
+      "approach": [
+        -0.16000000000000014,
+        -2.76
+      ],
+      "heading": -0.6146629519221656
+    },
+    {
+      "number": 5,
+      "title": "Farrier’s Forge",
+      "type": "work",
+      "street": "Meadow and Ironbell road",
+      "position": [
+        39.46789187539966,
+        6.528432498401349
+      ],
+      "footprint": [
+        11,
+        10
+      ],
+      "inward": [
+        -0.24253562503633297,
+        0.9701425001453319
+      ],
+      "approach": [
+        36.8,
+        17.2
+      ],
+      "heading": -0.24497866312686414
+    },
+    {
+      "number": 6,
+      "title": "Caravan Stable",
+      "type": "work",
+      "street": "Meadow and Ironbell road",
+      "position": [
+        59.32783753569067,
+        14.6429507028259
+      ],
+      "footprint": [
+        11,
+        10
+      ],
+      "inward": [
+        -0.46616704869915176,
+        0.8846967179249183
+      ],
+      "approach": [
+        54.2,
+        24.3746146
+      ],
+      "heading": -0.4849533046105766
+    },
+    {
+      "number": 7,
+      "title": "Root Cellar Cottage",
+      "type": "home",
+      "street": "Reed Walk",
+      "position": [
+        -43.43720698964255,
+        15.610686379965957
+      ],
+      "footprint": [
+        10,
+        9
+      ],
+      "inward": [
+        0.9954954725939522,
+        -0.09480909262799544
+      ],
+      "approach": [
+        -33.98,
+        14.71
+      ],
+      "heading": 1.6657480331376529
+    },
+    {
+      "number": 8,
+      "title": "Herb Grower’s Cottage",
+      "type": "home",
+      "street": "Reed Walk",
+      "position": [
+        -30.318490377187224,
+        38.52119470101523
+      ],
+      "footprint": [
+        10,
+        9
+      ],
+      "inward": [
+        0.5766831975986553,
+        -0.8169678632647616
+      ],
+      "approach": [
+        -24.84,
+        30.759999999999998
+      ],
+      "heading": 2.5269297016676275
+    },
+    {
+      "number": 9,
+      "title": "Reedweaver’s House",
+      "type": "home",
+      "street": "Reed Walk",
+      "position": [
+        -4.145285330699489,
+        47.7328533069949
+      ],
+      "footprint": [
+        10,
+        9
+      ],
+      "inward": [
+        0.09950371902099892,
+        -0.9950371902099892
+      ],
+      "approach": [
+        -3.1999999999999993,
+        38.28
+      ],
+      "heading": 3.0419240010986313
+    },
+    {
+      "number": 10,
+      "title": "Reedford Hall",
+      "type": "civic",
+      "street": "Reed Walk",
+      "position": [
+        10.995728090000842,
+        17.647864045000418
+      ],
+      "footprint": [
+        11,
+        10
+      ],
+      "inward": [
+        0.8944271909999159,
+        0.4472135954999579
+      ],
+      "approach": [
+        19.94,
+        22.119999999999997
+      ],
+      "heading": 1.1071487177940904
+    },
+    {
+      "number": 11,
+      "title": "Hay Barn",
+      "type": "work",
+      "street": "Hay Lane",
+      "position": [
+        15.718700327432261,
+        -29.405968522116147
+      ],
+      "footprint": [
+        11,
+        10
+      ],
+      "inward": [
+        0.17378533390904768,
+        -0.9847835588179369
+      ],
+      "approach": [
+        17.5,
+        -39.5
+      ],
+      "heading": 2.9669204545815537
+    },
+    {
+      "number": 12,
+      "title": "Meadow Watch",
+      "type": "civic",
+      "street": "Hay Lane",
+      "position": [
+        -4.670611577923677,
+        -42.78238017424429
+      ],
+      "footprint": [
+        11,
+        10
+      ],
+      "inward": [
+        0.6507913734559685,
+        0.7592566023652966
+      ],
+      "approach": [
+        2.0,
+        -35.0
+      ],
+      "heading": 0.7086262721276703
+    }
+  ],
+  "roads": [
+    {
+      "name": "Meadow and Ironbell road",
+      "points": [
+        [
+          -64,
+          -4.26667
+        ],
+        [
+          -48,
+          -9
+        ],
+        [
+          -27,
+          -13
+        ],
+        [
+          -9,
+          -9
+        ],
+        [
+          8,
+          3
+        ],
+        [
+          24,
+          14
+        ],
+        [
+          44,
+          19
+        ],
+        [
+          64,
+          29.53846
+        ]
+      ],
+      "width": 6
+    },
+    {
+      "name": "Reed Walk",
+      "points": [
+        [
+          -27,
+          -13
+        ],
+        [
+          -35,
+          4
+        ],
+        [
+          -33,
+          25
+        ],
+        [
+          -16,
+          37
+        ],
+        [
+          4,
+          39
+        ],
+        [
+          17,
+          28
+        ],
+        [
+          24,
+          14
+        ]
+      ],
+      "width": 4
+    },
+    {
+      "name": "Hay Lane",
+      "points": [
+        [
+          -9,
+          -9
+        ],
+        [
+          -5,
+          -29
+        ],
+        [
+          9,
+          -41
+        ],
+        [
+          26,
+          -38
+        ]
+      ],
+      "width": 4.5
+    }
+  ],
+  "courts": [
+    {
+      "title": "Reed Green",
+      "position": [
+        -11,
+        21
+      ],
+      "radius": 10,
+      "entry": [
+        [
+          -14,
+          37
+        ],
+        [
+          -13,
+          30
+        ]
+      ],
+      "trees": [
+        [
+          -16,
+          20
+        ],
+        [
+          -9,
+          26
+        ]
+      ],
+      "beds": [
+        [
+          -15,
+          25
+        ],
+        [
+          -7,
+          18
+        ]
+      ]
+    },
+    {
+      "title": "Wagon Yard",
+      "position": [
+        31,
+        -9
+      ],
+      "radius": 8,
+      "entry": [
+        [
+          25,
+          14
+        ],
+        [
+          28,
+          -2
+        ]
+      ],
+      "props": [
+        "hay bales",
+        "hitching posts",
+        "supply crates"
+      ]
+    }
+  ],
+  "road_ties": {
+    "Meadow Trade Road": [
+      -64,
+      -4.26667
+    ],
+    "Ironbell Road": [
+      64,
+      29.53846
+    ]
+  },
+  "notes": [
+    "Use the surveyed dry Windbell Plains bench at about 31.7 m.",
+    "Join Meadow Trade Road in the west and Ironbell Road in the east. Keep the farrier and stable adjacent to the wagon yard.",
+    "Preserve existing NPC IDs and quest state. The wagon-yard path is surveyed again during implementation."
+  ]
+}
